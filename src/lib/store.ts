@@ -1,4 +1,39 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+
+// Calculate consecutive days with all daily tasks completed (ending yesterday or today)
+export function calcStreak(checks: DailyCheckItem[]): number {
+  if (checks.length === 0) return 0;
+
+  // Group by date
+  const byDate = new Map<string, DailyCheckItem[]>();
+  checks.forEach((c) => {
+    const list = byDate.get(c.date) || [];
+    list.push(c);
+    byDate.set(c.date, list);
+  });
+
+  // Walk backwards from today
+  let streak = 0;
+  const d = new Date();
+  for (let i = 0; i < 365; i++) {
+    const dateStr = d.toISOString().split("T")[0];
+    const dayTasks = byDate.get(dateStr);
+    if (!dayTasks || dayTasks.length === 0) {
+      // If today and no tasks yet, skip to yesterday
+      if (i === 0) { d.setDate(d.getDate() - 1); continue; }
+      break;
+    }
+    if (dayTasks.every((t) => t.completed)) {
+      streak++;
+    } else {
+      // If today is incomplete, skip (still in progress); otherwise break
+      if (i === 0) { d.setDate(d.getDate() - 1); continue; }
+      break;
+    }
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
 
 // Simple localStorage-backed state
 export function useLocalState<T>(key: string, initial: T): [T, (val: T | ((prev: T) => T)) => void] {

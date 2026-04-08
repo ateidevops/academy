@@ -1,5 +1,5 @@
-import { CalendarEvent, DailyCheckItem, RoadmapItem, WeeklyKPI } from "@/lib/store";
-import { Flame, Target, TrendingUp, Award } from "lucide-react";
+import { CalendarEvent, DailyCheckItem, RoadmapItem, WeeklyKPI, calcStreak } from "@/lib/store";
+import { Flame, Target, TrendingUp, Award, Zap } from "lucide-react";
 
 interface Props {
   events: CalendarEvent[];
@@ -19,8 +19,15 @@ export default function DashboardView({ dailyChecks, roadmap, kpis }: Props) {
   const progress = totalSkills > 0 ? Math.round((learnedSkills / totalSkills) * 100) : 0;
 
   const latestKpi = kpis[kpis.length - 1];
+  const streak = calcStreak(dailyChecks);
 
   const stats = [
+    {
+      label: "🔥 Day Streak",
+      value: `${streak}`,
+      icon: Zap,
+      accent: streak >= 3,
+    },
     {
       label: "Today's Tasks",
       value: todayTotal > 0 ? `${todayDone}/${todayTotal}` : "No tasks",
@@ -54,7 +61,7 @@ export default function DashboardView({ dailyChecks, roadmap, kpis }: Props) {
         <p className="text-muted-foreground text-sm mt-1">Your daily marketing HQ</p>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         {stats.map((s) => (
           <div
             key={s.label}
