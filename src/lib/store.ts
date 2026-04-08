@@ -80,6 +80,21 @@ export interface WeeklyKPI {
   improvements: string;
 }
 
+export interface PortfolioEntry {
+  id: string;
+  title: string;
+  client: string;
+  date: string;
+  platform: string;
+  objective: string;
+  strategy: string;
+  results: string;
+  metrics: { impressions: string; clicks: string; conversions: string; roas: string; budget: string };
+  learnings: string;
+  screenshots: string[];
+  createdAt: string;
+}
+
 export interface DailyCheckItem {
   id: string;
   date: string;
