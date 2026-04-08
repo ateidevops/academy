@@ -1,0 +1,125 @@
+import { useState, useEffect } from "react";
+
+// Simple localStorage-backed state
+export function useLocalState<T>(key: string, initial: T): [T, (val: T | ((prev: T) => T)) => void] {
+  const [state, setState] = useState<T>(() => {
+    try {
+      const stored = localStorage.getItem(key);
+      return stored ? JSON.parse(stored) : initial;
+    } catch {
+      return initial;
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(state));
+  }, [key, state]);
+
+  return [state, setState];
+}
+
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  time?: string;
+  category: "learning" | "execution" | "portfolio" | "networking" | "personal";
+  completed: boolean;
+}
+
+export interface RoadmapItem {
+  id: string;
+  phase: string;
+  title: string;
+  description: string;
+  completed: boolean;
+  skills: { name: string; completed: boolean }[];
+}
+
+export interface WeeklyKPI {
+  id: string;
+  weekStart: string;
+  campaignsRun: number;
+  leadsGenerated: number;
+  revenueImpact: string;
+  improvements: string;
+}
+
+export interface DailyCheckItem {
+  id: string;
+  date: string;
+  section: "morning" | "work" | "midday" | "evening";
+  text: string;
+  completed: boolean;
+}
+
+export const ROADMAP_DATA: RoadmapItem[] = [
+  {
+    id: "1",
+    phase: "Phase 1: Foundation (0–3 Months)",
+    title: "Digital Marketing Fundamentals",
+    description: "Master the core building blocks",
+    completed: false,
+    skills: [
+      { name: "Meta Ads (Facebook & Instagram)", completed: false },
+      { name: "Google Ads (Search & Display)", completed: false },
+      { name: "SEO Basics & Keyword Research", completed: false },
+      { name: "Content Marketing & Copywriting", completed: false },
+      { name: "Social Media Strategy", completed: false },
+      { name: "Email Marketing Fundamentals", completed: false },
+      { name: "Google Analytics & Data Studio", completed: false },
+      { name: "Marketing Funnels & Lead Gen", completed: false },
+    ],
+  },
+  {
+    id: "2",
+    phase: "Phase 2: Intermediate (3–6 Months)",
+    title: "Campaign Management & Optimization",
+    description: "Run, test, and optimize like a pro",
+    completed: false,
+    skills: [
+      { name: "A/B Testing & CRO", completed: false },
+      { name: "Advanced Audience Targeting", completed: false },
+      { name: "Retargeting & Remarketing", completed: false },
+      { name: "Marketing Automation Tools", completed: false },
+      { name: "Budget Management & ROAS", completed: false },
+      { name: "Influencer Marketing", completed: false },
+      { name: "Video Marketing & YouTube Ads", completed: false },
+      { name: "Landing Page Optimization", completed: false },
+    ],
+  },
+  {
+    id: "3",
+    phase: "Phase 3: Advanced (6–12 Months)",
+    title: "Marketing Manager Level",
+    description: "Lead teams and drive strategy",
+    completed: false,
+    skills: [
+      { name: "Full-Funnel Strategy Design", completed: false },
+      { name: "Team Leadership & Management", completed: false },
+      { name: "Cross-Channel Campaign Planning", completed: false },
+      { name: "Brand Strategy & Positioning", completed: false },
+      { name: "Customer Journey Mapping", completed: false },
+      { name: "Advanced Analytics & Attribution", completed: false },
+      { name: "Stakeholder Reporting & Presentations", completed: false },
+      { name: "Growth Hacking Techniques", completed: false },
+    ],
+  },
+  {
+    id: "4",
+    phase: "Phase 4: Executive (1–2 Years)",
+    title: "Head of Marketing / CMO",
+    description: "Think like a C-suite executive",
+    completed: false,
+    skills: [
+      { name: "P&L Ownership & Revenue Strategy", completed: false },
+      { name: "GTM Strategy & Market Expansion", completed: false },
+      { name: "Building & Scaling Marketing Teams", completed: false },
+      { name: "Board-Level Reporting", completed: false },
+      { name: "Partnerships & BD Strategy", completed: false },
+      { name: "AI & Martech Stack Mastery", completed: false },
+      { name: "Public Speaking & Thought Leadership", completed: false },
+      { name: "Executive Decision Making", completed: false },
+    ],
+  },
+];

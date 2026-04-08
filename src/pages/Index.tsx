@@ -1,16 +1,40 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState } from "react";
+import { useLocalState, ROADMAP_DATA } from "@/lib/store";
+import type { CalendarEvent, DailyCheckItem, RoadmapItem, WeeklyKPI } from "@/lib/store";
+import Sidebar from "@/components/Sidebar";
+import MobileNav from "@/components/MobileNav";
+import DashboardView from "@/components/DashboardView";
+import DailyPlanView from "@/components/DailyPlanView";
+import WeeklyPlanView from "@/components/WeeklyPlanView";
+import CalendarView from "@/components/CalendarView";
+import RoadmapView from "@/components/RoadmapView";
+import KPIView from "@/components/KPIView";
 
-// IMPORTANT: Fully REPLACE this with your own code
-const PlaceholderIndex = () => {
-  // PLACEHOLDER: Replace this entire return statement with the user's app.
-  // The inline background color is intentionally not part of the design system.
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi";
+
+export default function Index() {
+  const [tab, setTab] = useState<Tab>("dashboard");
+  const [events, setEvents] = useLocalState<CalendarEvent[]>("cmo-events", []);
+  const [dailyChecks, setDailyChecks] = useLocalState<DailyCheckItem[]>("cmo-daily", []);
+  const [roadmap, setRoadmap] = useLocalState<RoadmapItem[]>("cmo-roadmap", ROADMAP_DATA);
+  const [kpis, setKpis] = useLocalState<WeeklyKPI[]>("cmo-kpis", []);
+
   return (
-    <div className="flex min-h-screen items-center justify-center" style={{ backgroundColor: '#fcfbf8' }}>
-      <img data-lovable-blank-page-placeholder="REMOVE_THIS" src="/placeholder.svg" alt="Your app will live here!" />
+    <div className="flex min-h-screen bg-background">
+      <Sidebar active={tab} onChange={setTab} />
+      <main className="flex-1 overflow-auto pb-20 md:pb-8">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+          {tab === "dashboard" && (
+            <DashboardView events={events} dailyChecks={dailyChecks} roadmap={roadmap} kpis={kpis} />
+          )}
+          {tab === "daily" && <DailyPlanView checks={dailyChecks} setChecks={setDailyChecks} />}
+          {tab === "weekly" && <WeeklyPlanView />}
+          {tab === "calendar" && <CalendarView events={events} setEvents={setEvents} />}
+          {tab === "roadmap" && <RoadmapView roadmap={roadmap} setRoadmap={setRoadmap} />}
+          {tab === "kpi" && <KPIView kpis={kpis} setKpis={setKpis} />}
+        </div>
+      </main>
+      <MobileNav active={tab} onChange={setTab} />
     </div>
   );
-};
-
-const Index = PlaceholderIndex;
-
-export default Index;
+}

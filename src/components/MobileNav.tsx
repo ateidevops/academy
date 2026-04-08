@@ -1,0 +1,33 @@
+import { cn } from "@/lib/utils";
+import { LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock } from "lucide-react";
+
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi";
+
+const NAV_ITEMS: { id: Tab; icon: React.ElementType; label: string }[] = [
+  { id: "dashboard", label: "Home", icon: LayoutDashboard },
+  { id: "daily", label: "Daily", icon: CheckSquare },
+  { id: "weekly", label: "Weekly", icon: Clock },
+  { id: "calendar", label: "Calendar", icon: CalendarDays },
+  { id: "roadmap", label: "Roadmap", icon: Map },
+  { id: "kpi", label: "KPI", icon: BarChart3 },
+];
+
+export default function MobileNav({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
+  return (
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border flex justify-around py-2 z-50">
+      {NAV_ITEMS.map((item) => (
+        <button
+          key={item.id}
+          onClick={() => onChange(item.id)}
+          className={cn(
+            "flex flex-col items-center gap-0.5 text-[10px] font-medium py-1 px-2 rounded-md transition-colors",
+            active === item.id ? "text-primary" : "text-muted-foreground"
+          )}
+        >
+          <item.icon className="w-4 h-4" />
+          {item.label}
+        </button>
+      ))}
+    </nav>
+  );
+}

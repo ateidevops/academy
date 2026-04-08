@@ -1,0 +1,106 @@
+import { CalendarEvent, DailyCheckItem, RoadmapItem, WeeklyKPI } from "@/lib/store";
+import { Flame, Target, TrendingUp, Award } from "lucide-react";
+
+interface Props {
+  events: CalendarEvent[];
+  dailyChecks: DailyCheckItem[];
+  roadmap: RoadmapItem[];
+  kpis: WeeklyKPI[];
+}
+
+export default function DashboardView({ dailyChecks, roadmap, kpis }: Props) {
+  const today = new Date().toISOString().split("T")[0];
+  const todayChecks = dailyChecks.filter((c) => c.date === today);
+  const todayDone = todayChecks.filter((c) => c.completed).length;
+  const todayTotal = todayChecks.length;
+
+  const totalSkills = roadmap.reduce((a, r) => a + r.skills.length, 0);
+  const learnedSkills = roadmap.reduce((a, r) => a + r.skills.filter((s) => s.completed).length, 0);
+  const progress = totalSkills > 0 ? Math.round((learnedSkills / totalSkills) * 100) : 0;
+
+  const latestKpi = kpis[kpis.length - 1];
+
+  const stats = [
+    {
+      label: "Today's Tasks",
+      value: todayTotal > 0 ? `${todayDone}/${todayTotal}` : "No tasks",
+      icon: Flame,
+      accent: todayDone === todayTotal && todayTotal > 0,
+    },
+    {
+      label: "Skills Mastered",
+      value: `${learnedSkills}/${totalSkills}`,
+      icon: Award,
+      accent: false,
+    },
+    {
+      label: "Roadmap Progress",
+      value: `${progress}%`,
+      icon: TrendingUp,
+      accent: progress >= 50,
+    },
+    {
+      label: "Campaigns This Week",
+      value: latestKpi ? `${latestKpi.campaignsRun}` : "–",
+      icon: Target,
+      accent: false,
+    },
+  ];
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h2 className="text-2xl font-display font-bold text-gradient-gold">Command Center</h2>
+        <p className="text-muted-foreground text-sm mt-1">Your daily marketing HQ</p>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {stats.map((s) => (
+          <div
+            key={s.label}
+            className={`bg-card border border-border rounded-xl p-5 flex flex-col gap-3 transition-all hover:border-primary/30 ${
+              s.accent ? "glow-gold border-primary/20" : ""
+            }`}
+          >
+            <s.icon className={`w-5 h-5 ${s.accent ? "text-primary" : "text-muted-foreground"}`} />
+            <div>
+              <p className="text-2xl font-display font-bold">{s.value}</p>
+              <p className="text-xs text-muted-foreground">{s.label}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Roadmap progress bars */}
+      <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+        <h3 className="font-display font-semibold text-sm text-foreground">Roadmap Phases</h3>
+        {roadmap.map((phase) => {
+          const done = phase.skills.filter((s) => s.completed).length;
+          const pct = phase.skills.length > 0 ? Math.round((done / phase.skills.length) * 100) : 0;
+          return (
+            <div key={phase.id} className="space-y-1.5">
+              <div className="flex justify-between text-xs">
+                <span className="text-secondary-foreground">{phase.title}</span>
+                <span className="text-muted-foreground">{pct}%</span>
+              </div>
+              <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                <div
+                  className="h-full gradient-gold rounded-full transition-all duration-500"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Motivational quote */}
+      <div className="bg-card border border-primary/10 rounded-xl p-6 glow-gold">
+        <p className="text-sm italic text-secondary-foreground">
+          "The CMO seat isn't given — it's built. One campaign, one insight, one day at a time."
+        </p>
+        <p className="text-xs text-muted-foreground mt-2">— Your Future Self</p>
+      </div>
+    </div>
+  );
+}
