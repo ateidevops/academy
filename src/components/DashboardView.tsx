@@ -19,8 +19,15 @@ export default function DashboardView({ dailyChecks, roadmap, kpis }: Props) {
   const progress = totalSkills > 0 ? Math.round((learnedSkills / totalSkills) * 100) : 0;
 
   const latestKpi = kpis[kpis.length - 1];
+  const streak = calcStreak(dailyChecks);
 
   const stats = [
+    {
+      label: "🔥 Day Streak",
+      value: `${streak}`,
+      icon: Zap,
+      accent: streak >= 3,
+    },
     {
       label: "Today's Tasks",
       value: todayTotal > 0 ? `${todayDone}/${todayTotal}` : "No tasks",
