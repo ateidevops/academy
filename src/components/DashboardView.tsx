@@ -61,7 +61,7 @@ export default function DashboardView({ dailyChecks, roadmap, kpis }: Props) {
         <p className="text-muted-foreground text-sm mt-1">Your daily marketing HQ</p>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         {stats.map((s) => (
           <div
             key={s.label}
