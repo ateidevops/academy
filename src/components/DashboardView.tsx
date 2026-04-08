@@ -1,5 +1,5 @@
-import { CalendarEvent, DailyCheckItem, RoadmapItem, WeeklyKPI } from "@/lib/store";
-import { Flame, Target, TrendingUp, Award } from "lucide-react";
+import { CalendarEvent, DailyCheckItem, RoadmapItem, WeeklyKPI, calcStreak } from "@/lib/store";
+import { Flame, Target, TrendingUp, Award, Zap } from "lucide-react";
 
 interface Props {
   events: CalendarEvent[];
