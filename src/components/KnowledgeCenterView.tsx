@@ -442,7 +442,7 @@ export default function KnowledgeCenterView() {
         {SECTIONS.map((s) => (
           <button
             key={s.id}
-            onClick={() => { setActiveSection(s.id); setActiveTab("notes"); }}
+            onClick={() => { setActiveSection(s.id); setActiveTab("notes"); setActiveCaseIdx(0); }}
             className={cn(
               "px-4 py-2 rounded-lg text-sm font-medium transition-all",
               activeSection === s.id
@@ -469,7 +469,7 @@ export default function KnowledgeCenterView() {
         {([
           { id: "notes", label: "📝 Notes" },
           { id: "terms", label: "📖 Flashcards" },
-          { id: "case", label: "📊 Case Study" },
+          { id: "case", label: `📊 Case Studies (${section.caseStudies.length})` },
           { id: "quiz", label: "🧠 Self-Test" },
         ] as { id: "notes" | "terms" | "case" | "quiz"; label: string }[]).map((t) => (
           <button
@@ -543,21 +543,45 @@ export default function KnowledgeCenterView() {
 
         {activeTab === "case" && (
           <div className="space-y-5">
-            <div>
-              <h4 className="font-display font-bold text-lg text-gradient-gold">{section.caseStudy.title}</h4>
-              <span className="text-xs text-muted-foreground">Brand: {section.caseStudy.brand}</span>
+            {/* Case study selector */}
+            <div className="flex gap-2 overflow-x-auto pb-2">
+              {section.caseStudies.map((cs, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setActiveCaseIdx(idx)}
+                  className={cn(
+                    "px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all",
+                    activeCaseIdx === idx
+                      ? "gradient-gold text-primary-foreground"
+                      : "bg-secondary text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {cs.brand}
+                </button>
+              ))}
             </div>
-            {([
-              { label: "🎯 Challenge", content: section.caseStudy.challenge },
-              { label: "📋 Strategy", content: section.caseStudy.strategy },
-              { label: "📈 Results", content: section.caseStudy.results },
-              { label: "💡 Key Takeaway", content: section.caseStudy.takeaway },
-            ]).map((block) => (
-              <div key={block.label} className="bg-secondary/30 rounded-lg p-4">
-                <p className="text-xs font-medium text-primary mb-1">{block.label}</p>
-                <p className="text-sm text-foreground leading-relaxed">{block.content}</p>
-              </div>
-            ))}
+            {(() => {
+              const cs = section.caseStudies[activeCaseIdx] || section.caseStudies[0];
+              return (
+                <>
+                  <div>
+                    <h4 className="font-display font-bold text-lg text-gradient-gold">{cs.title}</h4>
+                    <span className="text-xs text-muted-foreground">Brand: {cs.brand}</span>
+                  </div>
+                  {([
+                    { label: "🎯 Challenge", content: cs.challenge },
+                    { label: "📋 Strategy", content: cs.strategy },
+                    { label: "📈 Results", content: cs.results },
+                    { label: "💡 Key Takeaway", content: cs.takeaway },
+                  ]).map((block) => (
+                    <div key={block.label} className="bg-secondary/30 rounded-lg p-4">
+                      <p className="text-xs font-medium text-primary mb-1">{block.label}</p>
+                      <p className="text-sm text-foreground leading-relaxed">{block.content}</p>
+                    </div>
+                  ))}
+                </>
+              );
+            })()}
           </div>
         )}
 
