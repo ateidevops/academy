@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase } from "lucide-react";
+import { LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap } from "lucide-react";
 
-type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio";
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge";
 
 const NAV_ITEMS: { id: Tab; icon: React.ElementType; label: string }[] = [
   { id: "dashboard", label: "Home", icon: LayoutDashboard },
@@ -11,17 +11,18 @@ const NAV_ITEMS: { id: Tab; icon: React.ElementType; label: string }[] = [
   { id: "roadmap", label: "Roadmap", icon: Map },
   { id: "kpi", label: "KPI", icon: BarChart3 },
   { id: "portfolio", label: "Portfolio", icon: Briefcase },
+  { id: "knowledge", label: "Learn", icon: GraduationCap },
 ];
 
 export default function MobileNav({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border flex justify-around py-2 z-50">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-border flex justify-around py-2 z-50 overflow-x-auto">
       {NAV_ITEMS.map((item) => (
         <button
           key={item.id}
           onClick={() => onChange(item.id)}
           className={cn(
-            "flex flex-col items-center gap-0.5 text-[10px] font-medium py-1 px-2 rounded-md transition-colors",
+            "flex flex-col items-center gap-0.5 text-[10px] font-medium py-1 px-1.5 rounded-md transition-colors min-w-0",
             active === item.id ? "text-primary" : "text-muted-foreground"
           )}
         >
