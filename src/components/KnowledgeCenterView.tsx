@@ -28,7 +28,7 @@ interface Section {
   description: string;
   notes: string;
   terms: Term[];
-  caseStudy: CaseStudy;
+  caseStudies: CaseStudy[];
   quiz: QuizQuestion[];
 }
 
@@ -68,14 +68,32 @@ const SECTIONS: Section[] = [
       { question: "What is USP?", answer: "Unique selling proposition — what makes you different" },
       { question: "What is go-to-market strategy?", answer: "Plan to launch and sell a product" },
     ],
-    caseStudy: {
-      title: "Dollar Shave Club — Disrupting with Positioning",
-      brand: "Dollar Shave Club",
-      challenge: "Competing against Gillette, a dominant player with 70% market share in razors.",
-      strategy: "Positioned as the anti-Gillette: simple, affordable, delivered to your door. Used humor-driven video marketing ('Our Blades Are F***ing Great') to create viral awareness. Clear USP: quality razors at $1/month with no commitment.",
-      results: "Launch video got 12M+ views in 48 hours. Acquired 12,000 customers in first 2 days. Grew to $200M+ revenue. Acquired by Unilever for $1 billion in 2016.",
-      takeaway: "A clear value proposition and bold positioning can disrupt even the biggest incumbents. You don't need the biggest budget — you need the sharpest message.",
-    },
+    caseStudies: [
+      {
+        title: "Dollar Shave Club — Disrupting with Positioning",
+        brand: "Dollar Shave Club",
+        challenge: "Competing against Gillette, a dominant player with 70% market share in razors.",
+        strategy: "Positioned as the anti-Gillette: simple, affordable, delivered to your door. Used humor-driven video marketing ('Our Blades Are F***ing Great') to create viral awareness. Clear USP: quality razors at $1/month with no commitment.",
+        results: "Launch video got 12M+ views in 48 hours. Acquired 12,000 customers in first 2 days. Grew to $200M+ revenue. Acquired by Unilever for $1 billion in 2016.",
+        takeaway: "A clear value proposition and bold positioning can disrupt even the biggest incumbents. You don't need the biggest budget — you need the sharpest message.",
+      },
+      {
+        title: "Apple — The Power of Brand Perception",
+        brand: "Apple",
+        challenge: "Selling premium-priced electronics in a market full of cheaper alternatives.",
+        strategy: "Built an entire brand around simplicity, innovation, and status. 'Think Different' campaign positioned Apple as the brand for creatives and rebels. Focused on emotional storytelling over specs. Controlled the entire customer experience — from packaging to retail stores.",
+        results: "Became the world's first $3 trillion company. Commands 80%+ of smartphone industry profits despite ~25% market share. Brand valued at $500B+. Customers pay 2-3x more and stay loyal.",
+        takeaway: "Branding isn't about your product — it's about how you make people FEEL. Premium pricing works when your brand represents identity and aspiration, not just features.",
+      },
+      {
+        title: "Airbnb — Redefining Market Segmentation",
+        brand: "Airbnb",
+        challenge: "Convincing travelers to stay in strangers' homes instead of established hotels.",
+        strategy: "Segmented the market by travel motivation rather than demographics. Created the 'Belong Anywhere' campaign targeting experience-seekers over price-shoppers. Built trust through reviews, verified IDs, and host guarantees. Used Craigslist integration to bootstrap initial supply.",
+        results: "Grew from air mattress rentals to 7M+ listings worldwide. Valued at $80B+. Disrupted a $600B hotel industry. Created an entirely new category: the sharing economy for travel.",
+        takeaway: "Segmentation isn't just demographics — it's about finding unmet needs. Airbnb didn't compete with hotels on price; they competed on experience and belonging.",
+      },
+    ],
     quiz: [
       { q: "What is the formula for Customer Acquisition Cost (CAC)?", options: ["Revenue ÷ Customers", "Total Marketing Spend ÷ New Customers", "Profit × Conversion Rate", "LTV ÷ Churn Rate"], correct: 1 },
       { q: "In the marketing funnel, what comes after Awareness?", options: ["Conversion", "Retention", "Consideration", "Loyalty"], correct: 2 },
@@ -124,14 +142,32 @@ const SECTIONS: Section[] = [
       { question: "What is A/B testing?", answer: "Comparing two versions to determine which performs better" },
       { question: "What is automation?", answer: "Automated marketing workflows triggered by user actions" },
     ],
-    caseStudy: {
-      title: "HubSpot — Inbound Marketing Mastery",
-      brand: "HubSpot",
-      challenge: "Competing in a crowded CRM/marketing software space against Salesforce and established players.",
-      strategy: "Invented the term 'Inbound Marketing' and built an entire content ecosystem: blog (7M+ monthly visitors), free tools (Website Grader), certification courses, and an annual conference (INBOUND). SEO-driven content strategy targeting every marketing question imaginable.",
-      results: "Grew from startup to $1.7B+ annual revenue. Blog generates millions in organic traffic monthly. HubSpot Academy has certified 500,000+ professionals. Became the go-to resource for marketing education.",
-      takeaway: "Content marketing and SEO aren't just tactics — they can be your entire growth engine. Give value first, and customers will come to you.",
-    },
+    caseStudies: [
+      {
+        title: "HubSpot — Inbound Marketing Mastery",
+        brand: "HubSpot",
+        challenge: "Competing in a crowded CRM/marketing software space against Salesforce and established players.",
+        strategy: "Invented the term 'Inbound Marketing' and built an entire content ecosystem: blog (7M+ monthly visitors), free tools (Website Grader), certification courses, and an annual conference (INBOUND). SEO-driven content strategy targeting every marketing question imaginable.",
+        results: "Grew from startup to $1.7B+ annual revenue. Blog generates millions in organic traffic monthly. HubSpot Academy has certified 500,000+ professionals. Became the go-to resource for marketing education.",
+        takeaway: "Content marketing and SEO aren't just tactics — they can be your entire growth engine. Give value first, and customers will come to you.",
+      },
+      {
+        title: "Glossier — Email & Community-Driven DTC",
+        brand: "Glossier",
+        challenge: "Launching a beauty brand with no retail presence against giants like L'Oréal and Estée Lauder.",
+        strategy: "Started as a beauty blog (Into The Gloss) to build audience first, product second. Used email marketing with 40%+ open rates by writing like a friend, not a brand. Turned customers into micro-influencers — 70% of sales came from peer referrals and UGC. Every email drove back to community content.",
+        results: "Grew to $100M+ revenue with minimal paid advertising. Built a 2.7M+ Instagram following. Valued at $1.8B. Became the poster child of DTC beauty brands.",
+        takeaway: "Build your audience before your product. Email marketing with authentic voice beats corporate newsletters. Let your community sell for you.",
+      },
+      {
+        title: "Canva — SEO + Freemium Domination",
+        brand: "Canva",
+        challenge: "Competing against Adobe in the design tools market as an unknown startup from Australia.",
+        strategy: "Created thousands of SEO-optimized landing pages for every design need ('wedding invitation template,' 'Instagram post maker'). Each page offered a free tool — no signup required. Built a massive organic traffic engine. Freemium model converted free users to paid through premium templates and brand kits.",
+        results: "130M+ monthly active users. $40B+ valuation. Ranks #1 on Google for thousands of design-related keywords. Organic traffic drives majority of signups. Became the default design tool for non-designers.",
+        takeaway: "SEO at scale is a defensible moat. Create a free tool for every search query your audience types, and you'll build an unstoppable acquisition machine.",
+      },
+    ],
     quiz: [
       { q: "What does CTR stand for?", options: ["Cost To Revenue", "Click-Through Rate", "Customer Tracking Report", "Conversion Tracking Ratio"], correct: 1 },
       { q: "What is the average ROI for email marketing?", options: ["$5 for every $1", "$15 for every $1", "$36 for every $1", "$50 for every $1"], correct: 2 },
@@ -181,14 +217,32 @@ const SECTIONS: Section[] = [
       { question: "What is brand voice?", answer: "Your consistent tone of communication across channels" },
       { question: "What is short-form content?", answer: "Reels, TikToks — 15-90 second high-reach videos" },
     ],
-    caseStudy: {
-      title: "Duolingo — Chaotic TikTok Genius",
-      brand: "Duolingo",
-      challenge: "A language-learning app trying to stay relevant and attract Gen Z users in a crowded edtech market.",
-      strategy: "Their TikTok team gave the Duolingo owl mascot a chaotic, unhinged personality. Posted trending audio, memes, and absurd content that had nothing (and everything) to do with language learning. Strong hook strategy, consistent posting (1-3x daily), and authentic engagement in comments.",
-      results: "Grew from 50K to 8M+ TikTok followers. App downloads surged. Brand awareness skyrocketed among 18-25 demographic. Other brands started copying the 'unhinged brand' strategy.",
-      takeaway: "Social media success comes from understanding the PLATFORM, not just your product. Adapt your brand voice to where your audience lives. Authenticity and entertainment beat polished corporate content.",
-    },
+    caseStudies: [
+      {
+        title: "Duolingo — Chaotic TikTok Genius",
+        brand: "Duolingo",
+        challenge: "A language-learning app trying to stay relevant and attract Gen Z users in a crowded edtech market.",
+        strategy: "Their TikTok team gave the Duolingo owl mascot a chaotic, unhinged personality. Posted trending audio, memes, and absurd content that had nothing (and everything) to do with language learning. Strong hook strategy, consistent posting (1-3x daily), and authentic engagement in comments.",
+        results: "Grew from 50K to 8M+ TikTok followers. App downloads surged. Brand awareness skyrocketed among 18-25 demographic. Other brands started copying the 'unhinged brand' strategy.",
+        takeaway: "Social media success comes from understanding the PLATFORM, not just your product. Adapt your brand voice to where your audience lives. Authenticity and entertainment beat polished corporate content.",
+      },
+      {
+        title: "Wendy's — Roasting the Competition on X/Twitter",
+        brand: "Wendy's",
+        challenge: "A fast food chain struggling to differentiate from McDonald's and Burger King on social media.",
+        strategy: "Developed a savage, witty brand voice on Twitter. Roasted competitors AND fans who asked for it. Turned every interaction into shareable content. #NationalRoastDay became an annual viral event. Combined humor with product promotion ('Our beef is fresh, never frozen — unlike some people').",
+        results: "Gained 3.9M+ Twitter followers. Tweets regularly get 100K+ likes. Multiple viral moments reaching mainstream news coverage. Became the gold standard for brand social media. Restaurant traffic increased during viral moments.",
+        takeaway: "A distinctive brand voice is your biggest differentiator on social media. Be bold, be consistent, and don't be afraid to have personality. Safe is forgettable.",
+      },
+      {
+        title: "GoPro — UGC as a Content Strategy",
+        brand: "GoPro",
+        challenge: "Marketing an action camera when the market was dominated by traditional camera brands with bigger budgets.",
+        strategy: "Made customers the content creators. Launched the GoPro Awards: users submit their best footage for cash prizes. Curated and reposted UGC across all channels. Created the hashtag #GoPro (50M+ posts on Instagram). Built a community of adventurers who marketed the product by simply using it.",
+        results: "19M+ Instagram followers with almost zero brand-created content. #GoPro has 50M+ posts. Customers create thousands of hours of free, authentic marketing content daily. Became synonymous with action/adventure footage.",
+        takeaway: "The best marketing content comes from your customers. Build a system that incentivizes sharing, and your community becomes your creative team. Authenticity > production value.",
+      },
+    ],
     quiz: [
       { q: "What % of consumers trust UGC over traditional ads?", options: ["50%", "72%", "92%", "100%"], correct: 2 },
       { q: "What is a good engagement rate on Instagram?", options: ["0.01-0.1%", "1-5%", "15-20%", "50%+"], correct: 1 },
@@ -238,14 +292,32 @@ const SECTIONS: Section[] = [
       { question: "What is referral marketing?", answer: "Customers bring new users through incentivized sharing" },
       { question: "What is a KPI?", answer: "Key performance indicator — measurable metric tied to goals" },
     ],
-    caseStudy: {
-      title: "Dropbox — The Referral Growth Engine",
-      brand: "Dropbox",
-      challenge: "Competing against Google Drive and Microsoft in cloud storage with limited marketing budget.",
-      strategy: "Built a viral referral loop: give 500MB free storage for every friend you invite (both parties get rewarded). Made sharing frictionless — one-click invite. Combined with freemium model (2GB free, upgrade for more).",
-      results: "Referral program increased signups by 60%. Grew from 100K to 4M users in 15 months (3,900% growth). Reduced CAC dramatically compared to paid ads. Eventually reached 700M+ users.",
-      takeaway: "The best growth comes from making your existing users your marketers. A well-designed referral loop with clear incentives can outperform any ad budget.",
-    },
+    caseStudies: [
+      {
+        title: "Dropbox — The Referral Growth Engine",
+        brand: "Dropbox",
+        challenge: "Competing against Google Drive and Microsoft in cloud storage with limited marketing budget.",
+        strategy: "Built a viral referral loop: give 500MB free storage for every friend you invite (both parties get rewarded). Made sharing frictionless — one-click invite. Combined with freemium model (2GB free, upgrade for more).",
+        results: "Referral program increased signups by 60%. Grew from 100K to 4M users in 15 months (3,900% growth). Reduced CAC dramatically compared to paid ads. Eventually reached 700M+ users.",
+        takeaway: "The best growth comes from making your existing users your marketers. A well-designed referral loop with clear incentives can outperform any ad budget.",
+      },
+      {
+        title: "Slack — Product-Led Growth Masterclass",
+        brand: "Slack",
+        challenge: "Entering the enterprise communication market dominated by Microsoft (Skype/Teams) and email.",
+        strategy: "Focused on product-led growth: make the free product so good that teams adopt it bottom-up without executive approval. Freemium model with generous free tier. Obsessed over user onboarding — the first 2,000 messages sent by a team was the magic activation metric. Built integrations with every tool teams already used.",
+        results: "Grew from 0 to 8M daily active users in 4 years. 65% of Fortune 100 companies used Slack. Converted free teams to paid at scale. Acquired by Salesforce for $27.7 billion.",
+        takeaway: "Product-led growth works when your product solves a painful problem AND spreads through usage. Find your 'magic number' activation metric and optimize everything around it.",
+      },
+      {
+        title: "Spotify — Data-Driven Retention & Virality",
+        brand: "Spotify",
+        challenge: "Retaining subscribers in a market where Apple Music and YouTube Music offered similar catalogs.",
+        strategy: "Used data to create deeply personal experiences. Spotify Wrapped (year-end listening stats) became a viral annual event. Discover Weekly (personalized playlist) gave users a reason to return every Monday. Made sharing frictionless — every stat, playlist, and wrapped card was designed for social sharing.",
+        results: "Spotify Wrapped generates 60M+ social media shares annually — equivalent to $100M+ in free advertising. Discover Weekly drove a 40% increase in listening time. 220M+ paid subscribers, leading the market.",
+        takeaway: "Turn your data into shareable moments. When you give users personalized content they're proud to share, you get viral growth AND retention in one move.",
+      },
+    ],
     quiz: [
       { q: "What does AARRR stand for in growth marketing?", options: ["Ads, Analytics, Revenue, Retention, Referral", "Acquisition, Activation, Retention, Referral, Revenue", "Awareness, Action, Results, Reach, ROI", "Audience, Ads, Retargeting, Revenue, Reporting"], correct: 1 },
       { q: "A ROAS of 4:1 means what?", options: ["$4 spent for every $1 earned", "$4 revenue for every $1 spent", "4% conversion rate", "4 customers per dollar"], correct: 1 },
@@ -295,14 +367,32 @@ const SECTIONS: Section[] = [
       { question: "What is storytelling marketing?", answer: "Narrative-driven campaigns that engage through stories" },
       { question: "What is a growth loop?", answer: "Continuous cycle where output feeds the next input" },
     ],
-    caseStudy: {
-      title: "Netflix — Personalization at Scale",
-      brand: "Netflix",
-      challenge: "Keeping 230M+ subscribers engaged with relevant content from a library of thousands of titles.",
-      strategy: "Built an AI-powered recommendation engine that analyzes viewing history, time of day, device, and even how long you hover over thumbnails. Created 2,000+ 'taste communities.' Even the thumbnail artwork is personalized — the same movie shows different images to different users based on their preferences.",
-      results: "80% of content watched comes from recommendations. Saved $1B+ per year in customer retention. Reduced churn to industry-leading levels. Personalization became their core competitive advantage.",
-      takeaway: "Data-driven personalization isn't a nice-to-have — it's a competitive moat. The more you understand your users' behavior, the better you can serve them and the harder it is for competitors to replicate.",
-    },
+    caseStudies: [
+      {
+        title: "Netflix — Personalization at Scale",
+        brand: "Netflix",
+        challenge: "Keeping 230M+ subscribers engaged with relevant content from a library of thousands of titles.",
+        strategy: "Built an AI-powered recommendation engine that analyzes viewing history, time of day, device, and even how long you hover over thumbnails. Created 2,000+ 'taste communities.' Even the thumbnail artwork is personalized — the same movie shows different images to different users based on their preferences.",
+        results: "80% of content watched comes from recommendations. Saved $1B+ per year in customer retention. Reduced churn to industry-leading levels. Personalization became their core competitive advantage.",
+        takeaway: "Data-driven personalization isn't a nice-to-have — it's a competitive moat. The more you understand your users' behavior, the better you can serve them and the harder it is for competitors to replicate.",
+      },
+      {
+        title: "Tesla — Zero Ad Budget, Maximum Brand",
+        brand: "Tesla",
+        challenge: "Launching an electric car company with $0 traditional advertising budget against automakers spending billions on ads.",
+        strategy: "Elon Musk became the brand's media channel — every tweet was a product launch. Used storytelling and spectacle (launching a car into space). Built scarcity through waitlists. Turned every owner into a brand evangelist through referral programs. PR stunts replaced TV ads. Product itself was the marketing.",
+        results: "$0 spent on traditional advertising. Became the most valuable automaker globally ($800B+ market cap). Waitlists of 400K+ for new models. Dominated electric vehicle market share. Brand recognition rivals century-old automakers.",
+        takeaway: "If your product is remarkable enough, it markets itself. Invest in making something worth talking about, build community around your mission, and let your customers be your megaphone.",
+      },
+      {
+        title: "Sephora — Omnichannel Data Mastery",
+        brand: "Sephora",
+        challenge: "Bridging online and offline beauty retail while competing with Amazon and DTC brands.",
+        strategy: "Built the Beauty Insider loyalty program collecting zero-party data (skin type, preferences, concerns). Used AI for virtual try-on (Visual Artist app). Connected in-store behavior with online profiles. Sent hyper-personalized recommendations based on purchase history AND browsing behavior. Trained store associates to access customer profiles for personalized service.",
+        results: "Beauty Insider has 34M+ members who spend 15x more than non-members. App has 100M+ virtual try-ons. 80% of transactions come from loyalty members. Successfully competed against Amazon in beauty. Digital sales grew 100%+ during pandemic.",
+        takeaway: "First-party and zero-party data are your most valuable assets. When you know your customer deeply, every touchpoint becomes personalized, and personalization drives loyalty that competitors can't steal.",
+      },
+    ],
     quiz: [
       { q: "What % of Amazon's revenue comes from product recommendations?", options: ["5%", "15%", "35%", "50%"], correct: 2 },
       { q: "What type of data do customers intentionally share?", options: ["Third-party data", "First-party data", "Zero-party data", "Cookie data"], correct: 2 },
@@ -317,8 +407,8 @@ export default function KnowledgeCenterView() {
   const [activeSection, setActiveSection] = useState<string>(SECTIONS[0].id);
   const [activeTab, setActiveTab] = useState<"notes" | "terms" | "case" | "quiz">("notes");
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number | null>>({});
-  
   const [revealedTerms, setRevealedTerms] = useState<Record<string, boolean>>({});
+  const [activeCaseIdx, setActiveCaseIdx] = useState(0);
 
   const section = SECTIONS.find((s) => s.id === activeSection)!;
 
@@ -352,7 +442,7 @@ export default function KnowledgeCenterView() {
         {SECTIONS.map((s) => (
           <button
             key={s.id}
-            onClick={() => { setActiveSection(s.id); setActiveTab("notes"); }}
+            onClick={() => { setActiveSection(s.id); setActiveTab("notes"); setActiveCaseIdx(0); }}
             className={cn(
               "px-4 py-2 rounded-lg text-sm font-medium transition-all",
               activeSection === s.id
@@ -379,7 +469,7 @@ export default function KnowledgeCenterView() {
         {([
           { id: "notes", label: "📝 Notes" },
           { id: "terms", label: "📖 Flashcards" },
-          { id: "case", label: "📊 Case Study" },
+          { id: "case", label: `📊 Case Studies (${section.caseStudies.length})` },
           { id: "quiz", label: "🧠 Self-Test" },
         ] as { id: "notes" | "terms" | "case" | "quiz"; label: string }[]).map((t) => (
           <button
@@ -453,21 +543,45 @@ export default function KnowledgeCenterView() {
 
         {activeTab === "case" && (
           <div className="space-y-5">
-            <div>
-              <h4 className="font-display font-bold text-lg text-gradient-gold">{section.caseStudy.title}</h4>
-              <span className="text-xs text-muted-foreground">Brand: {section.caseStudy.brand}</span>
+            {/* Case study selector */}
+            <div className="flex gap-2 overflow-x-auto pb-2">
+              {section.caseStudies.map((cs, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setActiveCaseIdx(idx)}
+                  className={cn(
+                    "px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all",
+                    activeCaseIdx === idx
+                      ? "gradient-gold text-primary-foreground"
+                      : "bg-secondary text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {cs.brand}
+                </button>
+              ))}
             </div>
-            {([
-              { label: "🎯 Challenge", content: section.caseStudy.challenge },
-              { label: "📋 Strategy", content: section.caseStudy.strategy },
-              { label: "📈 Results", content: section.caseStudy.results },
-              { label: "💡 Key Takeaway", content: section.caseStudy.takeaway },
-            ]).map((block) => (
-              <div key={block.label} className="bg-secondary/30 rounded-lg p-4">
-                <p className="text-xs font-medium text-primary mb-1">{block.label}</p>
-                <p className="text-sm text-foreground leading-relaxed">{block.content}</p>
-              </div>
-            ))}
+            {(() => {
+              const cs = section.caseStudies[activeCaseIdx] || section.caseStudies[0];
+              return (
+                <>
+                  <div>
+                    <h4 className="font-display font-bold text-lg text-gradient-gold">{cs.title}</h4>
+                    <span className="text-xs text-muted-foreground">Brand: {cs.brand}</span>
+                  </div>
+                  {([
+                    { label: "🎯 Challenge", content: cs.challenge },
+                    { label: "📋 Strategy", content: cs.strategy },
+                    { label: "📈 Results", content: cs.results },
+                    { label: "💡 Key Takeaway", content: cs.takeaway },
+                  ]).map((block) => (
+                    <div key={block.label} className="bg-secondary/30 rounded-lg p-4">
+                      <p className="text-xs font-medium text-primary mb-1">{block.label}</p>
+                      <p className="text-sm text-foreground leading-relaxed">{block.content}</p>
+                    </div>
+                  ))}
+                </>
+              );
+            })()}
           </div>
         )}
 
