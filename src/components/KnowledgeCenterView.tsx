@@ -28,7 +28,7 @@ interface Section {
   description: string;
   notes: string;
   terms: Term[];
-  caseStudy: CaseStudy;
+  caseStudies: CaseStudy[];
   quiz: QuizQuestion[];
 }
 
