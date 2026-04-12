@@ -407,8 +407,8 @@ export default function KnowledgeCenterView() {
   const [activeSection, setActiveSection] = useState<string>(SECTIONS[0].id);
   const [activeTab, setActiveTab] = useState<"notes" | "terms" | "case" | "quiz">("notes");
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number | null>>({});
-  
   const [revealedTerms, setRevealedTerms] = useState<Record<string, boolean>>({});
+  const [activeCaseIdx, setActiveCaseIdx] = useState(0);
 
   const section = SECTIONS.find((s) => s.id === activeSection)!;
 
