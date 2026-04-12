@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { ChevronDown, BookOpen, CheckCircle2, XCircle, Eye, EyeOff } from "lucide-react";
+import { BookOpen, CheckCircle2, XCircle, Eye, EyeOff } from "lucide-react";
 
 interface Term {
   question: string;
@@ -317,7 +317,7 @@ export default function KnowledgeCenterView() {
   const [activeSection, setActiveSection] = useState<string>(SECTIONS[0].id);
   const [activeTab, setActiveTab] = useState<"notes" | "terms" | "case" | "quiz">("notes");
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number | null>>({});
-  const [showAnswers, setShowAnswers] = useState<Record<string, boolean>>({});
+  
   const [revealedTerms, setRevealedTerms] = useState<Record<string, boolean>>({});
 
   const section = SECTIONS.find((s) => s.id === activeSection)!;
