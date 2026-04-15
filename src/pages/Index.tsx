@@ -28,7 +28,7 @@ export default function Index() {
       <main className="flex-1 overflow-auto pb-20 md:pb-8">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
           {tab === "dashboard" && (
-            <DashboardView events={events} dailyChecks={dailyChecks} roadmap={roadmap} kpis={kpis} />
+            <DashboardView events={events} dailyChecks={dailyChecks} roadmap={roadmap} kpis={kpis} portfolio={portfolio} />
           )}
           {tab === "daily" && <DailyPlanView checks={dailyChecks} setChecks={setDailyChecks} />}
           {tab === "weekly" && <WeeklyPlanView />}
