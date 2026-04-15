@@ -1,14 +1,16 @@
-import { CalendarEvent, DailyCheckItem, RoadmapItem, WeeklyKPI, calcStreak } from "@/lib/store";
-import { Flame, Target, TrendingUp, Award, Zap } from "lucide-react";
+import { CalendarEvent, DailyCheckItem, RoadmapItem, WeeklyKPI, PortfolioEntry, calcStreak } from "@/lib/store";
+import { Flame, Target, TrendingUp, Award, Zap, Download } from "lucide-react";
+import { exportCareerReport } from "@/lib/exportPdf";
 
 interface Props {
   events: CalendarEvent[];
   dailyChecks: DailyCheckItem[];
   roadmap: RoadmapItem[];
   kpis: WeeklyKPI[];
+  portfolio: PortfolioEntry[];
 }
 
-export default function DashboardView({ dailyChecks, roadmap, kpis }: Props) {
+export default function DashboardView({ dailyChecks, roadmap, kpis, portfolio }: Props) {
   const today = new Date().toISOString().split("T")[0];
   const todayChecks = dailyChecks.filter((c) => c.date === today);
   const todayDone = todayChecks.filter((c) => c.completed).length;
@@ -56,9 +58,18 @@ export default function DashboardView({ dailyChecks, roadmap, kpis }: Props) {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h2 className="text-2xl font-display font-bold text-gradient-gold">Command Center</h2>
-        <p className="text-muted-foreground text-sm mt-1">Your daily marketing HQ</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-display font-bold text-gradient-gold">Command Center</h2>
+          <p className="text-muted-foreground text-sm mt-1">Your daily marketing HQ</p>
+        </div>
+        <button
+          onClick={() => exportCareerReport(roadmap, kpis, portfolio)}
+          className="flex items-center gap-2 px-4 py-2 rounded-lg gradient-gold text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
+        >
+          <Download className="w-4 h-4" />
+          Export PDF
+        </button>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
