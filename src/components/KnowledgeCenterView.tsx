@@ -401,6 +401,384 @@ const SECTIONS: Section[] = [
       { q: "People buy with ___ and justify with ___.", options: ["Logic, emotion", "Emotion, logic", "Data, intuition", "Price, quality"], correct: 1 },
     ],
   },
+  {
+    id: "brand-product",
+    title: "Brand & Product Marketing",
+    description: "Brand Manager, Product Marketing Manager, Category Manager",
+    notes: `Brand and product marketing roles sit at the intersection of strategy, creative, and commercial results. These professionals own how a product is perceived, positioned, and sold.
+
+**Brand Manager:**
+• Owns the brand identity — visual, verbal, and emotional.
+• Develops brand guidelines, messaging frameworks, and positioning statements.
+• Manages brand health metrics: awareness, consideration, preference, NPS.
+• Protects brand consistency across all touchpoints (ads, packaging, social, retail).
+• Works cross-functionally with sales, product, and creative teams.
+
+**Product Marketing Manager:**
+• Bridges the gap between Product and Sales/Marketing teams.
+• Owns go-to-market (GTM) strategy: positioning, messaging, launch plans.
+• Creates sales enablement materials (decks, one-pagers, battle cards).
+• Conducts competitive analysis and market research.
+• Defines target personas and ideal customer profiles (ICPs).
+
+**Category Manager (E-commerce):**
+• Owns a product category's P&L (revenue, margin, growth).
+• Manages assortment planning, pricing strategy, and promotional calendars.
+• Analyzes market trends and consumer behavior to optimize category performance.
+• Works with merchandising, supply chain, and marketing teams.
+• Key metrics: category share, average order value, sell-through rate.`,
+    terms: [
+      { question: "What does a Brand Manager own?", answer: "Brand identity, guidelines, positioning, and health metrics across all touchpoints" },
+      { question: "What is a GTM strategy?", answer: "Go-to-market plan covering positioning, messaging, and launch execution" },
+      { question: "What is NPS?", answer: "Net Promoter Score — measures customer loyalty and likelihood to recommend" },
+      { question: "What are battle cards?", answer: "Sales enablement docs comparing your product vs competitors" },
+      { question: "What is assortment planning?", answer: "Selecting the right mix of products to maximize category sales" },
+      { question: "What is sell-through rate?", answer: "% of inventory sold in a given period" },
+      { question: "What is brand equity?", answer: "Commercial value derived from consumer perception of a brand" },
+      { question: "What is ICP?", answer: "Ideal Customer Profile — the perfect-fit customer for your product" },
+      { question: "What is product positioning?", answer: "How your product is perceived relative to competitors in buyers' minds" },
+      { question: "What is competitive analysis?", answer: "Systematic evaluation of competitors' strengths, weaknesses, and strategies" },
+    ],
+    caseStudies: [
+      {
+        title: "Nike — Brand Management Excellence",
+        brand: "Nike",
+        challenge: "Maintaining brand relevance across generations while competing with Adidas and New Balance resurgence.",
+        strategy: "Invested in emotional storytelling ('Just Do It' evolved into social justice campaigns with Colin Kaepernick). Brand managers ensured consistency from flagship stores to Nike App to social media. DTC shift gave them full control of brand experience.",
+        results: "Revenue grew to $51B+. Brand valued at $53B. The Kaepernick ad drove $6B in brand value increase despite initial controversy. Nike App became their top revenue channel.",
+        takeaway: "Great brand management means taking bold stands that align with your values. Consistency + courage = brand love.",
+      },
+      {
+        title: "Slack — Product Marketing That Built a Category",
+        brand: "Slack",
+        challenge: "Launching a workplace messaging tool when email was the entrenched default and nobody was searching for 'team chat software.'",
+        strategy: "Product marketing positioned Slack not as chat, but as 'where work happens.' Created the concept of replacing email. Sales enablement focused on bottom-up adoption — showing teams value before pitching executives. Competitive battle cards helped sales win against Microsoft Teams.",
+        results: "Created an entirely new software category. 750K+ organizations adopted Slack. $27.7B acquisition by Salesforce. 'Slack' became a verb.",
+        takeaway: "The best product marketing doesn't sell features — it creates new categories and changes how people think about problems.",
+      },
+      {
+        title: "Amazon — Category Management at Scale",
+        brand: "Amazon",
+        challenge: "Managing millions of products across thousands of categories while maintaining profitability and customer satisfaction.",
+        strategy: "Category managers use data-driven 'flywheel' approach: lower prices → more customers → more sellers → better selection → lower costs. Each category has its own P&L owner who optimizes assortment, pricing, and vendor negotiations. AI-powered demand forecasting and dynamic pricing.",
+        results: "60%+ of US e-commerce market share. 350M+ products listed. Category management drives $500B+ in annual revenue. Prime membership retention at 90%+.",
+        takeaway: "Category management is about owning the full P&L and using data to make every decision — from which products to stock to how to price them.",
+      },
+    ],
+    quiz: [
+      { q: "A Product Marketing Manager primarily bridges which two teams?", options: ["Finance & Legal", "Product & Sales/Marketing", "HR & Engineering", "Design & Support"], correct: 1 },
+      { q: "What is the key metric a Category Manager owns?", options: ["Social followers", "Employee satisfaction", "Category P&L", "Website traffic"], correct: 2 },
+      { q: "Brand health is measured by which of these?", options: ["Server uptime", "Awareness, consideration, NPS", "Number of employees", "Office locations"], correct: 1 },
+      { q: "What does GTM stand for?", options: ["General Target Market", "Go-To-Market", "Growth Through Marketing", "Global Trade Management"], correct: 1 },
+      { q: "Sell-through rate measures what?", options: ["Employee turnover", "% of inventory sold", "Ad click rate", "Email open rate"], correct: 1 },
+    ],
+  },
+  {
+    id: "sales-leadership",
+    title: "Sales & Account Management",
+    description: "Sales Manager, KAM, Territory Sales, Inside Sales, Retail Sales",
+    notes: `Sales leadership roles focus on revenue generation, team management, and customer relationships. These positions are critical in both B2B and B2C environments.
+
+**Sales Manager:**
+• Leads and coaches a sales team to hit revenue targets.
+• Builds sales processes, pipeline management, and forecasting models.
+• Sets quotas, territories, and incentive structures.
+• Key metrics: revenue, quota attainment, win rate, average deal size, sales cycle length.
+
+**Key Account Manager (KAM):**
+• Manages relationships with the company's most valuable clients (top 10-20% that drive 80% of revenue).
+• Creates account growth plans: upsell, cross-sell, and retention strategies.
+• Acts as the client's internal advocate — coordinates across product, support, and delivery teams.
+• Measures: account revenue growth, retention rate, customer satisfaction (CSAT), share of wallet.
+
+**Territory Sales Manager:**
+• Owns a geographic region's sales performance.
+• Manages field reps, distributor relationships, and regional marketing.
+• Adapts national strategy to local market conditions.
+
+**Inside Sales Manager (SaaS):**
+• Manages remote/phone/video-based sales teams.
+• Oversees SDR (Sales Development Reps) and AE (Account Executive) pipelines.
+• Optimizes outbound sequences, demo-to-close ratios, and MRR growth.
+• Key SaaS metrics: MRR, ARR, churn, expansion revenue, CAC payback period.
+
+**Retail Sales Head:**
+• Manages in-store sales teams and performance across multiple locations.
+• Owns revenue per square foot, conversion rate, and average transaction value.
+• Designs visual merchandising, staff training, and customer experience programs.`,
+    terms: [
+      { question: "What is pipeline management?", answer: "Tracking and managing deals through each stage of the sales process" },
+      { question: "What is quota attainment?", answer: "% of sales target actually achieved by a rep or team" },
+      { question: "What is a KAM?", answer: "Key Account Manager — manages top strategic client relationships" },
+      { question: "What is share of wallet?", answer: "% of a client's total spend in your category that goes to you" },
+      { question: "What is MRR?", answer: "Monthly Recurring Revenue — predictable monthly income from subscriptions" },
+      { question: "What is ARR?", answer: "Annual Recurring Revenue — MRR × 12" },
+      { question: "What is an SDR?", answer: "Sales Development Rep — focuses on outbound prospecting and qualifying leads" },
+      { question: "What is an AE?", answer: "Account Executive — handles demos, negotiations, and closing deals" },
+      { question: "What is CAC payback period?", answer: "Time it takes for a customer's revenue to cover their acquisition cost" },
+      { question: "What is revenue per square foot?", answer: "Retail metric: total revenue divided by store floor space" },
+    ],
+    caseStudies: [
+      {
+        title: "Salesforce — Building the Sales Machine",
+        brand: "Salesforce",
+        challenge: "Scaling a B2B SaaS sales organization from startup to enterprise without losing efficiency.",
+        strategy: "Pioneered the SDR → AE → CSM model that became the SaaS industry standard. Built Trailhead for sales training at scale. Used their own CRM to track every metric obsessively. Territory planning based on TAM (Total Addressable Market) analysis. Multi-tier pricing for SMB through Enterprise.",
+        results: "$31B+ annual revenue. 150K+ customers. Created the modern SaaS sales playbook. Became the world's #1 CRM. Sales team of 30K+ reps operates like a machine.",
+        takeaway: "Scalable sales isn't about hiring more reps — it's about building repeatable processes, clear handoffs, and relentless measurement.",
+      },
+      {
+        title: "Costco — Retail Sales Through Membership",
+        brand: "Costco",
+        challenge: "Competing against Walmart and Amazon on price while maintaining profitability.",
+        strategy: "Membership model creates upfront revenue and loyalty. Limited SKUs (3,700 vs Walmart's 120,000) means better negotiation power. Treasure hunt merchandising drives repeat visits. Employee investment (highest retail wages) reduces turnover and improves service. Kirkland Signature private label captures margin.",
+        results: "$240B+ annual revenue. 120M+ cardholders. 90%+ membership renewal rate. Higher revenue per square foot than any competitor. Stock up 500%+ over 10 years.",
+        takeaway: "Retail sales success comes from the business model, not just selling harder. Membership creates loyalty, and limited selection creates urgency.",
+      },
+      {
+        title: "HubSpot — Inside Sales at Scale",
+        brand: "HubSpot",
+        challenge: "Selling complex marketing/sales software to SMBs who couldn't afford enterprise solutions.",
+        strategy: "Built a high-velocity inside sales model: inbound leads from content → SDRs qualify → AEs demo and close → CSMs onboard. Free CRM as top-of-funnel. Transparent pricing online. Sales team trained extensively on consultative selling — help first, sell second.",
+        results: "$1.7B+ revenue. 150K+ customers in 120+ countries. Average deal closes in under 30 days for SMB. Created the 'inbound sales' methodology adopted by thousands of companies.",
+        takeaway: "Inside sales wins when you combine great inbound lead gen with consultative selling. Help your prospects solve problems, and closing becomes natural.",
+      },
+    ],
+    quiz: [
+      { q: "What does KAM stand for?", options: ["Key Analytics Manager", "Key Account Manager", "Knowledge Asset Management", "Key Advertising Metric"], correct: 1 },
+      { q: "In SaaS, what is the SDR → AE handoff?", options: ["Design to development", "Prospect qualification to deal closing", "Marketing to finance", "Support to billing"], correct: 1 },
+      { q: "MRR × 12 equals what?", options: ["LTV", "CAC", "ARR", "ROAS"], correct: 2 },
+      { q: "Share of wallet measures what?", options: ["Your market cap", "% of client's spend going to you", "Employee compensation", "Ad spend efficiency"], correct: 1 },
+      { q: "Costco's membership renewal rate is approximately?", options: ["50%", "70%", "90%+", "100%"], correct: 2 },
+    ],
+  },
+  {
+    id: "growth-performance",
+    title: "Growth & Performance Marketing",
+    description: "Growth Marketing Manager, Performance Marketing Manager, Digital Marketing Manager",
+    notes: `Growth and performance marketing roles are the engine of modern customer acquisition. These roles are deeply data-driven and focused on measurable results.
+
+**Growth Marketing Manager:**
+• Owns the entire acquisition funnel from awareness to activation to revenue.
+• Runs rapid experiments (20-50/month) across channels, landing pages, pricing, and messaging.
+• Focuses on finding scalable, repeatable growth levers.
+• Key frameworks: AARRR (pirate metrics), ICE scoring for experiment prioritization, North Star Metric.
+• Works across product, engineering, data, and marketing teams.
+
+**Performance Marketing Manager:**
+• Manages paid media channels: Google Ads, Meta Ads, LinkedIn Ads, TikTok Ads, programmatic.
+• Owns ROAS, CPA, and CAC targets across all paid channels.
+• Builds and optimizes campaign structures, audiences, and creative testing frameworks.
+• Manages significant ad budgets ($50K-$10M+/month).
+• Key skills: bid strategy optimization, attribution modeling, creative analytics, media mix modeling.
+
+**Digital Marketing Manager:**
+• Oversees all digital channels: paid, organic, email, social, content, and website.
+• Creates integrated digital strategies that align channels toward business goals.
+• Manages a team of channel specialists (SEO, PPC, email, social).
+• Owns the marketing tech stack: analytics, automation, CRM, CMS.
+• Reports on digital ROI and presents recommendations to leadership.
+
+**Key Metrics Across Roles:**
+• **CPA (Cost Per Acquisition)** — Total cost to acquire one customer through a specific channel.
+• **Attribution** — Understanding which touchpoints led to a conversion. Models: last-click, first-click, linear, time-decay, data-driven.
+• **Media Mix** — How budget is allocated across channels for optimal ROI.
+• **North Star Metric** — The one metric that best captures your product's core value (e.g., Airbnb = nights booked).`,
+    terms: [
+      { question: "What is growth marketing?", answer: "Data-driven experimentation across the full funnel to find scalable growth" },
+      { question: "What is performance marketing?", answer: "Paid media management focused on measurable ROI and ROAS targets" },
+      { question: "What is CPA?", answer: "Cost Per Acquisition — total cost to acquire one customer" },
+      { question: "What is attribution modeling?", answer: "Determining which marketing touchpoints contributed to a conversion" },
+      { question: "What is ICE scoring?", answer: "Impact, Confidence, Ease — framework to prioritize growth experiments" },
+      { question: "What is North Star Metric?", answer: "The single metric that best captures your product's core value delivery" },
+      { question: "What is media mix modeling?", answer: "Statistical analysis to determine optimal budget allocation across channels" },
+      { question: "What is bid strategy?", answer: "Automated rules for how much to bid on ad placements" },
+      { question: "What is creative testing?", answer: "Systematically testing ad creatives (images, copy, video) to find winners" },
+      { question: "What is a marketing tech stack?", answer: "The set of tools used for analytics, automation, CRM, ads, and content" },
+    ],
+    caseStudies: [
+      {
+        title: "Uber — Growth Marketing Playbook",
+        brand: "Uber",
+        challenge: "Launching a ride-hailing service city by city in a market that didn't exist yet.",
+        strategy: "Growth team ran hyper-local experiments in each new city: free ride credits for first-timers, referral bonuses for both riders and drivers. Geo-targeted Facebook ads. Strategic event marketing (concerts, sports games). Supply-side growth: signing up drivers first to ensure availability. Data-driven pricing (surge pricing balanced supply/demand).",
+        results: "Expanded to 900+ cities in 6 years. 130M+ monthly active users. Referral program drove 50%+ of new rider acquisition in early cities. Created a new $100B+ industry.",
+        takeaway: "Growth marketing is about systematic experimentation at speed. Test locally, find what works, then scale globally. Both supply and demand sides need growth strategies.",
+      },
+      {
+        title: "Airbnb — Performance Marketing Mastery",
+        brand: "Airbnb",
+        challenge: "Scaling paid acquisition profitably while competing with Booking.com's $5B+ annual ad spend.",
+        strategy: "Built an in-house performance marketing team of 100+. Created millions of landing pages optimized for long-tail search queries (e.g., 'pet-friendly cabin near Lake Tahoe'). Dynamic ad creative personalized by destination, dates, and user behavior. Sophisticated attribution model tracking the full journey from first click to booking.",
+        results: "$8.4B annual revenue. Reduced reliance on paid channels from 50%+ to ~20% of bookings through brand investment. Performance campaigns maintain 5:1+ ROAS. Organic + brand channels now drive majority of bookings.",
+        takeaway: "The best performance marketers don't just optimize ads — they build landing page ecosystems and attribution models that make every dollar work harder.",
+      },
+      {
+        title: "Revolut — Digital-First Growth Engine",
+        brand: "Revolut",
+        challenge: "Growing a fintech challenger bank against established banks with massive brand awareness.",
+        strategy: "Referral program with metal card waitlists created urgency. Viral social media content about hidden bank fees. Performance marketing across Meta and Google targeting travelers and expats. In-app referral mechanics made sharing seamless. Growth team ran 100+ experiments per quarter.",
+        results: "35M+ customers across 35 countries. Grew faster than any European fintech. Referrals drove 60%+ of new signups. Valued at $33B. Lowest CAC in the fintech industry.",
+        takeaway: "Combine viral referral mechanics with targeted performance marketing and rapid experimentation. Make your product's value proposition so clear that users want to share it.",
+      },
+    ],
+    quiz: [
+      { q: "How many experiments do growth teams typically run monthly?", options: ["1-5", "5-10", "20-50", "100+"], correct: 2 },
+      { q: "What does ROAS stand for?", options: ["Rate Of Ad Success", "Return On Ad Spend", "Revenue Over Average Sales", "Reach Of Audience Segments"], correct: 1 },
+      { q: "Which attribution model gives equal credit to all touchpoints?", options: ["Last-click", "First-click", "Linear", "Time-decay"], correct: 2 },
+      { q: "A Performance Marketing Manager typically manages budgets of?", options: ["$100-$500/month", "$1K-$5K/month", "$50K-$10M+/month", "No budget"], correct: 2 },
+      { q: "ICE stands for?", options: ["Innovation, Cost, Execution", "Impact, Confidence, Ease", "Insight, Creativity, Efficiency", "Input, Conversion, Exit"], correct: 1 },
+    ],
+  },
+  {
+    id: "analytics-crm",
+    title: "Analytics & CRM",
+    description: "Marketing Analytics Manager, CRM Manager",
+    notes: `Analytics and CRM roles are the data backbone of modern marketing. These professionals turn raw data into actionable insights and manage the systems that power customer relationships.
+
+**Marketing Analytics Manager:**
+• Owns marketing measurement: dashboards, attribution, forecasting, and reporting.
+• Builds data models to quantify marketing impact on revenue.
+• Conducts deep-dive analyses: cohort analysis, customer segmentation, incrementality testing.
+• Partners with data engineering to build marketing data infrastructure.
+• Tools: Google Analytics 4, Looker/Tableau, SQL, Python/R, BigQuery, dbt.
+
+**CRM Manager:**
+• Manages the Customer Relationship Management system and all customer communication flows.
+• Designs lifecycle marketing: onboarding → engagement → retention → win-back sequences.
+• Segments customer databases for personalized messaging.
+• Owns email, SMS, push notification, and in-app messaging channels.
+• Measures: open rates, click rates, conversion rates, revenue per email, list health, deliverability.
+
+**Key Analytics Concepts:**
+• **Cohort Analysis** — Grouping users by acquisition date to track behavior over time (e.g., "Users who signed up in January" — what % are still active in month 3?).
+• **Incrementality Testing** — Measuring the TRUE impact of marketing by comparing exposed vs. unexposed groups (holdout tests).
+• **Customer Segmentation** — RFM (Recency, Frequency, Monetary) analysis to group customers by value and behavior.
+• **Marketing Mix Modeling (MMM)** — Statistical models to determine which channels drive the most incremental revenue.
+• **Lifecycle Marketing** — Mapping customer stages and automating communications for each stage.
+• **Deliverability** — Getting your emails into inboxes, not spam folders. Depends on sender reputation, authentication (SPF, DKIM, DMARC), and list hygiene.`,
+    terms: [
+      { question: "What is cohort analysis?", answer: "Tracking groups of users acquired at the same time to analyze behavior patterns" },
+      { question: "What is incrementality testing?", answer: "Measuring true marketing impact by comparing exposed vs. unexposed groups" },
+      { question: "What is RFM analysis?", answer: "Recency, Frequency, Monetary — segmenting customers by value and behavior" },
+      { question: "What is lifecycle marketing?", answer: "Automated communication flows for each stage of the customer journey" },
+      { question: "What is deliverability?", answer: "Rate at which emails reach inbox vs spam, based on sender reputation" },
+      { question: "What is SPF?", answer: "Sender Policy Framework — email authentication to prevent spoofing" },
+      { question: "What is a holdout test?", answer: "Keeping a control group unexposed to marketing to measure true impact" },
+      { question: "What is marketing mix modeling?", answer: "Statistical models to determine optimal channel budget allocation" },
+      { question: "What is GA4?", answer: "Google Analytics 4 — event-based analytics platform for web and app" },
+      { question: "What is a data pipeline?", answer: "Automated flow of data from source systems to analytics/reporting tools" },
+    ],
+    caseStudies: [
+      {
+        title: "Starbucks — CRM & Loyalty Mastery",
+        brand: "Starbucks",
+        challenge: "Driving repeat purchases and increasing average transaction value in a commoditized coffee market.",
+        strategy: "Built the Starbucks Rewards app — a CRM powerhouse. Personalized offers based on purchase history (your favorite drink, time of day, location). Gamified loyalty: stars, tiers, challenges. Push notifications timed to individual habits. Used CRM data to inform menu innovation and store placement.",
+        results: "30M+ active US rewards members. Loyalty members drive 55% of US revenue. Mobile orders = 26% of transactions. Personalized offers have 3x higher redemption than generic ones. App is the 2nd most-used mobile payments platform in the US.",
+        takeaway: "CRM isn't just email — it's an ecosystem of personalized touchpoints. When you know your customer's habits, you can serve them before they even ask.",
+      },
+      {
+        title: "Spotify — Analytics-Driven Personalization",
+        brand: "Spotify",
+        challenge: "Keeping 600M+ users engaged and converting free users to paid subscribers.",
+        strategy: "Analytics team built algorithms analyzing 4B+ playlists and listening behaviors. Created Discover Weekly (personalized playlist), Release Radar, and Spotify Wrapped. Used cohort analysis to identify churn signals (skip rate, session length decline). Incrementality testing on every new feature. Data informed artist recommendations, ad targeting, and pricing experiments.",
+        results: "Discover Weekly has 40M+ listeners every Monday. Wrapped generates 60M+ social shares annually. Free-to-paid conversion rate of 40%+ (industry-leading). Analytics directly responsible for reducing churn by 25%.",
+        takeaway: "Analytics isn't about dashboards — it's about turning data into product experiences. Every data point should lead to an action that improves the user's experience.",
+      },
+      {
+        title: "Sephora — CRM Segmentation Excellence",
+        brand: "Sephora",
+        challenge: "Personalizing communication for 34M+ Beauty Insider members with vastly different preferences.",
+        strategy: "CRM team built 100+ customer segments based on RFM, product preferences, skin type, and engagement level. Each segment receives different email cadences, product recommendations, and offers. Loyalty tiers (Insider → VIB → Rouge) create aspiration. Birthday gifts and early access drive emotional connection. Win-back campaigns target lapsed members with personalized incentives.",
+        results: "Beauty Insider members spend 15x more than non-members. Email revenue per send is 3x industry average. Win-back campaigns recover 20%+ of lapsed members. 80% of transactions from loyalty members.",
+        takeaway: "The power of CRM is in segmentation depth. The more precisely you segment, the more relevant your messaging, and relevance drives revenue.",
+      },
+    ],
+    quiz: [
+      { q: "RFM stands for?", options: ["Rate, Frequency, Market", "Recency, Frequency, Monetary", "Reach, Funnel, Metric", "Revenue, Forecast, Model"], correct: 1 },
+      { q: "What is the purpose of a holdout test?", options: ["Test website speed", "Measure true marketing impact", "Check email formatting", "Train new employees"], correct: 1 },
+      { q: "Starbucks Rewards members drive what % of US revenue?", options: ["20%", "35%", "55%", "80%"], correct: 2 },
+      { q: "Which email authentication protocol prevents spoofing?", options: ["HTTP", "SPF", "CSS", "API"], correct: 1 },
+      { q: "Cohort analysis groups users by what?", options: ["Location", "Acquisition date/time period", "Device type", "Company size"], correct: 1 },
+    ],
+  },
+  {
+    id: "business-dev",
+    title: "Business Development & Leadership",
+    description: "Business Development Manager, CMO, Marketing Leadership",
+    notes: `Business development and executive marketing roles require strategic thinking, relationship building, and P&L ownership. These roles define company direction and growth.
+
+**Business Development Manager:**
+• Identifies and pursues new revenue opportunities: partnerships, new markets, strategic accounts.
+• Builds relationships with potential partners, distributors, and enterprise clients.
+• Creates proposals, negotiates deals, and manages the BD pipeline.
+• Works at the intersection of sales, marketing, and strategy.
+• Key skills: networking, negotiation, market analysis, proposal writing, relationship management.
+
+**Chief Marketing Officer (CMO):**
+• Owns the entire marketing function and reports to CEO/board.
+• Sets marketing vision, brand strategy, and growth targets.
+• Manages multi-million dollar budgets across all channels and teams.
+• Drives revenue through brand, demand gen, product marketing, and partnerships.
+• Responsible for marketing P&L, team building, and organizational design.
+• Key CMO metrics: revenue contribution, brand equity, CAC efficiency, market share, team performance.
+
+**Leadership Skills for Marketing Executives:**
+• **Strategic Planning** — Setting 1-3 year marketing roadmaps aligned with business objectives.
+• **P&L Ownership** — Understanding revenue, costs, margins, and being accountable for financial results.
+• **Stakeholder Management** — Communicating with board, investors, C-suite peers, and teams.
+• **Team Building** — Hiring, developing, and retaining top marketing talent.
+• **Executive Communication** — Board-level presentations, investor updates, and crisis management.
+• **Market Expansion** — Identifying new geographies, segments, and products for growth.
+• **Martech Strategy** — Building the right technology stack to scale marketing operations.
+• **AI & Innovation** — Leveraging emerging technologies for competitive advantage.`,
+    terms: [
+      { question: "What is business development?", answer: "Identifying and pursuing new revenue opportunities through partnerships and market expansion" },
+      { question: "What does a CMO own?", answer: "Entire marketing function: brand, demand gen, budget, team, and revenue contribution" },
+      { question: "What is P&L ownership?", answer: "Accountability for profit and loss — revenue, costs, and margins" },
+      { question: "What is stakeholder management?", answer: "Communicating effectively with board, investors, executives, and teams" },
+      { question: "What is a BD pipeline?", answer: "Tracked list of potential partnerships and deals at various stages" },
+      { question: "What is market expansion?", answer: "Entering new geographies, customer segments, or product categories" },
+      { question: "What is organizational design?", answer: "Structuring teams and roles for maximum efficiency and output" },
+      { question: "What is executive communication?", answer: "Board presentations, investor updates, and strategic narratives" },
+      { question: "What is martech?", answer: "Marketing technology — the tools and platforms powering marketing operations" },
+      { question: "What is revenue contribution?", answer: "% of company revenue directly attributable to marketing efforts" },
+    ],
+    caseStudies: [
+      {
+        title: "Stripe — BD That Built an Ecosystem",
+        brand: "Stripe",
+        challenge: "Growing a payments platform in a market dominated by PayPal and traditional payment processors.",
+        strategy: "BD team focused on developer partnerships — made Stripe the default for every startup. Strategic integrations with Shopify, Squarespace, and every major platform. Partnership-led growth: every new platform integration brought thousands of merchants automatically. Enterprise BD team landed deals with Amazon, Google, and Salesforce.",
+        results: "$95B valuation. Processes $1T+ in payments annually. Powers payments for 80%+ of Fortune 500. Partners with every major tech platform. BD-driven growth made paid acquisition almost unnecessary.",
+        takeaway: "Business development is about building ecosystems, not just closing deals. When your product becomes infrastructure that others build on, growth becomes exponential and self-sustaining.",
+      },
+      {
+        title: "Apple — CMO-Level Brand Strategy (Phil Schiller Era)",
+        brand: "Apple",
+        challenge: "Maintaining premium brand positioning while expanding into new categories (Watch, Services, AR).",
+        strategy: "CMO Phil Schiller owned the entire narrative: product launches were theatrical events watched by millions. Marketing strategy unified hardware, software, and services under one emotional brand story. 'Shot on iPhone' campaign turned customers into advertisers. Controlled every detail: ad creative, retail experience, packaging, keynote presentations.",
+        results: "Apple became world's most valuable brand ($880B+ brand value). Services revenue grew to $85B+. 'Shot on iPhone' became the most awarded campaign in advertising history. Every product launch generates $100M+ in earned media.",
+        takeaway: "A great CMO doesn't just run marketing — they architect the entire brand experience. From product design to retail to advertising, every touchpoint tells one cohesive story.",
+      },
+      {
+        title: "Shopify — From BD to Platform Dominance",
+        brand: "Shopify",
+        challenge: "Competing against Amazon, WooCommerce, and BigCommerce for e-commerce market share.",
+        strategy: "BD strategy: build an app ecosystem (8,000+ apps) that makes Shopify indispensable. Partner program turned agencies and developers into a sales force of 100K+ partners. Strategic BD deals: Shopify Payments (powered by Stripe), Shop Pay (accepted everywhere), TikTok/Instagram/Google integrations. CMO-level brand investment: 'Let's Make You a Business' campaign targeted aspiring entrepreneurs.",
+        results: "Powers 10%+ of all US e-commerce. 4.5M+ merchants. Partner ecosystem drives 40%+ of merchant acquisition. $7B+ annual revenue. Stock grew 5,000%+ from IPO.",
+        takeaway: "The best business development creates platforms, not just products. When partners grow because of you, they bring customers to you. That's the ultimate growth flywheel.",
+      },
+    ],
+    quiz: [
+      { q: "A CMO reports to whom?", options: ["Marketing Manager", "VP of Sales", "CEO/Board", "CTO"], correct: 2 },
+      { q: "Business Development primarily focuses on?", options: ["Fixing bugs", "New revenue through partnerships & markets", "Employee training", "Office management"], correct: 1 },
+      { q: "What is P&L?", options: ["Product & Launch", "Profit & Loss", "Planning & Logistics", "Performance & Learning"], correct: 1 },
+      { q: "Stripe's BD strategy focused on?", options: ["TV advertising", "Developer partnerships & platform integrations", "Door-to-door sales", "Print media"], correct: 1 },
+      { q: "A CMO's key metrics include?", options: ["Server uptime", "Revenue contribution & brand equity", "Code quality", "Office attendance"], correct: 1 },
+    ],
+  },
 ];
 
 export default function KnowledgeCenterView() {
