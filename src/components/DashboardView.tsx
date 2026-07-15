@@ -1,5 +1,5 @@
-import { CalendarEvent, DailyCheckItem, RoadmapItem, WeeklyKPI, PortfolioEntry, calcStreak } from "@/lib/store";
-import { Flame, Target, TrendingUp, Award, Zap, Download } from "lucide-react";
+import { CalendarEvent, DailyCheckItem, RoadmapItem, WeeklyKPI, PortfolioEntry, calcStreak, calcCompletionRate, calcWeeklySummary } from "@/lib/store";
+import { Flame, Target, TrendingUp, Award, Zap, Download, CheckCircle2, CalendarDays } from "lucide-react";
 import { exportCareerReport } from "@/lib/exportPdf";
 
 interface Props {
@@ -22,6 +22,8 @@ export default function DashboardView({ dailyChecks, roadmap, kpis, portfolio }:
 
   const latestKpi = kpis[kpis.length - 1];
   const streak = calcStreak(dailyChecks);
+  const completionRate = calcCompletionRate(dailyChecks);
+  const week = calcWeeklySummary(dailyChecks);
 
   const stats = [
     {
@@ -35,6 +37,18 @@ export default function DashboardView({ dailyChecks, roadmap, kpis, portfolio }:
       value: todayTotal > 0 ? `${todayDone}/${todayTotal}` : "No tasks",
       icon: Flame,
       accent: todayDone === todayTotal && todayTotal > 0,
+    },
+    {
+      label: "Completion Rate",
+      value: `${completionRate}%`,
+      icon: CheckCircle2,
+      accent: completionRate >= 70,
+    },
+    {
+      label: "7-Day Rate",
+      value: `${week.completionRate}%`,
+      icon: CalendarDays,
+      accent: week.completionRate >= 70,
     },
     {
       label: "Skills Mastered",
@@ -87,6 +101,41 @@ export default function DashboardView({ dailyChecks, roadmap, kpis, portfolio }:
             </div>
           </div>
         ))}
+      </div>
+
+      {/* Weekly summary */}
+      <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="font-display font-semibold text-sm text-foreground">This Week at a Glance</h3>
+          <span className="text-xs text-muted-foreground">
+            {week.perfectDays} perfect · {week.activeDays} active · {week.totalDone}/{week.totalTasks} tasks
+          </span>
+        </div>
+        <div className="grid grid-cols-7 gap-2">
+          {week.days.map((d) => {
+            const isToday = d.date === today;
+            const isPerfect = d.total > 0 && d.done === d.total;
+            return (
+              <div key={d.date} className="flex flex-col items-center gap-1.5">
+                <div className="w-full h-20 bg-secondary rounded-lg overflow-hidden flex flex-col justify-end relative">
+                  <div
+                    className={`w-full gradient-gold transition-all duration-500 ${isPerfect ? "glow-gold" : ""}`}
+                    style={{ height: `${d.pct}%` }}
+                  />
+                  {d.total === 0 && (
+                    <span className="absolute inset-0 flex items-center justify-center text-[10px] text-muted-foreground">–</span>
+                  )}
+                </div>
+                <p className={`text-[10px] font-medium ${isToday ? "text-primary" : "text-muted-foreground"}`}>
+                  {d.label}
+                </p>
+                <p className="text-[10px] text-muted-foreground">
+                  {d.total > 0 ? `${d.done}/${d.total}` : ""}
+                </p>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Roadmap progress bars */}

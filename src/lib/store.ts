@@ -35,6 +35,69 @@ export function calcStreak(checks: DailyCheckItem[]): number {
   return streak;
 }
 
+// Overall completion rate across all daily tasks ever logged (0-100)
+export function calcCompletionRate(checks: DailyCheckItem[]): number {
+  if (checks.length === 0) return 0;
+  const done = checks.filter((c) => c.completed).length;
+  return Math.round((done / checks.length) * 100);
+}
+
+export interface DaySummary {
+  date: string;      // YYYY-MM-DD
+  label: string;     // Mon, Tue...
+  done: number;
+  total: number;
+  pct: number;
+}
+
+export interface WeeklySummary {
+  days: DaySummary[];
+  totalDone: number;
+  totalTasks: number;
+  completionRate: number; // 0-100 over the 7-day window
+  perfectDays: number;    // days where all tasks completed
+  activeDays: number;     // days with at least one task
+}
+
+// Rolling 7-day summary ending today
+export function calcWeeklySummary(checks: DailyCheckItem[]): WeeklySummary {
+  const byDate = new Map<string, DailyCheckItem[]>();
+  checks.forEach((c) => {
+    const list = byDate.get(c.date) || [];
+    list.push(c);
+    byDate.set(c.date, list);
+  });
+
+  const days: DaySummary[] = [];
+  const d = new Date();
+  d.setDate(d.getDate() - 6);
+  for (let i = 0; i < 7; i++) {
+    const date = d.toISOString().split("T")[0];
+    const dayTasks = byDate.get(date) || [];
+    const done = dayTasks.filter((t) => t.completed).length;
+    const total = dayTasks.length;
+    days.push({
+      date,
+      label: d.toLocaleDateString("en-US", { weekday: "short" }),
+      done,
+      total,
+      pct: total > 0 ? Math.round((done / total) * 100) : 0,
+    });
+    d.setDate(d.getDate() + 1);
+  }
+
+  const totalDone = days.reduce((a, x) => a + x.done, 0);
+  const totalTasks = days.reduce((a, x) => a + x.total, 0);
+  return {
+    days,
+    totalDone,
+    totalTasks,
+    completionRate: totalTasks > 0 ? Math.round((totalDone / totalTasks) * 100) : 0,
+    perfectDays: days.filter((x) => x.total > 0 && x.done === x.total).length,
+    activeDays: days.filter((x) => x.total > 0).length,
+  };
+}
+
 // Simple localStorage-backed state
 export function useLocalState<T>(key: string, initial: T): [T, (val: T | ((prev: T) => T)) => void] {
   const [state, setState] = useState<T>(() => {
