@@ -2,7 +2,7 @@ import { DailyCheckItem } from "@/lib/store";
 import { Sunrise, Briefcase, Brain, Moon, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 
 const SECTIONS = [
