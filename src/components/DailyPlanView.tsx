@@ -2,7 +2,7 @@ import { DailyCheckItem } from "@/lib/store";
 import { Sunrise, Briefcase, Brain, Moon, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 
 const SECTIONS = [
@@ -47,14 +47,15 @@ export default function DailyPlanView({ checks, setChecks }: Props) {
   const today = new Date().toISOString().split("T")[0];
   const [newTask, setNewTask] = useState<Record<string, string>>({});
 
-  // Initialize today's tasks if empty
-  const todayChecks = checks.filter((c) => c.date === today);
-  if (todayChecks.length === 0) {
+  // Auto-seed today's default tasks once per day (idempotent)
+  useEffect(() => {
+    const hasToday = checks.some((c) => c.date === today);
+    if (hasToday) return;
     const initial: DailyCheckItem[] = [];
     for (const [section, tasks] of Object.entries(DEFAULT_TASKS)) {
-      tasks.forEach((text) => {
+      tasks.forEach((text, idx) => {
         initial.push({
-          id: `${today}-${section}-${Math.random().toString(36).slice(2, 8)}`,
+          id: `${today}-${section}-${idx}`,
           date: today,
           section: section as DailyCheckItem["section"],
           text,
@@ -62,9 +63,12 @@ export default function DailyPlanView({ checks, setChecks }: Props) {
         });
       });
     }
-    // We'll set them outside render
-    setTimeout(() => setChecks((prev: DailyCheckItem[]) => [...prev, ...initial]), 0);
-  }
+    setChecks((prev: DailyCheckItem[]) => {
+      // guard against a second run before state settles
+      if (prev.some((c) => c.date === today)) return prev;
+      return [...prev, ...initial];
+    });
+  }, [today, checks, setChecks]);
 
   const toggleCheck = (id: string) => {
     setChecks((prev: DailyCheckItem[]) => prev.map((c) => (c.id === id ? { ...c, completed: !c.completed } : c)));
