@@ -779,6 +779,98 @@ const SECTIONS: Section[] = [
       { q: "A CMO's key metrics include?", options: ["Server uptime", "Revenue contribution & brand equity", "Code quality", "Office attendance"], correct: 1 },
     ],
   },
+  {
+    id: "certifications",
+    title: "Certifications Roadmap (60-Day Plan)",
+    description: "Free, employer-valued certifications & portfolio projects",
+    notes: `A structured 8-week roadmap to earn 10–15 industry-recognized certifications employers in Kenya and internationally trust. Prioritizes FREE, high-ROI credentials first.
+
+**Phase 1 — Foundation (Week 1–2):**
+• **Google – Fundamentals of Digital Marketing** ⭐⭐⭐⭐⭐ — SEO, SEM, email, content, analytics, e-commerce.
+• **HubSpot – Digital Marketing Certification** ⭐⭐⭐⭐⭐ — Inbound marketing, lead gen, customer journeys.
+• **Meta Blueprint – Digital Marketing Associate** ⭐⭐⭐⭐⭐ — Facebook & Instagram advertising fundamentals.
+
+**Phase 2 — Analytics & Measurement (Week 3):**
+• **Google Analytics 4 (GA4)** ⭐⭐⭐⭐⭐ — Event tracking, conversions, attribution.
+• **Google Ads Search** ⭐⭐⭐⭐⭐ — Bidding, Quality Score, ad copy.
+• **Google Ads Display / Video** ⭐⭐⭐⭐☆ — Remarketing, YouTube Ads.
+
+**Phase 3 — Paid Ads Specialist (Week 4):**
+• **Meta Media Buying Professional** ⭐⭐⭐⭐⭐ — Advanced FB/IG advertising.
+• **Meta Media Planning Professional** ⭐⭐⭐⭐☆ — Budget & campaign planning.
+
+**Phase 4 — Email & Automation (Week 5):**
+• HubSpot Email Marketing • HubSpot CRM • Klaviyo (e-commerce).
+
+**Phase 5 — SEO & Content (Week 6):**
+• HubSpot SEO • Coursera Content Marketing (UC Davis) • Google Search Console • Semrush SEO Fundamentals.
+
+**Phase 6 — AI for Marketing (Week 7):**
+• Google AI Essentials • Microsoft AI Skills Challenge • HubSpot AI for Marketers • Adobe Generative AI.
+
+**Phase 7 — Advanced (Week 8):**
+• LinkedIn Learning: Digital Marketing Specialist • Coursera Digital Marketing (UIUC, optional paid) • edX / Udemy Complete Digital Marketing.
+
+**Essential Free Tools to Master:**
+GA4, Google Ads, Google Tag Manager, Search Console, Looker Studio, Meta Business Suite, Meta Ads Manager, Canva, Adobe Express, Mailchimp, HubSpot CRM, Klaviyo, Semrush (Free), Ahrefs Webmaster Tools, WordPress, Shopify Basics.
+
+**10 Portfolio Projects Employers Care About:**
+1. Complete Meta Ads campaign  2. Google Search Ads campaign  3. Landing page  4. SEO audit for a real site  5. 30-day social content calendar  6. Email automation sequence  7. GA4 dashboard in Looker Studio  8. Monthly performance report  9. Digital strategy for a local business  10. Marketing portfolio site.
+
+**Top Certifications by Employer Value:** Google Ads Search ⭐⭐⭐⭐⭐ · GA4 ⭐⭐⭐⭐⭐ · Meta Blueprint ⭐⭐⭐⭐⭐ · HubSpot Digital Marketing ⭐⭐⭐⭐⭐ · Meta Media Buying ⭐⭐⭐⭐⭐ · HubSpot SEO ⭐⭐⭐⭐☆ · Google AI Essentials ⭐⭐⭐⭐☆ · Google Tag Manager ⭐⭐⭐⭐☆ · Semrush SEO ⭐⭐⭐⭐☆ · HubSpot Email ⭐⭐⭐⭐☆.
+
+By the end: 10–15 recognized certifications, tool fluency, and a portfolio that qualifies you for Digital Marketing Specialist, Performance, Growth, and Digital Marketing Manager roles.`,
+    terms: [
+      { question: "Which cert covers SEO, SEM, email, and analytics basics?", answer: "Google Fundamentals of Digital Marketing" },
+      { question: "Best free cert for inbound marketing?", answer: "HubSpot Digital Marketing Certification" },
+      { question: "Cert for Facebook & Instagram advertising?", answer: "Meta Blueprint – Digital Marketing Associate" },
+      { question: "Which cert covers event tracking and attribution?", answer: "Google Analytics 4 (GA4) Certification" },
+      { question: "Cert for bidding and Quality Score?", answer: "Google Ads Search Certification" },
+      { question: "Advanced FB/IG advertising cert?", answer: "Meta Media Buying Professional" },
+      { question: "Best cert for e-commerce email marketing?", answer: "Klaviyo Product Certification" },
+      { question: "Free tool for tracking website search performance?", answer: "Google Search Console" },
+      { question: "Free tool for building marketing dashboards?", answer: "Looker Studio" },
+      { question: "Cert covering AI fundamentals from Google?", answer: "Google AI Essentials" },
+      { question: "Tool used to deploy tracking pixels without code?", answer: "Google Tag Manager" },
+      { question: "Free SEO cert with keyword & competitor tools?", answer: "Semrush SEO Fundamentals" },
+      { question: "Portfolio project that proves paid-ads skill?", answer: "Complete Meta Ads or Google Search Ads campaign" },
+      { question: "Portfolio project that proves analytics skill?", answer: "GA4 dashboard in Looker Studio" },
+      { question: "How many certs by end of 60-day plan?", answer: "10–15 industry-recognized certifications" },
+    ],
+    caseStudies: [
+      {
+        title: "Junior Marketer → Performance Specialist in 90 Days",
+        brand: "Career Path Example",
+        challenge: "Fresh graduate with no paid experience trying to land a Digital Marketing Specialist role in Nairobi.",
+        strategy: "Followed the 60-day roadmap: earned Google Fundamentals, HubSpot Digital Marketing, and Meta Blueprint in weeks 1–2, then GA4 and Google Ads Search by week 4. Built a live Meta Ads campaign for a local café ($50 test budget) and documented the results in a Looker Studio dashboard.",
+        results: "10 certifications on LinkedIn in 8 weeks. Portfolio with 3 live campaigns and a GA4 dashboard. Landed a Performance Marketing role at 2x the entry-level salary — hired specifically because of the portfolio, not the certificates.",
+        takeaway: "Certifications get you the interview. Portfolio projects with real numbers get you hired. Always pair every certification with a hands-on project you can screenshot.",
+      },
+      {
+        title: "HubSpot Academy — Certification as Lead Gen",
+        brand: "HubSpot",
+        challenge: "Compete against Salesforce and legacy CRMs with a fraction of the sales team.",
+        strategy: "Made all core certifications 100% free and highly respected. Marketers put 'HubSpot Certified' on LinkedIn → free brand exposure to millions. Certified users become power users, then recommend HubSpot at their companies.",
+        results: "500,000+ certified professionals globally. HubSpot Academy became a top-10 marketing learning destination. Certified marketers convert to paying customers at 5x the rate of non-certified.",
+        takeaway: "Free education is the highest-ROI marketing channel that exists. For learners, HubSpot certs are among the most recognized credentials — get them early.",
+      },
+      {
+        title: "Google Skillshop — The Employer Standard",
+        brand: "Google",
+        challenge: "Ensure agencies and freelancers running Google Ads actually know what they're doing.",
+        strategy: "Built Skillshop with free certifications for Ads Search, Display, Video, and GA4. Made certification a requirement for Google Partner agency status. Employers now filter candidates by 'Google Ads Certified' before reading the CV.",
+        results: "Google Ads Search + GA4 are the #1 and #2 most-requested marketing certs in job postings globally. Certified marketers earn 15–25% more on average.",
+        takeaway: "If you only have time for TWO certifications, make them Google Ads Search and GA4. They are the universal filter every recruiter uses.",
+      },
+    ],
+    quiz: [
+      { q: "Which certification should you complete FIRST in the roadmap?", options: ["Meta Media Buying", "Google Fundamentals of Digital Marketing", "Adobe Generative AI", "Klaviyo"], correct: 1 },
+      { q: "Which two certs appear in almost every Digital Marketing job posting?", options: ["Canva + WordPress", "Google Ads Search + GA4", "Shopify + Klaviyo", "edX + Udemy"], correct: 1 },
+      { q: "Klaviyo certification is especially valuable for which industry?", options: ["Banking", "E-commerce", "Government", "Healthcare"], correct: 1 },
+      { q: "What matters MORE than certifications to employers?", options: ["Certificate count", "Portfolio projects with real results", "LinkedIn followers", "College GPA"], correct: 1 },
+      { q: "By the end of the 60-day plan you should have how many certifications?", options: ["1–2", "3–5", "10–15", "50+"], correct: 2 },
+    ],
+  },
 ];
 
 export default function KnowledgeCenterView() {
