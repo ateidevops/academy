@@ -196,4 +196,56 @@ export const ROADMAP_DATA: RoadmapItem[] = [
       { name: "Chief Marketing Officer (CMO)", completed: false },
     ],
   },
+  {
+    id: "6",
+    phase: "Phase 6: Certifications & Portfolio (60-Day Plan)",
+    title: "Industry-Recognized Certifications",
+    description: "Free, employer-valued certifications + hands-on projects",
+    completed: false,
+    skills: [
+      // Week 1-2: Foundation
+      { name: "Google – Fundamentals of Digital Marketing", completed: false },
+      { name: "HubSpot – Digital Marketing Certification", completed: false },
+      { name: "Meta Blueprint – Digital Marketing Associate", completed: false },
+      // Week 3: Analytics & Measurement
+      { name: "Google Analytics 4 (GA4) Certification", completed: false },
+      { name: "Google Ads Search Certification", completed: false },
+      { name: "Google Ads Display Certification", completed: false },
+      { name: "Google Ads Video Certification", completed: false },
+      // Week 4: Paid Ads Specialist
+      { name: "Meta Media Buying Professional", completed: false },
+      { name: "Meta Media Planning Professional", completed: false },
+      // Week 5: Email & Automation
+      { name: "HubSpot Email Marketing Certification", completed: false },
+      { name: "HubSpot CRM Certification", completed: false },
+      { name: "Klaviyo Product Certification", completed: false },
+      // Week 6: SEO & Content
+      { name: "HubSpot SEO Certification", completed: false },
+      { name: "Coursera – Strategy of Content Marketing (UC Davis)", completed: false },
+      { name: "Google Search Console Training", completed: false },
+      { name: "Semrush SEO Fundamentals (Free)", completed: false },
+      // Week 7: AI for Marketing
+      { name: "Google AI Essentials", completed: false },
+      { name: "Microsoft AI Skills Challenge", completed: false },
+      { name: "HubSpot AI for Marketers", completed: false },
+      { name: "Adobe Generative AI for Marketing", completed: false },
+      // Week 8: Advanced Professional
+      { name: "Google Tag Manager Fundamentals", completed: false },
+      { name: "LinkedIn Learning – Become a Digital Marketing Specialist", completed: false },
+      { name: "edX Digital Marketing", completed: false },
+      // Portfolio Projects
+      { name: "Project: Complete Meta Ads campaign", completed: false },
+      { name: "Project: Google Search Ads campaign", completed: false },
+      { name: "Project: Design a landing page", completed: false },
+      { name: "Project: SEO audit for a real website", completed: false },
+      { name: "Project: 30-day social media content calendar", completed: false },
+      { name: "Project: Email automation sequence", completed: false },
+      { name: "Project: GA4 dashboard in Looker Studio", completed: false },
+      { name: "Project: Monthly digital marketing performance report", completed: false },
+      { name: "Project: Digital marketing strategy for a local business", completed: false },
+      { name: "Project: Marketing portfolio showcasing your work", completed: false },
+      // LinkedIn / CV
+      { name: "Optimize LinkedIn profile & CV with certifications", completed: false },
+    ],
+  },
 ];
