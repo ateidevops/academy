@@ -1,5 +1,5 @@
-import { CalendarEvent, DailyCheckItem, RoadmapItem, WeeklyKPI, PortfolioEntry, calcStreak } from "@/lib/store";
-import { Flame, Target, TrendingUp, Award, Zap, Download } from "lucide-react";
+import { CalendarEvent, DailyCheckItem, RoadmapItem, WeeklyKPI, PortfolioEntry, calcStreak, calcCompletionRate, calcWeeklySummary } from "@/lib/store";
+import { Flame, Target, TrendingUp, Award, Zap, Download, CheckCircle2, CalendarDays } from "lucide-react";
 import { exportCareerReport } from "@/lib/exportPdf";
 
 interface Props {
