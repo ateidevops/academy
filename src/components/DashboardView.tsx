@@ -22,6 +22,8 @@ export default function DashboardView({ dailyChecks, roadmap, kpis, portfolio }:
 
   const latestKpi = kpis[kpis.length - 1];
   const streak = calcStreak(dailyChecks);
+  const completionRate = calcCompletionRate(dailyChecks);
+  const week = calcWeeklySummary(dailyChecks);
 
   const stats = [
     {
@@ -35,6 +37,18 @@ export default function DashboardView({ dailyChecks, roadmap, kpis, portfolio }:
       value: todayTotal > 0 ? `${todayDone}/${todayTotal}` : "No tasks",
       icon: Flame,
       accent: todayDone === todayTotal && todayTotal > 0,
+    },
+    {
+      label: "Completion Rate",
+      value: `${completionRate}%`,
+      icon: CheckCircle2,
+      accent: completionRate >= 70,
+    },
+    {
+      label: "7-Day Rate",
+      value: `${week.completionRate}%`,
+      icon: CalendarDays,
+      accent: week.completionRate >= 70,
     },
     {
       label: "Skills Mastered",
