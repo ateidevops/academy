@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
+import ReminderScheduleManager from "./ReminderScheduleManager";
+
 
 const SECTIONS = [
   { id: "morning" as const, label: "Morning (1–2 hrs)", icon: Sunrise, desc: "Skill + Strategy Growth" },
@@ -104,6 +106,8 @@ export default function DailyPlanView({ checks, setChecks }: Props) {
           {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
         </p>
       </div>
+
+      <ReminderScheduleManager />
 
       {SECTIONS.map((section) => {
         const items = currentChecks.filter((c) => c.section === section.id);
