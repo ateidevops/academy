@@ -11,8 +11,10 @@ import RoadmapView from "@/components/RoadmapView";
 import KPIView from "@/components/KPIView";
 import PortfolioView from "@/components/PortfolioView";
 import KnowledgeCenterView from "@/components/KnowledgeCenterView";
+import AchievementsView from "@/components/AchievementsView";
 
-type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge";
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements";
+
 
 export default function Index() {
   const [tab, setTab] = useState<Tab>("dashboard");
@@ -36,7 +38,11 @@ export default function Index() {
           {tab === "roadmap" && <RoadmapView roadmap={roadmap} setRoadmap={setRoadmap} />}
           {tab === "kpi" && <KPIView kpis={kpis} setKpis={setKpis} />}
           {tab === "portfolio" && <PortfolioView entries={portfolio} setEntries={setPortfolio} />}
+          {tab === "achievements" && (
+            <AchievementsView dailyChecks={dailyChecks} roadmap={roadmap} portfolio={portfolio} kpis={kpis} />
+          )}
           {tab === "knowledge" && <KnowledgeCenterView />}
+
         </div>
       </main>
       <MobileNav active={tab} onChange={setTab} />
