@@ -1,17 +1,19 @@
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy } from "lucide-react";
+import { LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles } from "lucide-react";
 
-type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements";
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach";
 
 const NAV_ITEMS: { id: Tab; icon: React.ElementType; label: string }[] = [
   { id: "dashboard", label: "Home", icon: LayoutDashboard },
   { id: "daily", label: "Daily", icon: CheckSquare },
   { id: "weekly", label: "Weekly", icon: Clock },
-  { id: "calendar", label: "Calendar", icon: CalendarDays },
-  { id: "roadmap", label: "Roadmap", icon: Map },
+  { id: "calendar", label: "Cal", icon: CalendarDays },
+  { id: "roadmap", label: "Path", icon: Map },
   { id: "kpi", label: "KPI", icon: BarChart3 },
-  { id: "portfolio", label: "Portfolio", icon: Briefcase },
+  { id: "analytics", label: "Stats", icon: Activity },
+  { id: "portfolio", label: "Work", icon: Briefcase },
   { id: "achievements", label: "Badges", icon: Trophy },
+  { id: "coach", label: "Coach", icon: Sparkles },
   { id: "knowledge", label: "Learn", icon: GraduationCap },
 ];
 
