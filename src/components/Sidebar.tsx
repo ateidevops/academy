@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy } from "lucide-react";
+import { LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles } from "lucide-react";
 
-type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements";
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach";
 
 const NAV_ITEMS: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -10,8 +10,10 @@ const NAV_ITEMS: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: "calendar", label: "Calendar", icon: CalendarDays },
   { id: "roadmap", label: "Roadmap", icon: Map },
   { id: "kpi", label: "Weekly KPI", icon: BarChart3 },
+  { id: "analytics", label: "Analytics", icon: Activity },
   { id: "portfolio", label: "Portfolio", icon: Briefcase },
   { id: "achievements", label: "Achievements", icon: Trophy },
+  { id: "coach", label: "AI Coach", icon: Sparkles },
   { id: "knowledge", label: "Knowledge Center", icon: GraduationCap },
 ];
 

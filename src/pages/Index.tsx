@@ -12,8 +12,10 @@ import KPIView from "@/components/KPIView";
 import PortfolioView from "@/components/PortfolioView";
 import KnowledgeCenterView from "@/components/KnowledgeCenterView";
 import AchievementsView from "@/components/AchievementsView";
+import AnalyticsView from "@/components/AnalyticsView";
+import AICoachView from "@/components/AICoachView";
 
-type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements";
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach";
 
 
 export default function Index() {
@@ -37,10 +39,12 @@ export default function Index() {
           {tab === "calendar" && <CalendarView events={events} setEvents={setEvents} />}
           {tab === "roadmap" && <RoadmapView roadmap={roadmap} setRoadmap={setRoadmap} />}
           {tab === "kpi" && <KPIView kpis={kpis} setKpis={setKpis} />}
+          {tab === "analytics" && <AnalyticsView dailyChecks={dailyChecks} kpis={kpis} />}
           {tab === "portfolio" && <PortfolioView entries={portfolio} setEntries={setPortfolio} />}
           {tab === "achievements" && (
             <AchievementsView dailyChecks={dailyChecks} roadmap={roadmap} portfolio={portfolio} kpis={kpis} />
           )}
+          {tab === "coach" && <AICoachView />}
           {tab === "knowledge" && <KnowledgeCenterView />}
 
         </div>
