@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { BookOpen, CheckCircle2, XCircle, Eye, EyeOff } from "lucide-react";
+import { useLocalState } from "@/lib/store";
+import type { QuizAttempt } from "@/lib/careerData";
 
 interface Term {
   question: string;
@@ -32,7 +34,7 @@ interface Section {
   quiz: QuizQuestion[];
 }
 
-const SECTIONS: Section[] = [
+export const SECTIONS: Section[] = [
   {
     id: "fundamentals",
     title: "Marketing Fundamentals",
@@ -879,6 +881,8 @@ export default function KnowledgeCenterView() {
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number | null>>({});
   const [revealedTerms, setRevealedTerms] = useState<Record<string, boolean>>({});
   const [activeCaseIdx, setActiveCaseIdx] = useState(0);
+  const [quizHistory, setQuizHistory] = useLocalState<QuizAttempt[]>("cmo-quiz-history", []);
+  const loggedRef = useRef<Set<string>>(new Set());
 
   const section = SECTIONS.find((s) => s.id === activeSection)!;
 
@@ -897,6 +901,29 @@ export default function KnowledgeCenterView() {
     return acc + (quizAnswers[key] === q.correct ? 1 : 0);
   }, 0);
   const quizAttempted = section.quiz.filter((_, i) => quizAnswers[`${activeSection}-${i}`] !== undefined && quizAnswers[`${activeSection}-${i}`] !== null).length;
+
+  // Log a quiz attempt once when fully answered
+  useEffect(() => {
+    if (quizAttempted !== section.quiz.length || section.quiz.length === 0) return;
+    const answerKey = section.quiz.map((_, i) => quizAnswers[`${activeSection}-${i}`]).join("|");
+    const logKey = `${activeSection}::${answerKey}`;
+    if (loggedRef.current.has(logKey)) return;
+    loggedRef.current.add(logKey);
+    const wrongIdx = section.quiz.map((q, i) => (quizAnswers[`${activeSection}-${i}`] === q.correct ? -1 : i)).filter((i) => i >= 0);
+    setQuizHistory([
+      ...quizHistory,
+      {
+        id: crypto.randomUUID(),
+        sectionId: activeSection,
+        sectionTitle: section.title,
+        score: quizScore,
+        total: section.quiz.length,
+        wrongIdx,
+        at: new Date().toISOString(),
+      },
+    ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quizAttempted, activeSection]);
 
   return (
     <div className="space-y-6">
