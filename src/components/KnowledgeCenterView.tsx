@@ -32,7 +32,7 @@ interface Section {
   quiz: QuizQuestion[];
 }
 
-const SECTIONS: Section[] = [
+export const SECTIONS: Section[] = [
   {
     id: "fundamentals",
     title: "Marketing Fundamentals",
