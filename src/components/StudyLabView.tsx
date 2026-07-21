@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useLocalState } from "@/lib/store";
 import { SECTIONS } from "@/components/KnowledgeCenterView";
-import { dueCards, gradeCard, newCard, type SrsCard, type Grade } from "@/lib/srs";
+import { dueCards, gradeCard, limitedQueue, newCard, DEFAULT_SRS_SETTINGS, type SrsCard, type SrsSettings, type Grade } from "@/lib/srs";
 import { computeWeakAreas, type QuizAttempt, type PomodoroSession, type Certification } from "@/lib/careerData";
 import {
-  Brain, Timer, Play, Pause, RotateCcw, Trophy, Award, Plus, Trash2, ExternalLink, AlertTriangle, CheckCircle2, Eye, EyeOff,
+  Brain, Timer, Play, Pause, RotateCcw, Trophy, Award, Plus, Trash2, ExternalLink, AlertTriangle, CheckCircle2, Settings2, RefreshCw,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
@@ -59,8 +59,21 @@ export default function StudyLabView() {
 
 function SrsPanel() {
   const [deck, setDeck] = useLocalState<SrsCard[]>("cmo-srs-deck", []);
+  const [settings, setSettings] = useLocalState<SrsSettings>("cmo-srs-settings", DEFAULT_SRS_SETTINGS);
+  const [introducedLog, setIntroducedLog] = useLocalState<{ date: string; ids: string[] }>(
+    "cmo-srs-introduced-today",
+    { date: new Date().toISOString().split("T")[0], ids: [] }
+  );
   const [revealed, setRevealed] = useState(false);
   const [selectedSection, setSelectedSection] = useState<string>("all");
+  const [showSettings, setShowSettings] = useState(false);
+
+  // Backfill any missing settings keys if user has partial saved settings
+  useEffect(() => {
+    const merged = { ...DEFAULT_SRS_SETTINGS, ...settings };
+    if (JSON.stringify(merged) !== JSON.stringify(settings)) setSettings(merged);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Sync: ensure every knowledge flashcard exists in the deck
   useEffect(() => {
@@ -76,30 +89,46 @@ function SrsPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Reset introduced-today log on new day
+  const today = new Date().toISOString().split("T")[0];
+  useEffect(() => {
+    if (introducedLog.date !== today) setIntroducedLog({ date: today, ids: [] });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [today]);
+
   const filtered = useMemo(
     () => (selectedSection === "all" ? deck : deck.filter((c) => c.sectionId === selectedSection)),
     [deck, selectedSection]
   );
-  const due = useMemo(() => dueCards(filtered), [filtered]);
-  const current = due[0];
+  const queueInfo = useMemo(
+    () => limitedQueue(filtered, settings, introducedLog.date === today ? introducedLog.ids : []),
+    [filtered, settings, introducedLog, today]
+  );
+  const current = queueInfo.queue[0];
 
   const grade = (g: Grade) => {
     if (!current) return;
-    setDeck(deck.map((c) => (c.id === current.id ? gradeCard(current, g) : c)));
+    const wasNew = current.reps === 0;
+    setDeck(deck.map((c) => (c.id === current.id ? gradeCard(current, g, settings) : c)));
+    if (wasNew && !introducedLog.ids.includes(current.id)) {
+      setIntroducedLog({ date: today, ids: [...introducedLog.ids, current.id] });
+    }
     setRevealed(false);
   };
 
   const learned = deck.filter((c) => c.reps >= 3).length;
+  const totalDue = dueCards(deck).length;
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-3 gap-3">
-        <StatCard label="Cards Due" value={`${dueCards(deck).length}`} />
+      <div className="grid grid-cols-4 gap-3">
+        <StatCard label="Due Today" value={`${totalDue}`} />
+        <StatCard label="New Left" value={`${queueInfo.newRemaining}`} />
         <StatCard label="Learned" value={`${learned}`} />
         <StatCard label="Total" value={`${deck.length}`} />
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           onClick={() => setSelectedSection("all")}
           className={cn(
@@ -121,12 +150,31 @@ function SrsPanel() {
             {s.title}
           </button>
         ))}
+        <button
+          onClick={() => setShowSettings((v) => !v)}
+          className="ml-auto flex items-center gap-1 px-2.5 py-1 text-xs rounded-md border border-primary/40 text-primary hover:bg-primary/10"
+        >
+          <Settings2 className="w-3.5 h-3.5" /> SRS Settings
+        </button>
       </div>
+
+      {showSettings && (
+        <SrsSettingsPanel
+          settings={settings}
+          onChange={setSettings}
+          onReset={() => setSettings(DEFAULT_SRS_SETTINGS)}
+        />
+      )}
 
       {current ? (
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
-          <div className="text-xs text-muted-foreground">
-            {SECTIONS.find((s) => s.id === current.sectionId)?.title} • Reps {current.reps} • Ease {current.ease.toFixed(2)}
+          <div className="flex justify-between text-xs text-muted-foreground">
+            <span>
+              {SECTIONS.find((s) => s.id === current.sectionId)?.title} • Reps {current.reps} • Ease {current.ease.toFixed(2)}
+            </span>
+            <span className={cn(current.reps === 0 ? "text-primary" : "text-muted-foreground")}>
+              {current.reps === 0 ? "NEW" : "REVIEW"} • {queueInfo.reviewCount} rev / {queueInfo.newCount} new queued
+            </span>
           </div>
           <div className="text-lg font-medium">{current.question}</div>
           {revealed ? (
@@ -151,11 +199,171 @@ function SrsPanel() {
       ) : (
         <div className="p-8 text-center bg-card border border-border rounded-xl">
           <CheckCircle2 className="w-8 h-8 mx-auto text-primary mb-2" />
-          <div className="font-medium">No cards due right now</div>
-          <div className="text-xs text-muted-foreground mt-1">Come back later — the algorithm resurfaces cards you're likely to forget.</div>
+          <div className="font-medium">
+            {totalDue === 0 ? "No cards due right now" : "Daily limit reached"}
+          </div>
+          <div className="text-xs text-muted-foreground mt-1">
+            {totalDue === 0
+              ? "Come back later — the algorithm resurfaces cards you're likely to forget."
+              : `You still have ${totalDue} due, but you've hit today's limits. Raise them in SRS Settings.`}
+          </div>
         </div>
       )}
     </div>
+  );
+}
+
+function SrsSettingsPanel({
+  settings,
+  onChange,
+  onReset,
+}: {
+  settings: SrsSettings;
+  onChange: (s: SrsSettings) => void;
+  onReset: () => void;
+}) {
+  const update = <K extends keyof SrsSettings>(k: K, v: SrsSettings[K]) => onChange({ ...settings, [k]: v });
+
+  const preset = (name: "gentle" | "balanced" | "aggressive") => {
+    if (name === "gentle") onChange({ ...settings, easeBonus: 0.10, hardPenalty: 0.10, againPenalty: 0.15, intervalModifier: 0.85, minEase: 1.4 });
+    if (name === "balanced") onChange({ ...settings, easeBonus: 0.15, hardPenalty: 0.15, againPenalty: 0.20, intervalModifier: 1.0, minEase: 1.3 });
+    if (name === "aggressive") onChange({ ...settings, easeBonus: 0.20, hardPenalty: 0.20, againPenalty: 0.25, intervalModifier: 1.2, minEase: 1.3 });
+  };
+
+  return (
+    <div className="bg-card border border-primary/30 rounded-xl p-4 space-y-4">
+      <div className="flex justify-between items-center">
+        <div className="text-sm font-medium flex items-center gap-1.5">
+          <Settings2 className="w-4 h-4 text-primary" /> Spaced Repetition Settings
+        </div>
+        <button onClick={onReset} className="text-xs text-muted-foreground hover:text-destructive flex items-center gap-1">
+          <RefreshCw className="w-3 h-3" /> Reset defaults
+        </button>
+      </div>
+
+      <div>
+        <div className="text-[11px] uppercase tracking-wide text-muted-foreground mb-1.5">Daily limits</div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <NumberField
+            label="New cards / day"
+            hint="Fresh cards introduced each day"
+            value={settings.newPerDay}
+            min={0}
+            max={200}
+            onChange={(v) => update("newPerDay", v)}
+          />
+          <NumberField
+            label="Reviews / day"
+            hint="Cap on due review cards shown"
+            value={settings.reviewsPerDay}
+            min={0}
+            max={1000}
+            onChange={(v) => update("reviewsPerDay", v)}
+          />
+        </div>
+      </div>
+
+      <div>
+        <div className="flex items-center justify-between mb-1.5">
+          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">SM-2 aggressiveness</div>
+          <div className="flex gap-1">
+            <button onClick={() => preset("gentle")} className="text-[10px] px-2 py-0.5 rounded border border-border hover:text-primary hover:border-primary">Gentle</button>
+            <button onClick={() => preset("balanced")} className="text-[10px] px-2 py-0.5 rounded border border-border hover:text-primary hover:border-primary">Balanced</button>
+            <button onClick={() => preset("aggressive")} className="text-[10px] px-2 py-0.5 rounded border border-border hover:text-primary hover:border-primary">Aggressive</button>
+          </div>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <SliderField
+            label="Interval modifier"
+            hint="Global multiplier on next-review gap (higher = longer gaps)"
+            value={settings.intervalModifier}
+            min={0.5} max={2} step={0.05}
+            onChange={(v) => update("intervalModifier", v)}
+            format={(v) => `${v.toFixed(2)}×`}
+          />
+          <SliderField
+            label="Easy bonus"
+            hint="Ease gained on 'Easy' answers"
+            value={settings.easeBonus}
+            min={0.05} max={0.4} step={0.01}
+            onChange={(v) => update("easeBonus", v)}
+            format={(v) => `+${v.toFixed(2)}`}
+          />
+          <SliderField
+            label="Hard penalty"
+            hint="Ease lost on 'Hard' answers"
+            value={settings.hardPenalty}
+            min={0.05} max={0.4} step={0.01}
+            onChange={(v) => update("hardPenalty", v)}
+            format={(v) => `-${v.toFixed(2)}`}
+          />
+          <SliderField
+            label="Again penalty"
+            hint="Ease lost on 'Again' (failed) answers"
+            value={settings.againPenalty}
+            min={0.05} max={0.5} step={0.01}
+            onChange={(v) => update("againPenalty", v)}
+            format={(v) => `-${v.toFixed(2)}`}
+          />
+          <SliderField
+            label="Minimum ease"
+            hint="Floor for ease factor — lower means cards can get punishingly frequent"
+            value={settings.minEase}
+            min={1.1} max={2.0} step={0.05}
+            onChange={(v) => update("minEase", v)}
+            format={(v) => v.toFixed(2)}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function NumberField({
+  label, hint, value, min, max, onChange,
+}: { label: string; hint?: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
+  return (
+    <label className="block">
+      <div className="text-xs font-medium mb-1">{label}</div>
+      <input
+        type="number"
+        min={min}
+        max={max}
+        value={value}
+        onChange={(e) => {
+          const n = parseInt(e.target.value, 10);
+          if (!isNaN(n)) onChange(Math.max(min, Math.min(max, n)));
+        }}
+        className="w-full bg-secondary border border-border rounded-lg px-3 py-1.5 text-sm"
+      />
+      {hint && <div className="text-[10px] text-muted-foreground mt-1">{hint}</div>}
+    </label>
+  );
+}
+
+function SliderField({
+  label, hint, value, min, max, step, onChange, format,
+}: {
+  label: string; hint?: string; value: number; min: number; max: number; step: number;
+  onChange: (v: number) => void; format: (v: number) => string;
+}) {
+  return (
+    <label className="block">
+      <div className="flex justify-between text-xs font-medium mb-1">
+        <span>{label}</span>
+        <span className="text-primary font-mono">{format(value)}</span>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(parseFloat(e.target.value))}
+        className="w-full accent-primary"
+      />
+      {hint && <div className="text-[10px] text-muted-foreground mt-1">{hint}</div>}
+    </label>
   );
 }
 
