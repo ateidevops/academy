@@ -5,7 +5,7 @@ import { SECTIONS } from "@/components/KnowledgeCenterView";
 import { dueCards, gradeCard, limitedQueue, newCard, DEFAULT_SRS_SETTINGS, type SrsCard, type SrsSettings, type Grade } from "@/lib/srs";
 import { computeWeakAreas, type QuizAttempt, type PomodoroSession, type Certification } from "@/lib/careerData";
 import {
-  Brain, Timer, Play, Pause, RotateCcw, Trophy, Award, Plus, Trash2, ExternalLink, AlertTriangle, CheckCircle2, Eye, EyeOff,
+  Brain, Timer, Play, Pause, RotateCcw, Trophy, Award, Plus, Trash2, ExternalLink, AlertTriangle, CheckCircle2, Settings2, RefreshCw,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
