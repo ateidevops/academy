@@ -940,8 +940,9 @@ export default function KnowledgeCenterView() {
   }, [progress]);
 
 
-  const toggleTermReveal = (key: string) => {
+  const toggleTermReveal = (key: string, idx: number) => {
     setRevealedTerms((prev) => ({ ...prev, [key]: !prev[key] }));
+    updateProgress(activeSection, (p) => ({ ...p, terms: p.terms.includes(idx) ? p.terms : [...p.terms, idx] }));
   };
 
   const selectQuizAnswer = (qIdx: number, optIdx: number) => {
