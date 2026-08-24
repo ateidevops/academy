@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { BookOpen, CheckCircle2, XCircle, Eye, EyeOff } from "lucide-react";
 import { useLocalState } from "@/lib/store";
 import type { QuizAttempt } from "@/lib/careerData";
+import { SPECIALIZATION_SECTIONS } from "@/lib/specializationCourses";
 
 interface Term {
   question: string;
@@ -34,7 +35,28 @@ interface Section {
   quiz: QuizQuestion[];
 }
 
-export const SECTIONS: Section[] = [
+export interface CourseProgress {
+  notesRead: boolean;
+  terms: number[];
+  cases: number[];
+  quizBest: number;
+  quizTotal: number;
+  startedAt?: string;
+  completedAt?: string;
+}
+
+export const emptyProgress = (): CourseProgress => ({ notesRead: false, terms: [], cases: [], quizBest: 0, quizTotal: 0 });
+
+export function courseCompletion(section: Section, p?: CourseProgress): number {
+  if (!p) return 0;
+  const notes = p.notesRead ? 1 : 0;
+  const terms = section.terms.length ? Math.min(p.terms.length, section.terms.length) / section.terms.length : 1;
+  const cases = section.caseStudies.length ? Math.min(p.cases.length, section.caseStudies.length) / section.caseStudies.length : 1;
+  const quiz = section.quiz.length ? Math.min(p.quizBest, section.quiz.length) / section.quiz.length : 1;
+  return Math.round(((notes + terms + cases + quiz) / 4) * 100);
+}
+
+const BASE_SECTIONS: Section[] = [
   {
     id: "fundamentals",
     title: "Marketing Fundamentals",
@@ -875,19 +897,52 @@ By the end: 10–15 recognized certifications, tool fluency, and a portfolio tha
   },
 ];
 
+export const SECTIONS: Section[] = [...BASE_SECTIONS, ...SPECIALIZATION_SECTIONS];
+
 export default function KnowledgeCenterView() {
   const [activeSection, setActiveSection] = useState<string>(SECTIONS[0].id);
   const [activeTab, setActiveTab] = useState<"notes" | "terms" | "case" | "quiz">("notes");
-  const [quizAnswers, setQuizAnswers] = useState<Record<string, number | null>>({});
-  const [revealedTerms, setRevealedTerms] = useState<Record<string, boolean>>({});
+  const [quizAnswers, setQuizAnswers] = useLocalState<Record<string, number | null>>("cmo-kc-answers", {});
+  const [revealedTerms, setRevealedTerms] = useLocalState<Record<string, boolean>>("cmo-kc-revealed", {});
   const [activeCaseIdx, setActiveCaseIdx] = useState(0);
   const [quizHistory, setQuizHistory] = useLocalState<QuizAttempt[]>("cmo-quiz-history", []);
+  const [progress, setProgress] = useLocalState<Record<string, CourseProgress>>("cmo-kc-progress", {});
   const loggedRef = useRef<Set<string>>(new Set());
 
   const section = SECTIONS.find((s) => s.id === activeSection)!;
+  const sectionProgress = progress[activeSection] ?? emptyProgress();
+  const pct = courseCompletion(section, sectionProgress);
 
-  const toggleTermReveal = (key: string) => {
+  const updateProgress = (id: string, fn: (p: CourseProgress) => CourseProgress) => {
+    setProgress((prev) => {
+      const current = prev[id] ?? emptyProgress();
+      const next = fn({ ...current, terms: [...current.terms], cases: [...current.cases] });
+      if (!next.startedAt) next.startedAt = new Date().toISOString();
+      const sec = SECTIONS.find((s) => s.id === id)!;
+      const done = courseCompletion(sec, next) >= 100;
+      next.completedAt = done ? next.completedAt ?? new Date().toISOString() : undefined;
+      return { ...prev, [id]: next };
+    });
+  };
+
+  // Mark notes as read + case study viewed
+  useEffect(() => {
+    if (activeTab === "notes") updateProgress(activeSection, (p) => ({ ...p, notesRead: true }));
+    if (activeTab === "case") {
+      updateProgress(activeSection, (p) => ({ ...p, cases: p.cases.includes(activeCaseIdx) ? p.cases : [...p.cases, activeCaseIdx] }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, activeSection, activeCaseIdx]);
+
+  const overall = useMemo(() => {
+    const total = SECTIONS.reduce((a, s) => a + courseCompletion(s, progress[s.id]), 0);
+    return Math.round(total / SECTIONS.length);
+  }, [progress]);
+
+
+  const toggleTermReveal = (key: string, idx: number) => {
     setRevealedTerms((prev) => ({ ...prev, [key]: !prev[key] }));
+    updateProgress(activeSection, (p) => ({ ...p, terms: p.terms.includes(idx) ? p.terms : [...p.terms, idx] }));
   };
 
   const selectQuizAnswer = (qIdx: number, optIdx: number) => {
@@ -922,47 +977,80 @@ export default function KnowledgeCenterView() {
         at: new Date().toISOString(),
       },
     ]);
+    updateProgress(activeSection, (p) => ({ ...p, quizBest: Math.max(p.quizBest, quizScore), quizTotal: section.quiz.length }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quizAttempted, activeSection]);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-display font-bold text-gradient-gold">Knowledge Center</h2>
-        <p className="text-muted-foreground text-sm mt-1">
-          Master digital marketing — notes, case studies & self-tests
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-display font-bold text-gradient-gold">Knowledge Center</h2>
+          <p className="text-muted-foreground text-sm mt-1">
+            {SECTIONS.length} courses — notes, case studies & self-tests
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="text-xs text-muted-foreground">Overall progress</p>
+          <p className="text-xl font-display font-bold text-primary">{overall}%</p>
+        </div>
       </div>
 
       {/* Section selector */}
-      <div className="flex flex-wrap gap-2">
-        {SECTIONS.map((s) => (
-          <button
-            key={s.id}
-            onClick={() => { setActiveSection(s.id); setActiveTab("notes"); setActiveCaseIdx(0); }}
-            className={cn(
-              "px-4 py-2 rounded-lg text-sm font-medium transition-all",
-              activeSection === s.id
-                ? "gradient-gold text-primary-foreground"
-                : "bg-secondary text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {s.title}
-          </button>
-        ))}
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
+        {SECTIONS.map((s) => {
+          const p = courseCompletion(s, progress[s.id]);
+          return (
+            <button
+              key={s.id}
+              onClick={() => { setActiveSection(s.id); setActiveTab("notes"); setActiveCaseIdx(0); }}
+              className={cn(
+                "shrink-0 flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap",
+                activeSection === s.id
+                  ? "gradient-gold text-primary-foreground"
+                  : "bg-secondary text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {s.title}
+              <span className={cn(
+                "text-[10px] px-1.5 py-0.5 rounded-full",
+                activeSection === s.id ? "bg-black/20" : p === 100 ? "bg-green-500/20 text-green-400" : p > 0 ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
+              )}>
+                {p === 100 ? "✓ 100%" : `${p}%`}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Section header */}
-      <div className="bg-card border border-border rounded-xl p-5">
+      <div className="bg-card border border-border rounded-xl p-4 sm:p-5">
         <div className="flex items-center gap-3 mb-1">
-          <BookOpen className="w-5 h-5 text-primary" />
+          <BookOpen className="w-5 h-5 text-primary shrink-0" />
           <h3 className="font-display font-bold text-lg">{section.title}</h3>
+          <span className={cn(
+            "ml-auto text-[11px] px-2 py-0.5 rounded-full font-medium",
+            pct === 100 ? "bg-green-500/20 text-green-400" : pct > 0 ? "bg-primary/20 text-primary" : "bg-secondary text-muted-foreground"
+          )}>
+            {pct === 100 ? "Completed" : pct > 0 ? "In progress" : "Not started"}
+          </span>
         </div>
         <p className="text-muted-foreground text-sm">{section.description}</p>
+        <div className="mt-4 h-2 bg-secondary rounded-full overflow-hidden">
+          <div className="h-full gradient-gold transition-all" style={{ width: `${pct}%` }} />
+        </div>
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+          <span>{sectionProgress.notesRead ? "✓" : "○"} Notes</span>
+          <span>{sectionProgress.terms.length}/{section.terms.length} flashcards</span>
+          <span>{sectionProgress.cases.length}/{section.caseStudies.length} case studies</span>
+          <span>Best quiz: {sectionProgress.quizBest}/{section.quiz.length}</span>
+          <span className="ml-auto font-semibold text-primary">{pct}%</span>
+        </div>
       </div>
 
+
       {/* Tab nav */}
-      <div className="flex border-b border-border">
+      <div className="flex border-b border-border overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
         {([
           { id: "notes", label: "📝 Notes" },
           { id: "terms", label: "📖 Flashcards" },
@@ -1022,7 +1110,7 @@ export default function KnowledgeCenterView() {
               return (
                 <button
                   key={i}
-                  onClick={() => toggleTermReveal(key)}
+                  onClick={() => toggleTermReveal(key, i)}
                   className="w-full text-left bg-secondary/50 hover:bg-secondary rounded-lg p-4 transition-all"
                 >
                   <div className="flex items-center justify-between">
