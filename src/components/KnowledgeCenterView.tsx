@@ -35,7 +35,28 @@ interface Section {
   quiz: QuizQuestion[];
 }
 
-export const SECTIONS: Section[] = [
+export interface CourseProgress {
+  notesRead: boolean;
+  terms: number[];
+  cases: number[];
+  quizBest: number;
+  quizTotal: number;
+  startedAt?: string;
+  completedAt?: string;
+}
+
+export const emptyProgress = (): CourseProgress => ({ notesRead: false, terms: [], cases: [], quizBest: 0, quizTotal: 0 });
+
+export function courseCompletion(section: Section, p?: CourseProgress): number {
+  if (!p) return 0;
+  const notes = p.notesRead ? 1 : 0;
+  const terms = section.terms.length ? Math.min(p.terms.length, section.terms.length) / section.terms.length : 1;
+  const cases = section.caseStudies.length ? Math.min(p.cases.length, section.caseStudies.length) / section.caseStudies.length : 1;
+  const quiz = section.quiz.length ? Math.min(p.quizBest, section.quiz.length) / section.quiz.length : 1;
+  return Math.round(((notes + terms + cases + quiz) / 4) * 100);
+}
+
+const BASE_SECTIONS: Section[] = [
   {
     id: "fundamentals",
     title: "Marketing Fundamentals",
