@@ -897,16 +897,48 @@ By the end: 10–15 recognized certifications, tool fluency, and a portfolio tha
   },
 ];
 
+export const SECTIONS: Section[] = [...BASE_SECTIONS, ...SPECIALIZATION_SECTIONS];
+
 export default function KnowledgeCenterView() {
   const [activeSection, setActiveSection] = useState<string>(SECTIONS[0].id);
   const [activeTab, setActiveTab] = useState<"notes" | "terms" | "case" | "quiz">("notes");
-  const [quizAnswers, setQuizAnswers] = useState<Record<string, number | null>>({});
-  const [revealedTerms, setRevealedTerms] = useState<Record<string, boolean>>({});
+  const [quizAnswers, setQuizAnswers] = useLocalState<Record<string, number | null>>("cmo-kc-answers", {});
+  const [revealedTerms, setRevealedTerms] = useLocalState<Record<string, boolean>>("cmo-kc-revealed", {});
   const [activeCaseIdx, setActiveCaseIdx] = useState(0);
   const [quizHistory, setQuizHistory] = useLocalState<QuizAttempt[]>("cmo-quiz-history", []);
+  const [progress, setProgress] = useLocalState<Record<string, CourseProgress>>("cmo-kc-progress", {});
   const loggedRef = useRef<Set<string>>(new Set());
 
   const section = SECTIONS.find((s) => s.id === activeSection)!;
+  const sectionProgress = progress[activeSection] ?? emptyProgress();
+  const pct = courseCompletion(section, sectionProgress);
+
+  const updateProgress = (id: string, fn: (p: CourseProgress) => CourseProgress) => {
+    setProgress((prev) => {
+      const current = prev[id] ?? emptyProgress();
+      const next = fn({ ...current, terms: [...current.terms], cases: [...current.cases] });
+      if (!next.startedAt) next.startedAt = new Date().toISOString();
+      const sec = SECTIONS.find((s) => s.id === id)!;
+      const done = courseCompletion(sec, next) >= 100;
+      next.completedAt = done ? next.completedAt ?? new Date().toISOString() : undefined;
+      return { ...prev, [id]: next };
+    });
+  };
+
+  // Mark notes as read + case study viewed
+  useEffect(() => {
+    if (activeTab === "notes") updateProgress(activeSection, (p) => ({ ...p, notesRead: true }));
+    if (activeTab === "case") {
+      updateProgress(activeSection, (p) => ({ ...p, cases: p.cases.includes(activeCaseIdx) ? p.cases : [...p.cases, activeCaseIdx] }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, activeSection, activeCaseIdx]);
+
+  const overall = useMemo(() => {
+    const total = SECTIONS.reduce((a, s) => a + courseCompletion(s, progress[s.id]), 0);
+    return Math.round(total / SECTIONS.length);
+  }, [progress]);
+
 
   const toggleTermReveal = (key: string) => {
     setRevealedTerms((prev) => ({ ...prev, [key]: !prev[key] }));
