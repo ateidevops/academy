@@ -1077,7 +1077,7 @@ export default function KnowledgeCenterView() {
               return (
                 <button
                   key={i}
-                  onClick={() => toggleTermReveal(key)}
+                  onClick={() => toggleTermReveal(key, i)}
                   className="w-full text-left bg-secondary/50 hover:bg-secondary rounded-lg p-4 transition-all"
                 >
                   <div className="flex items-center justify-between">
