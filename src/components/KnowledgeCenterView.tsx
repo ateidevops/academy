@@ -1050,7 +1050,7 @@ export default function KnowledgeCenterView() {
 
 
       {/* Tab nav */}
-      <div className="flex border-b border-border">
+      <div className="flex border-b border-border overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
         {([
           { id: "notes", label: "📝 Notes" },
           { id: "terms", label: "📖 Flashcards" },
