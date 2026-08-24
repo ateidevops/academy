@@ -977,6 +977,7 @@ export default function KnowledgeCenterView() {
         at: new Date().toISOString(),
       },
     ]);
+    updateProgress(activeSection, (p) => ({ ...p, quizBest: Math.max(p.quizBest, quizScore), quizTotal: section.quiz.length }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quizAttempted, activeSection]);
 
