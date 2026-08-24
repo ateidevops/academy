@@ -983,39 +983,71 @@ export default function KnowledgeCenterView() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-display font-bold text-gradient-gold">Knowledge Center</h2>
-        <p className="text-muted-foreground text-sm mt-1">
-          Master digital marketing — notes, case studies & self-tests
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-display font-bold text-gradient-gold">Knowledge Center</h2>
+          <p className="text-muted-foreground text-sm mt-1">
+            {SECTIONS.length} courses — notes, case studies & self-tests
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="text-xs text-muted-foreground">Overall progress</p>
+          <p className="text-xl font-display font-bold text-primary">{overall}%</p>
+        </div>
       </div>
 
       {/* Section selector */}
-      <div className="flex flex-wrap gap-2">
-        {SECTIONS.map((s) => (
-          <button
-            key={s.id}
-            onClick={() => { setActiveSection(s.id); setActiveTab("notes"); setActiveCaseIdx(0); }}
-            className={cn(
-              "px-4 py-2 rounded-lg text-sm font-medium transition-all",
-              activeSection === s.id
-                ? "gradient-gold text-primary-foreground"
-                : "bg-secondary text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {s.title}
-          </button>
-        ))}
+      <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
+        {SECTIONS.map((s) => {
+          const p = courseCompletion(s, progress[s.id]);
+          return (
+            <button
+              key={s.id}
+              onClick={() => { setActiveSection(s.id); setActiveTab("notes"); setActiveCaseIdx(0); }}
+              className={cn(
+                "shrink-0 flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap",
+                activeSection === s.id
+                  ? "gradient-gold text-primary-foreground"
+                  : "bg-secondary text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {s.title}
+              <span className={cn(
+                "text-[10px] px-1.5 py-0.5 rounded-full",
+                activeSection === s.id ? "bg-black/20" : p === 100 ? "bg-green-500/20 text-green-400" : p > 0 ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
+              )}>
+                {p === 100 ? "✓ 100%" : `${p}%`}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Section header */}
-      <div className="bg-card border border-border rounded-xl p-5">
+      <div className="bg-card border border-border rounded-xl p-4 sm:p-5">
         <div className="flex items-center gap-3 mb-1">
-          <BookOpen className="w-5 h-5 text-primary" />
+          <BookOpen className="w-5 h-5 text-primary shrink-0" />
           <h3 className="font-display font-bold text-lg">{section.title}</h3>
+          <span className={cn(
+            "ml-auto text-[11px] px-2 py-0.5 rounded-full font-medium",
+            pct === 100 ? "bg-green-500/20 text-green-400" : pct > 0 ? "bg-primary/20 text-primary" : "bg-secondary text-muted-foreground"
+          )}>
+            {pct === 100 ? "Completed" : pct > 0 ? "In progress" : "Not started"}
+          </span>
         </div>
         <p className="text-muted-foreground text-sm">{section.description}</p>
+        <div className="mt-4 h-2 bg-secondary rounded-full overflow-hidden">
+          <div className="h-full gradient-gold transition-all" style={{ width: `${pct}%` }} />
+        </div>
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+          <span>{sectionProgress.notesRead ? "✓" : "○"} Notes</span>
+          <span>{sectionProgress.terms.length}/{section.terms.length} flashcards</span>
+          <span>{sectionProgress.cases.length}/{section.caseStudies.length} case studies</span>
+          <span>Best quiz: {sectionProgress.quizBest}/{section.quiz.length}</span>
+          <span className="ml-auto font-semibold text-primary">{pct}%</span>
+        </div>
       </div>
+
 
       {/* Tab nav */}
       <div className="flex border-b border-border">
