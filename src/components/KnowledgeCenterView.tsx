@@ -1062,6 +1062,8 @@ export default function KnowledgeCenterView() {
       </div>
 
 
+      <CourseInsightsPanel />
+
       {/* Tab nav */}
       <div className="flex border-b border-border overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
         {([
