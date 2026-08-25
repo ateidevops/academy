@@ -4,6 +4,7 @@ import { BookOpen, CheckCircle2, XCircle, Eye, EyeOff } from "lucide-react";
 import { useLocalState } from "@/lib/store";
 import type { QuizAttempt } from "@/lib/careerData";
 import { SPECIALIZATION_SECTIONS } from "@/lib/specializationCourses";
+import CourseInsightsPanel from "@/components/CourseInsightsPanel";
 
 interface Term {
   question: string;
