@@ -907,7 +907,20 @@ export default function KnowledgeCenterView() {
   const [activeCaseIdx, setActiveCaseIdx] = useState(0);
   const [quizHistory, setQuizHistory] = useLocalState<QuizAttempt[]>("cmo-quiz-history", []);
   const [progress, setProgress] = useLocalState<Record<string, CourseProgress>>("cmo-kc-progress", {});
+  const [timeSpent, setTimeSpent] = useLocalState<Record<string, number>>("cmo-kc-time", {});
   const loggedRef = useRef<Set<string>>(new Set());
+
+  // Accumulate study time on the active course (10s ticks, paused when tab hidden)
+  useEffect(() => {
+    const TICK = 10;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setTimeSpent((prev) => ({ ...prev, [activeSection]: (prev[activeSection] ?? 0) + TICK }));
+    }, TICK * 1000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSection]);
+
 
   const section = SECTIONS.find((s) => s.id === activeSection)!;
   const sectionProgress = progress[activeSection] ?? emptyProgress();
