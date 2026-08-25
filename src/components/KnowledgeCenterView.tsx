@@ -4,6 +4,7 @@ import { BookOpen, CheckCircle2, XCircle, Eye, EyeOff } from "lucide-react";
 import { useLocalState } from "@/lib/store";
 import type { QuizAttempt } from "@/lib/careerData";
 import { SPECIALIZATION_SECTIONS } from "@/lib/specializationCourses";
+import CourseInsightsPanel from "@/components/CourseInsightsPanel";
 
 interface Term {
   question: string;
@@ -907,7 +908,20 @@ export default function KnowledgeCenterView() {
   const [activeCaseIdx, setActiveCaseIdx] = useState(0);
   const [quizHistory, setQuizHistory] = useLocalState<QuizAttempt[]>("cmo-quiz-history", []);
   const [progress, setProgress] = useLocalState<Record<string, CourseProgress>>("cmo-kc-progress", {});
+  const [timeSpent, setTimeSpent] = useLocalState<Record<string, number>>("cmo-kc-time", {});
   const loggedRef = useRef<Set<string>>(new Set());
+
+  // Accumulate study time on the active course (10s ticks, paused when tab hidden)
+  useEffect(() => {
+    const TICK = 10;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setTimeSpent((prev) => ({ ...prev, [activeSection]: (prev[activeSection] ?? 0) + TICK }));
+    }, TICK * 1000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSection]);
+
 
   const section = SECTIONS.find((s) => s.id === activeSection)!;
   const sectionProgress = progress[activeSection] ?? emptyProgress();
@@ -1048,6 +1062,8 @@ export default function KnowledgeCenterView() {
         </div>
       </div>
 
+
+      <CourseInsightsPanel />
 
       {/* Tab nav */}
       <div className="flex border-b border-border overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
