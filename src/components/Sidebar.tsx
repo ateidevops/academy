@@ -48,6 +48,13 @@ export default function Sidebar({ active, onChange }: { active: Tab; onChange: (
           {item.label}
         </button>
       ))}
+      <button
+        onClick={signOut}
+        className="mt-auto flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-all"
+      >
+        <LogOut className="w-4 h-4" />
+        Sign out
+      </button>
     </aside>
   );
 }
