@@ -1,5 +1,7 @@
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles, Brain, UserCircle2 } from "lucide-react";
+import { LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles, Brain, UserCircle2, LogOut } from "lucide-react";
+import logo from "@/assets/atei-logo.png.asset.json";
+import { useAuth } from "@/hooks/useAuth";
 
 type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career";
 
@@ -21,11 +23,15 @@ const NAV_ITEMS: { id: Tab; label: string; icon: React.ElementType }[] = [
 
 
 export default function Sidebar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
+  const { signOut } = useAuth();
   return (
     <aside className="hidden md:flex flex-col w-64 border-r border-border bg-card min-h-screen p-4 gap-1">
-      <div className="mb-8 px-3">
-        <h1 className="text-xl font-display font-bold text-gradient-gold">CMO Ascent</h1>
-        <p className="text-xs text-muted-foreground mt-1">Your path to the C-suite</p>
+      <div className="mb-8 px-3 flex items-center gap-3">
+        <img src={logo.url} alt="Atei DevOps Academy logo" className="w-9 h-9 object-contain" />
+        <div className="leading-tight">
+          <h1 className="text-sm font-display font-bold text-gradient-gold">Atei DevOps Academy</h1>
+          <p className="text-[11px] text-muted-foreground mt-0.5">We did it before</p>
+        </div>
       </div>
       {NAV_ITEMS.map((item) => (
         <button
@@ -42,6 +48,13 @@ export default function Sidebar({ active, onChange }: { active: Tab; onChange: (
           {item.label}
         </button>
       ))}
+      <button
+        onClick={signOut}
+        className="mt-auto flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-all"
+      >
+        <LogOut className="w-4 h-4" />
+        Sign out
+      </button>
     </aside>
   );
 }
