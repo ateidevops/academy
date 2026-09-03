@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { BookOpen, CheckCircle2, XCircle, Eye, EyeOff } from "lucide-react";
 import { useLocalState } from "@/lib/store";
+import { useCloudState } from "@/hooks/useCloudState";
 import type { QuizAttempt } from "@/lib/careerData";
 import { SPECIALIZATION_SECTIONS } from "@/lib/specializationCourses";
 import CourseInsightsPanel from "@/components/CourseInsightsPanel";
@@ -906,9 +907,9 @@ export default function KnowledgeCenterView() {
   const [quizAnswers, setQuizAnswers] = useLocalState<Record<string, number | null>>("cmo-kc-answers", {});
   const [revealedTerms, setRevealedTerms] = useLocalState<Record<string, boolean>>("cmo-kc-revealed", {});
   const [activeCaseIdx, setActiveCaseIdx] = useState(0);
-  const [quizHistory, setQuizHistory] = useLocalState<QuizAttempt[]>("cmo-quiz-history", []);
-  const [progress, setProgress] = useLocalState<Record<string, CourseProgress>>("cmo-kc-progress", {});
-  const [timeSpent, setTimeSpent] = useLocalState<Record<string, number>>("cmo-kc-time", {});
+  const [quizHistory, setQuizHistory] = useCloudState<QuizAttempt[]>("cmo-quiz-history", []);
+  const [progress, setProgress] = useCloudState<Record<string, CourseProgress>>("cmo-kc-progress", {});
+  const [timeSpent, setTimeSpent] = useCloudState<Record<string, number>>("cmo-kc-time", {});
   const loggedRef = useRef<Set<string>>(new Set());
 
   // Accumulate study time on the active course (10s ticks, paused when tab hidden)
