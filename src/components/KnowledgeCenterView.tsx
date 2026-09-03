@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { BookOpen, CheckCircle2, XCircle, Eye, EyeOff } from "lucide-react";
 import { useLocalState } from "@/lib/store";
+import { useCloudState } from "@/hooks/useCloudState";
 import type { QuizAttempt } from "@/lib/careerData";
 import { SPECIALIZATION_SECTIONS } from "@/lib/specializationCourses";
 import CourseInsightsPanel from "@/components/CourseInsightsPanel";
