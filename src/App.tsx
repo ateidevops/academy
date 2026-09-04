@@ -9,6 +9,7 @@ import Landing from "./pages/Landing.tsx";
 import AuthPage from "./pages/Auth.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import PublicProfile from "./pages/PublicProfile.tsx";
+import CoursePage from "./pages/CoursePage.tsx";
 
 const queryClient = new QueryClient();
 
