@@ -115,7 +115,9 @@ export default function Landing() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
             {SPECIALIZATION_SECTIONS.map((c) => (
               <article key={c.id} className="bg-card border border-border rounded-xl p-6 flex flex-col hover:border-primary/40 transition-colors">
-                <h3 className="font-display font-semibold text-base">{c.title}</h3>
+                <h3 className="font-display font-semibold text-base">
+                  <Link to={`/course/${c.id}`} className="hover:text-primary transition-colors">{c.title}</Link>
+                </h3>
                 <p className="text-sm text-muted-foreground mt-2 flex-1">{c.description}</p>
                 <div className="flex flex-wrap gap-2 mt-4 text-[11px] text-muted-foreground">
                   <span className="px-2 py-1 rounded bg-secondary">Lessons</span>
@@ -123,8 +125,8 @@ export default function Landing() {
                   <span className="px-2 py-1 rounded bg-secondary">{c.caseStudies.length} case studies</span>
                   <span className="px-2 py-1 rounded bg-secondary">{c.quiz.length}-question quiz</span>
                 </div>
-                <Link to={appLink} className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:gap-2.5 transition-all">
-                  Start course <ArrowRight className="w-4 h-4" />
+                <Link to={`/course/${c.id}`} className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:gap-2.5 transition-all">
+                  Open course <ArrowRight className="w-4 h-4" />
                 </Link>
               </article>
             ))}
