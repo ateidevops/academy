@@ -1,3 +1,4 @@
+import { CLIENT_ACQUISITION_COURSE } from "./clientAcquisitionCourse";
 // Specialization courses — 7 in-demand marketing career tracks
 // Same shape as the Knowledge Center Section type.
 
@@ -21,7 +22,7 @@ export interface CourseSection {
   quiz: CourseQuiz[];
 }
 
-export const SPECIALIZATION_SECTIONS: CourseSection[] = [
+const BASE_COURSES: CourseSection[] = [
   {
     id: "market-research",
     title: "Market Research",
@@ -644,3 +645,5 @@ Only rebrand for a real reason: a strategy change, a merger, damaged equity, or 
     ],
   },
 ];
+
+export const SPECIALIZATION_SECTIONS: CourseSection[] = [...BASE_COURSES, CLIENT_ACQUISITION_COURSE];
