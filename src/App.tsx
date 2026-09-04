@@ -39,7 +39,9 @@ const App = () => (
                 </Protected>
               }
             />
+            <Route path="/course/:courseId" element={<CoursePage />} />
             <Route path="/u/:slug" element={<PublicProfile />} />
+
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
