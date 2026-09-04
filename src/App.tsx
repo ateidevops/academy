@@ -9,6 +9,7 @@ import Landing from "./pages/Landing.tsx";
 import AuthPage from "./pages/Auth.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import PublicProfile from "./pages/PublicProfile.tsx";
+import CoursePage from "./pages/CoursePage.tsx";
 
 const queryClient = new QueryClient();
 
@@ -38,7 +39,9 @@ const App = () => (
                 </Protected>
               }
             />
+            <Route path="/course/:courseId" element={<CoursePage />} />
             <Route path="/u/:slug" element={<PublicProfile />} />
+
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
