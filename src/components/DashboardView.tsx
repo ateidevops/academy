@@ -2,6 +2,7 @@ import { CalendarEvent, DailyCheckItem, RoadmapItem, WeeklyKPI, PortfolioEntry, 
 import { Flame, Target, TrendingUp, Award, Zap, Download, CheckCircle2, CalendarDays } from "lucide-react";
 import { exportCareerReport } from "@/lib/exportPdf";
 import DataManager from "@/components/DataManager";
+import ModuleProgressPanel from "@/components/ModuleProgressPanel";
 
 interface Props {
   events: CalendarEvent[];
