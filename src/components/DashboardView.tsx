@@ -2,6 +2,7 @@ import { CalendarEvent, DailyCheckItem, RoadmapItem, WeeklyKPI, PortfolioEntry, 
 import { Flame, Target, TrendingUp, Award, Zap, Download, CheckCircle2, CalendarDays } from "lucide-react";
 import { exportCareerReport } from "@/lib/exportPdf";
 import DataManager from "@/components/DataManager";
+import ModuleProgressPanel from "@/components/ModuleProgressPanel";
 
 interface Props {
   events: CalendarEvent[];
@@ -141,6 +142,9 @@ export default function DashboardView({ dailyChecks, roadmap, kpis, portfolio }:
           })}
         </div>
       </div>
+
+      {/* Module progress */}
+      <ModuleProgressPanel />
 
       {/* Roadmap progress bars */}
       <div className="bg-card border border-border rounded-xl p-6 space-y-4">
