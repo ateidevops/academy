@@ -3,10 +3,11 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Eye, EyeOff, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocalState } from "@/lib/store";
+import { useModules } from "@/lib/moduleRegistry";
 import { useCloudState } from "@/hooks/useCloudState";
 import { useAuth } from "@/hooks/useAuth";
 import type { QuizAttempt } from "@/lib/careerData";
-import { SECTIONS, emptyProgress, courseCompletion, type CourseProgress } from "@/components/KnowledgeCenterView";
+import { emptyProgress, courseCompletion, type CourseProgress } from "@/components/KnowledgeCenterView";
 import logo from "@/assets/atei-logo.png.asset.json";
 
 function Notes({ notes }: { notes: string }) {

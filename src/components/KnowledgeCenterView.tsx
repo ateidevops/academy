@@ -4,7 +4,7 @@ import { BookOpen, CheckCircle2, XCircle, Eye, EyeOff } from "lucide-react";
 import { useLocalState } from "@/lib/store";
 import { useCloudState } from "@/hooks/useCloudState";
 import type { QuizAttempt } from "@/lib/careerData";
-import { SPECIALIZATION_SECTIONS } from "@/lib/specializationCourses";
+import { BUILTIN_MODULES, useModules } from "@/lib/moduleRegistry";
 import CourseInsightsPanel from "@/components/CourseInsightsPanel";
 
 interface Term {
@@ -58,9 +58,10 @@ export function courseCompletion(section: Section, p?: CourseProgress): number {
   return Math.round(((notes + terms + cases + quiz) / 4) * 100);
 }
 
-export const SECTIONS: Section[] = [...BASE_SECTIONS, ...SPECIALIZATION_SECTIONS];
+export const SECTIONS: Section[] = BUILTIN_MODULES;
 
 export default function KnowledgeCenterView() {
+  const { modules: SECTIONS } = useModules();
   const [activeSection, setActiveSection] = useState<string>(SECTIONS[0].id);
   const [activeTab, setActiveTab] = useState<"notes" | "terms" | "case" | "quiz">("notes");
   const [quizAnswers, setQuizAnswers] = useLocalState<Record<string, number | null>>("cmo-kc-answers", {});
