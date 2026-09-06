@@ -143,6 +143,9 @@ export default function DashboardView({ dailyChecks, roadmap, kpis, portfolio }:
         </div>
       </div>
 
+      {/* Module progress */}
+      <ModuleProgressPanel />
+
       {/* Roadmap progress bars */}
       <div className="bg-card border border-border rounded-xl p-6 space-y-4">
         <h3 className="font-display font-semibold text-sm text-foreground">Roadmap Phases</h3>
