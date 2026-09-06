@@ -43,6 +43,7 @@ export default function CoursePage() {
   const { courseId } = useParams<{ courseId: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { modules: SECTIONS } = useModules();
   const section = SECTIONS.find((s) => s.id === courseId);
 
   const [progress, setProgress] = useCloudState<Record<string, CourseProgress>>("cmo-kc-progress", {});
