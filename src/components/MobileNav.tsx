@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles, Brain, UserCircle2 } from "lucide-react";
+import { LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles, Brain, UserCircle2, Settings } from "lucide-react";
 
-type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career";
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "admin";
 
 const NAV_ITEMS: { id: Tab; icon: React.ElementType; label: string }[] = [
   { id: "dashboard", label: "Home", icon: LayoutDashboard },
@@ -17,6 +17,7 @@ const NAV_ITEMS: { id: Tab; icon: React.ElementType; label: string }[] = [
   { id: "knowledge", label: "Learn", icon: GraduationCap },
   { id: "study", label: "Study", icon: Brain },
   { id: "career", label: "Kit", icon: UserCircle2 },
+  { id: "admin", label: "Admin", icon: Settings },
 ];
 
 export default function MobileNav({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {

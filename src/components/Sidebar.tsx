@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles, Brain, UserCircle2, LogOut } from "lucide-react";
+import { LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles, Brain, UserCircle2, Settings, LogOut } from "lucide-react";
 import logo from "@/assets/atei-logo.png.asset.json";
 import { useAuth } from "@/hooks/useAuth";
 
-type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career";
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "admin";
 
 const NAV_ITEMS: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -19,6 +19,7 @@ const NAV_ITEMS: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: "knowledge", label: "Knowledge Center", icon: GraduationCap },
   { id: "study", label: "Study Lab", icon: Brain },
   { id: "career", label: "Career Kit", icon: UserCircle2 },
+  { id: "admin", label: "Manage Modules", icon: Settings },
 ];
 
 

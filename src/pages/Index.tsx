@@ -16,8 +16,9 @@ import AnalyticsView from "@/components/AnalyticsView";
 import AICoachView from "@/components/AICoachView";
 import StudyLabView from "@/components/StudyLabView";
 import CareerKitView from "@/components/CareerKitView";
+import AdminView from "@/components/AdminView";
 
-type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career";
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "admin";
 
 
 export default function Index() {
@@ -50,6 +51,7 @@ export default function Index() {
           {tab === "knowledge" && <KnowledgeCenterView />}
           {tab === "study" && <StudyLabView />}
           {tab === "career" && <CareerKitView />}
+          {tab === "admin" && <AdminView />}
 
 
         </div>
