@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, BarChart3, Brain, Check, GraduationCap, Map, Sparkles, Trophy } from "lucide-react";
-import logo from "@/assets/atei-logo.png.asset.json";
 import { useAuth } from "@/hooks/useAuth";
 import { SPECIALIZATION_SECTIONS } from "@/lib/specializationCourses";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 
 const FEATURES = [
   { icon: Map, title: "Career Roadmap", desc: "Six phases from specialist to CMO, with skills you tick off as you master them." },
@@ -45,30 +46,10 @@ export default function Landing() {
   const appLink = user ? "/app" : "/auth";
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border sticky top-0 z-30 bg-background/90 backdrop-blur">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <img src={logo.url} alt="Atei DevOps Academy logo" className="w-10 h-10 object-contain" />
-            <div className="leading-tight">
-              <p className="font-display font-bold text-sm sm:text-base">Atei DevOps Academy</p>
-              <p className="text-[11px] text-muted-foreground">We did it before</p>
-            </div>
-          </div>
-          <nav className="flex items-center gap-2 sm:gap-5 text-sm">
-            <a href="#courses" className="hidden sm:inline text-muted-foreground hover:text-foreground transition-colors">Courses</a>
-            <a href="#pricing" className="hidden sm:inline text-muted-foreground hover:text-foreground transition-colors">Pricing</a>
-            <Link
-              to={appLink}
-              className="px-4 py-2 rounded-lg gradient-gold text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
-            >
-              {user ? "Open dashboard" : "Sign in"}
-            </Link>
-          </nav>
-        </div>
-      </header>
+    <div className="min-h-screen bg-background flex flex-col">
+      <SiteHeader />
 
-      <main>
+      <main className="flex-1">
         <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
           <span className="inline-block text-xs tracking-widest uppercase text-primary mb-4">Marketing career academy</span>
           <h1 className="text-3xl sm:text-5xl font-display font-bold leading-tight">
@@ -201,9 +182,7 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="border-t border-border py-8 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} Atei DevOps Academy — We did it before.
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
