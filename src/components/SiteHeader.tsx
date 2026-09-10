@@ -4,9 +4,12 @@ import { Menu, X } from "lucide-react";
 import logo from "@/assets/atei-logo.png.asset.json";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const LINKS = [
   { to: "/", label: "Home" },
+  { to: "/#curriculum", label: "Curriculum" },
+  { to: "/#courses", label: "Modules" },
   { to: "/about", label: "About" },
   { to: "/instructors", label: "Instructors" },
   { to: "/contact", label: "Contact" },
@@ -42,21 +45,18 @@ export default function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          <Link
-            to={appLink}
-            className="px-4 py-2 rounded-lg gradient-gold text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
-          >
-            {user ? "Open dashboard" : "Sign in"}
-          </Link>
+          <Button asChild size="sm"><Link to={appLink}>{user ? "Open dashboard" : "Sign in"}</Link></Button>
         </nav>
 
-        <button
-          className="md:hidden p-2 rounded-lg border border-border"
+        <Button
+          variant="outline"
+          size="icon"
+          className="md:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((o) => !o)}
         >
           {open ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-        </button>
+        </Button>
       </div>
 
       {open && (
