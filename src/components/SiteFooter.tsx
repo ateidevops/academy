@@ -13,7 +13,7 @@ export default function SiteFooter() {
             <p className="font-display font-bold text-sm">Atei DevOps Academy</p>
           </div>
           <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
-            Practical marketing education built around a career path — from digital marketing specialist to CMO.
+            Practical, portfolio-led marketing education built around a 12-week path from beginner to job-ready.
           </p>
         </div>
 
@@ -24,6 +24,7 @@ export default function SiteFooter() {
             <li><Link to="/instructors" className="text-muted-foreground hover:text-primary transition-colors">Instructors</Link></li>
             <li><Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors">Contact</Link></li>
             <li><Link to="/#pricing" className="text-muted-foreground hover:text-primary transition-colors">Pricing</Link></li>
+            <li><Link to="/#curriculum" className="text-muted-foreground hover:text-primary transition-colors">12-week curriculum</Link></li>
           </ul>
         </div>
 
