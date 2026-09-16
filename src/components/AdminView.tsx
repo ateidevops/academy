@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { CourseSection, CourseQuiz, CourseTerm, CourseCase } from "@/lib/specializationCourses";
 import { useModules, BUILTIN_IDS, emptyModule, slugify } from "@/lib/moduleRegistry";
+import ConversionDashboard from "@/components/ConversionDashboard";
 
 const emptyQuiz = (): CourseQuiz => ({ q: "", options: ["", "", "", ""], correct: 0 });
 const emptyTerm = (): CourseTerm => ({ question: "", answer: "" });
@@ -213,6 +214,8 @@ export default function AdminView() {
           <Plus className="w-4 h-4 mr-1" /> New module
         </Button>
       </div>
+
+      <ConversionDashboard />
 
       {overlay.hidden.length > 0 && (
         <div className="bg-card border border-border rounded-xl p-4">

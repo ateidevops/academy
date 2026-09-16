@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BarChart3, Brain, Check, GraduationCap, Map, Sparkles, Trophy } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { trackPageView } from "@/lib/analyticsTrack";
 import { SPECIALIZATION_SECTIONS } from "@/lib/specializationCourses";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -44,6 +46,10 @@ const PLANS = [
 export default function Landing() {
   const { user } = useAuth();
   const appLink = user ? "/app" : "/auth";
+
+  useEffect(() => {
+    trackPageView("/");
+  }, []);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
