@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Static Vite build served by Cloudflare Workers static assets.
+  "name": "danmikecmo",
+  "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "npm run build"
+  },
+  "assets": {
+    "directory": "./dist",
+    // React Router handles routes like /app and /course/:id in the browser.
+    "not_found_handling": "single-page-application"
+  }
+}

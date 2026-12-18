@@ -1,10 +1,11 @@
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles, Brain, UserCircle2, Settings } from "lucide-react";
+import { BookMarked, ShieldCheck, LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles, Brain, UserCircle2 } from "lucide-react";
 
-type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "admin";
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "courses" | "admin";
 
 const NAV_ITEMS: { id: Tab; icon: React.ElementType; label: string }[] = [
   { id: "dashboard", label: "Home", icon: LayoutDashboard },
+  { id: "courses", label: "Courses", icon: BookMarked },
   { id: "daily", label: "Daily", icon: CheckSquare },
   { id: "weekly", label: "Weekly", icon: Clock },
   { id: "calendar", label: "Cal", icon: CalendarDays },
@@ -17,13 +18,13 @@ const NAV_ITEMS: { id: Tab; icon: React.ElementType; label: string }[] = [
   { id: "knowledge", label: "Learn", icon: GraduationCap },
   { id: "study", label: "Study", icon: Brain },
   { id: "career", label: "Kit", icon: UserCircle2 },
-  { id: "admin", label: "Admin", icon: Settings },
+  { id: "admin", label: "Admin", icon: ShieldCheck },
 ];
 
-export default function MobileNav({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
+export default function MobileNav({ active, onChange, isAdmin = false }: { active: Tab; onChange: (t: Tab) => void; isAdmin?: boolean }) {
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t-2 border-ink flex justify-around py-2 z-50 overflow-x-auto">
-      {NAV_ITEMS.map((item) => (
+      {NAV_ITEMS.filter((item) => item.id !== "admin" || isAdmin).map((item) => (
         <button
           key={item.id}
           onClick={() => onChange(item.id)}

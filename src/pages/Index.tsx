@@ -16,13 +16,16 @@ import AnalyticsView from "@/components/AnalyticsView";
 import AICoachView from "@/components/AICoachView";
 import StudyLabView from "@/components/StudyLabView";
 import CareerKitView from "@/components/CareerKitView";
-import AdminView from "@/components/AdminView";
+import AdminPanel from "@/components/AdminPanel";
+import MyCoursesView from "@/components/MyCoursesView";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 
-type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "admin";
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "courses" | "admin";
 
 
 export default function Index() {
   const [tab, setTab] = useState<Tab>("dashboard");
+  const { isAdmin } = useIsAdmin();
   const [events, setEvents] = useLocalState<CalendarEvent[]>("cmo-events", []);
   const [dailyChecks, setDailyChecks] = useLocalState<DailyCheckItem[]>("cmo-daily", []);
   const [roadmap, setRoadmap] = useLocalState<RoadmapItem[]>("cmo-roadmap", ROADMAP_DATA);
@@ -31,7 +34,7 @@ export default function Index() {
 
   return (
     <div className="flex min-h-screen bg-background">
-      <Sidebar active={tab} onChange={setTab} />
+      <Sidebar active={tab} onChange={setTab} isAdmin={isAdmin} />
       <main className="flex-1 overflow-auto pb-20 md:pb-8">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
           {tab === "dashboard" && (
@@ -51,12 +54,13 @@ export default function Index() {
           {tab === "knowledge" && <KnowledgeCenterView />}
           {tab === "study" && <StudyLabView />}
           {tab === "career" && <CareerKitView />}
-          {tab === "admin" && <AdminView />}
+          {tab === "courses" && <MyCoursesView />}
+          {tab === "admin" && <AdminPanel />}
 
 
         </div>
       </main>
-      <MobileNav active={tab} onChange={setTab} />
+      <MobileNav active={tab} onChange={setTab} isAdmin={isAdmin} />
     </div>
   );
 }

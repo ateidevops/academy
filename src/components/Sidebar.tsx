@@ -1,12 +1,13 @@
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles, Brain, UserCircle2, Settings, LogOut } from "lucide-react";
+import { BookMarked, ShieldCheck, LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles, Brain, UserCircle2, LogOut } from "lucide-react";
 import logo from "@/assets/atei-logo.png.asset.json";
 import { useAuth } from "@/hooks/useAuth";
 
-type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "admin";
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "courses" | "admin";
 
 const NAV_ITEMS: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "courses", label: "My courses", icon: BookMarked },
   { id: "daily", label: "Daily Plan", icon: CheckSquare },
   { id: "weekly", label: "Weekly Plan", icon: Clock },
   { id: "calendar", label: "Calendar", icon: CalendarDays },
@@ -19,11 +20,11 @@ const NAV_ITEMS: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: "knowledge", label: "Knowledge Center", icon: GraduationCap },
   { id: "study", label: "Study Lab", icon: Brain },
   { id: "career", label: "Career Kit", icon: UserCircle2 },
-  { id: "admin", label: "Manage Modules", icon: Settings },
+  { id: "admin", label: "Admin", icon: ShieldCheck },
 ];
 
 
-export default function Sidebar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
+export default function Sidebar({ active, onChange, isAdmin = false }: { active: Tab; onChange: (t: Tab) => void; isAdmin?: boolean }) {
   const { signOut } = useAuth();
   return (
     <aside className="hidden md:flex flex-col w-64 border-r-2 border-ink bg-card min-h-screen p-4 gap-1">
@@ -36,7 +37,7 @@ export default function Sidebar({ active, onChange }: { active: Tab; onChange: (
           <p className="text-[11px] text-muted-foreground mt-0.5">School of advertising &amp; marketing</p>
         </div>
       </div>
-      {NAV_ITEMS.map((item) => (
+      {NAV_ITEMS.filter((item) => item.id !== "admin" || isAdmin).map((item) => (
         <button
           key={item.id}
           onClick={() => onChange(item.id)}
