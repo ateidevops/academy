@@ -3,9 +3,11 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BarChart3, Brain, Check, GraduationCap, Map, Sparkles, Trophy } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { trackPageView } from "@/lib/analyticsTrack";
-import { SPECIALIZATION_SECTIONS } from "@/lib/specializationCourses";
+import { BUILTIN_MODULES } from "@/lib/moduleRegistry";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import LearningCatalog from "@/components/LearningCatalog";
+import FlagshipJourney from "@/components/FlagshipJourney";
 
 const FEATURES = [
   { icon: Map, title: "Career Roadmap", desc: "Six phases from specialist to CMO, with skills you tick off as you master them." },
@@ -46,6 +48,12 @@ const PLANS = [
 export default function Landing() {
   const { user } = useAuth();
   const appLink = user ? "/app" : "/auth";
+  const academyStats = [
+    { value: BUILTIN_MODULES.length, label: "Learning tracks" },
+    { value: BUILTIN_MODULES.reduce((total, course) => total + course.terms.length, 0), label: "Flashcards" },
+    { value: BUILTIN_MODULES.reduce((total, course) => total + course.caseStudies.length, 0), label: "Case studies" },
+    { value: BUILTIN_MODULES.reduce((total, course) => total + course.quiz.length, 0), label: "Quiz questions" },
+  ];
 
   useEffect(() => {
     trackPageView("/");
@@ -56,69 +64,85 @@ export default function Landing() {
       <SiteHeader />
 
       <main className="flex-1">
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
-          <span className="inline-block text-xs tracking-widest uppercase text-primary mb-4">Marketing career academy</span>
-          <h1 className="text-3xl sm:text-5xl font-display font-bold leading-tight">
-            Your structured path from <span className="text-gradient-gold">specialist to CMO</span>
-          </h1>
-          <p className="mt-5 text-muted-foreground max-w-2xl mx-auto text-sm sm:text-base">
-            Seven specialization courses, a six-phase roadmap, daily execution plans, a portfolio builder and an AI coach —
-            all in one account, with your progress saved wherever you sign in.
-          </p>
-          <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              to={appLink}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg gradient-gold text-primary-foreground font-medium hover:opacity-90 transition-opacity"
-            >
-              {user ? "Go to dashboard" : "Create your account"} <ArrowRight className="w-4 h-4" />
-            </Link>
-            <a
-              href="#courses"
-              className="inline-flex items-center justify-center px-6 py-3 rounded-lg border border-border text-sm font-medium hover:bg-secondary transition-colors"
-            >
-              Browse the courses
-            </a>
+        <section className="relative isolate overflow-hidden border-b border-border">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10"
+            style={{ background: "radial-gradient(ellipse at 82% 18%, hsl(var(--primary) / 0.14), transparent 28%), radial-gradient(ellipse at 4% 92%, hsl(var(--primary) / 0.07), transparent 34%)" }}
+          />
+          <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-24">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+                <Sparkles className="h-3.5 w-3.5" /> Atei Marketing Career Academy
+              </span>
+              <h1 className="mt-6 max-w-3xl font-display text-4xl font-bold leading-[1.08] sm:text-5xl lg:text-6xl">
+                Learn marketing. <span className="text-gradient-gold">Build proof.</span> Move your career forward.
+              </h1>
+              <p className="mt-5 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
+                A practical learning platform for your journey from digital marketing beginner to specialist and marketing leader—one real project at a time.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link to={appLink} className="inline-flex items-center justify-center gap-2 rounded-xl gradient-gold px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
+                  {user ? "Continue learning" : "Start learning free"} <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link to="/#courses" className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background/40 px-5 py-3 text-sm font-medium transition-colors hover:bg-secondary">
+                  Explore the library
+                </Link>
+              </div>
+              <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> Practical portfolio work</span>
+                <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> Your progress saved to your account</span>
+              </div>
+            </div>
+
+            <div className="relative mx-auto w-full max-w-xl lg:ml-auto">
+              <div className="absolute -inset-5 rounded-[2rem] border border-primary/10" aria-hidden="true" />
+              <div className="relative overflow-hidden rounded-3xl border border-border bg-card/90 p-5 shadow-2xl shadow-primary/5 backdrop-blur sm:p-7">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">Flagship learning path</p>
+                    <h2 className="mt-2 font-display text-xl font-bold sm:text-2xl">Digital Marketing, built in 12 weeks</h2>
+                  </div>
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><GraduationCap className="h-5 w-5" /></div>
+                </div>
+                <div className="mt-6 space-y-3">
+                  {[
+                    { number: "01", name: "Research & strategy", week: "Weeks 1–4" },
+                    { number: "02", name: "Content & creative", week: "Weeks 5–8" },
+                    { number: "03", name: "Campaigns & measurement", week: "Weeks 9–12" },
+                  ].map((step, index) => (
+                    <div key={step.number} className="flex items-center gap-3 rounded-xl border border-border/80 bg-background/55 p-3.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary/25 text-[10px] font-bold text-primary">{step.number}</span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-semibold">{step.name}</p>
+                        <p className="mt-0.5 text-[10px] text-muted-foreground">{step.week}</p>
+                      </div>
+                      <span className="h-1.5 w-12 overflow-hidden rounded-full bg-secondary"><span className="block h-full w-2/3 rounded-full gradient-gold" /></span>
+                    </div>
+                  ))}
+                </div>
+                <Link to="/#curriculum" className="mt-5 flex items-center justify-between rounded-xl bg-secondary/70 px-4 py-3 text-xs font-medium transition-colors hover:bg-secondary">
+                  View the complete weekly curriculum <ArrowRight className="h-4 w-4 text-primary" />
+                </Link>
+                <p className="mt-4 text-center text-[10px] text-muted-foreground">Eight to twelve hours a week · 70% practical</p>
+              </div>
+            </div>
           </div>
-          <dl className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto">
-            {[
-              { k: "7", v: "Specialization courses" },
-              { k: "84", v: "Flashcards" },
-              { k: "21", v: "Brand case studies" },
-              { k: "42", v: "Quiz questions" },
-            ].map((s) => (
-              <div key={s.v} className="bg-card border border-border rounded-xl py-4">
-                <dt className="text-2xl font-display font-bold text-primary">{s.k}</dt>
-                <dd className="text-[11px] text-muted-foreground mt-1">{s.v}</dd>
+        </section>
+
+        <section className="border-b border-border/70 bg-background">
+          <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-px bg-border/70 px-4 sm:px-6 md:grid-cols-4">
+            {academyStats.map((stat) => (
+              <div key={stat.label} className="bg-background py-5 text-center sm:py-6">
+                <dt className="font-display text-2xl font-bold text-primary sm:text-3xl">{stat.value}</dt>
+                <dd className="mt-1 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{stat.label}</dd>
               </div>
             ))}
           </dl>
         </section>
 
-        <section id="courses" className="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
-          <h2 className="text-2xl sm:text-3xl font-display font-bold text-center">The specialization courses</h2>
-          <p className="text-sm text-muted-foreground text-center mt-3 max-w-xl mx-auto">
-            Every course ships with structured lessons, flashcards, real brand case studies and a graded quiz.
-          </p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
-            {SPECIALIZATION_SECTIONS.map((c) => (
-              <article key={c.id} className="bg-card border border-border rounded-xl p-6 flex flex-col hover:border-primary/40 transition-colors">
-                <h3 className="font-display font-semibold text-base">
-                  <Link to={`/course/${c.id}`} className="hover:text-primary transition-colors">{c.title}</Link>
-                </h3>
-                <p className="text-sm text-muted-foreground mt-2 flex-1">{c.description}</p>
-                <div className="flex flex-wrap gap-2 mt-4 text-[11px] text-muted-foreground">
-                  <span className="px-2 py-1 rounded bg-secondary">Lessons</span>
-                  <span className="px-2 py-1 rounded bg-secondary">{c.terms.length} flashcards</span>
-                  <span className="px-2 py-1 rounded bg-secondary">{c.caseStudies.length} case studies</span>
-                  <span className="px-2 py-1 rounded bg-secondary">{c.quiz.length}-question quiz</span>
-                </div>
-                <Link to={`/course/${c.id}`} className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:gap-2.5 transition-all">
-                  Open course <ArrowRight className="w-4 h-4" />
-                </Link>
-              </article>
-            ))}
-          </div>
-        </section>
+        <LearningCatalog />
+        <FlagshipJourney />
 
         <section className="border-t border-border">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
