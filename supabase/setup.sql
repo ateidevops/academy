@@ -1,6 +1,8 @@
 -- Atei academy: full database setup for a new Supabase project.
 -- Paste this whole file into the Supabase SQL editor and run it once.
 -- It combines supabase/migrations/* plus the analytics function the app expects.
+-- The sign-up trigger is named academy_* so it can live next to another app's
+-- handle_new_user / on_auth_user_created in a shared project.
 
 -- ===== 20260825071058_154413dc-03db-4531-ba96-a3611979e42c.sql =====
 CREATE TABLE public.profiles (
@@ -17,7 +19,7 @@ CREATE POLICY "Users can view their own profile" ON public.profiles FOR SELECT T
 CREATE POLICY "Users can insert their own profile" ON public.profiles FOR INSERT TO authenticated WITH CHECK (auth.uid() = id);
 CREATE POLICY "Users can update their own profile" ON public.profiles FOR UPDATE TO authenticated USING (auth.uid() = id) WITH CHECK (auth.uid() = id);
 
-CREATE OR REPLACE FUNCTION public.handle_new_user()
+CREATE OR REPLACE FUNCTION public.academy_handle_new_user()
 RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
   INSERT INTO public.profiles (id, full_name, avatar_url)
@@ -26,11 +28,11 @@ BEGIN
   RETURN NEW;
 END; $$;
 
-CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users
-FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+CREATE TRIGGER on_auth_user_created_academy AFTER INSERT ON auth.users
+FOR EACH ROW EXECUTE FUNCTION public.academy_handle_new_user();
 
 -- ===== 20260825071111_0bea716a-d356-4fdd-a6af-41b632be3d4a.sql =====
-REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.academy_handle_new_user() FROM PUBLIC, anon, authenticated;
 
 -- ===== 20260903183629_5581fd51-71ba-442e-a32b-2f1da824abe8.sql =====
 CREATE TABLE public.user_state (
@@ -83,6 +85,8 @@ SET search_path = public
 AS $$
   SELECT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = _user_id AND role = _role)
 $$;
+REVOKE EXECUTE ON FUNCTION public.has_role(UUID, public.app_role) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.has_role(UUID, public.app_role) TO authenticated;
 
 CREATE POLICY "Users can view their own roles" ON public.user_roles
   FOR SELECT TO authenticated USING (auth.uid() = user_id);
@@ -98,7 +102,7 @@ SELECT u.id, u.raw_user_meta_data->>'full_name', u.raw_user_meta_data->>'avatar_
 FROM auth.users u
 ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email;
 
-CREATE OR REPLACE FUNCTION public.handle_new_user()
+CREATE OR REPLACE FUNCTION public.academy_handle_new_user()
 RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
   INSERT INTO public.profiles (id, full_name, avatar_url, email)
@@ -106,7 +110,7 @@ BEGIN
   ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email;
   RETURN NEW;
 END; $$;
-REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.academy_handle_new_user() FROM PUBLIC, anon, authenticated;
 
 -- Admin read access: every profile, and only the course progress and quiz history keys of user_state.
 CREATE POLICY "Admins can view all profiles" ON public.profiles
