@@ -85,7 +85,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_conversion_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          signups_30d: number
+          signups_7d: number
+          total_signups: number
+          total_views: number
+          views_30d: number
+          views_7d: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

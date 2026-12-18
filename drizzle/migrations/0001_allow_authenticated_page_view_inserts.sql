@@ -1,0 +1,1 @@
+GRANT INSERT ON public.page_views TO authenticated;
