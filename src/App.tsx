@@ -13,6 +13,7 @@ import CoursePage from "./pages/CoursePage.tsx";
 import About from "./pages/About.tsx";
 import Instructors from "./pages/Instructors.tsx";
 import Contact from "./pages/Contact.tsx";
+import ResetPassword from "./pages/ResetPassword.tsx";
 
 const queryClient = new QueryClient();
 
@@ -34,6 +35,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/auth" element={<AuthPage />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route
               path="/app"
               element={
