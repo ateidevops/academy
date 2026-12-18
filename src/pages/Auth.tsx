@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Award, Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { VerifyEmailPanel } from "@/components/VerifyEmailPanel";
+import { confirmRedirectUrl } from "@/lib/emailVerification";
 import logo from "@/assets/atei-logo.png.asset.json";
 
 type Mode = "signin" | "signup" | "forgot";
@@ -18,7 +20,6 @@ function explain(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error ?? "");
   const lower = message.toLowerCase();
   if (lower.includes("invalid login credentials")) return "That email and password don't match. Check both, or reset your password.";
-  if (lower.includes("email not confirmed")) return "Confirm your email first. Open the link we sent you, then sign in.";
   if (lower.includes("already registered") || lower.includes("already been registered")) return "An account with this email already exists. Sign in instead.";
   if (lower.includes("password should be")) return "Use a password with at least 6 characters.";
   if (lower.includes("rate limit") || lower.includes("too many")) return "Too many attempts. Wait a minute, then try again.";
@@ -30,22 +31,28 @@ export default function AuthPage() {
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sentTo, setSentTo] = useState("");
+  // Email waiting for confirmation: set after sign-up, or when sign-in is refused because the email isn't confirmed yet.
+  const [verifyEmail, setVerifyEmail] = useState("");
   const { user, loading } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!loading && user) navigate("/app", { replace: true });
+    if (loading || !user) return;
+    if (user.email_confirmed_at) navigate("/app", { replace: true });
+    else setVerifyEmail(user.email ?? "");
   }, [user, loading, navigate]);
 
   const switchMode = (next: Mode) => {
     setMode(next);
     setError("");
     setSentTo("");
+    setVerifyEmail("");
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -56,19 +63,24 @@ export default function AuthPage() {
     try {
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+        if (error?.message.toLowerCase().includes("email not confirmed")) {
+          setVerifyEmail(cleanEmail);
+          return;
+        }
         if (error) throw error;
         navigate("/app", { replace: true });
       } else if (mode === "signup") {
+        if (password !== confirmPassword) throw new Error("The two passwords don't match.");
         const { data, error } = await supabase.auth.signUp({
           email: cleanEmail,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/app`, data: { full_name: fullName.trim() } },
+          options: { emailRedirectTo: confirmRedirectUrl(), data: { full_name: fullName.trim() } },
         });
         if (error) throw error;
         // Supabase returns a user with no identities when the email is already registered.
         if (data.user && data.user.identities?.length === 0) throw new Error("already registered");
-        if (data.session) navigate("/app", { replace: true });
-        else setSentTo(cleanEmail);
+        if (data.session && data.user?.email_confirmed_at) navigate("/app", { replace: true });
+        else setVerifyEmail(cleanEmail);
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
           redirectTo: `${window.location.origin}/reset-password`,
@@ -117,7 +129,7 @@ export default function AuthPage() {
             <span className="font-display text-lg font-extrabold">Atei DevOps Academy</span>
           </Link>
 
-          {mode !== "forgot" && (
+          {mode !== "forgot" && !verifyEmail && (
             <div className="mb-8 inline-flex rounded-full bg-card p-1 pop-sm" role="tablist" aria-label="Account">
               {(["signin", "signup"] as const).map((m) => (
                 <button
@@ -134,6 +146,17 @@ export default function AuthPage() {
             </div>
           )}
 
+          {verifyEmail ? (
+            <VerifyEmailPanel
+              email={verifyEmail}
+              justSignedUp={mode === "signup"}
+              onBack={async () => {
+                if (user) await supabase.auth.signOut();
+                switchMode("signin");
+              }}
+            />
+          ) : (
+          <>
           <h1 className="font-display text-4xl font-extrabold tracking-[-0.03em]">{copy.title}</h1>
           <p className="mt-3 text-base leading-7 text-muted-foreground">{copy.lead}</p>
 
@@ -142,9 +165,7 @@ export default function AuthPage() {
               <MailCheck className="h-7 w-7" aria-hidden="true" />
               <p className="mt-3 font-display text-xl font-bold">Check your inbox</p>
               <p className="mt-2 text-sm leading-6">
-                {mode === "forgot"
-                  ? <>We sent a password reset link to <strong>{sentTo}</strong>. Open it on this device to choose a new password.</>
-                  : <>We sent a confirmation link to <strong>{sentTo}</strong>. Open it, then come back and sign in.</>}
+                We sent a password reset link to <strong>{sentTo}</strong>. Open it on this device to choose a new password.
               </p>
               <button type="button" onClick={() => switchMode("signin")} className="mt-5 rounded-full bg-card px-5 py-2.5 text-sm font-semibold pop-sm pop-press">
                 Back to sign in
@@ -205,6 +226,27 @@ export default function AuthPage() {
                 </Field>
               )}
 
+              {mode === "signup" && (
+                <Field label="Confirm password" htmlFor="confirmPassword">
+                  <input
+                    id="confirmPassword"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    className={inputClass}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                  />
+                </Field>
+              )}
+
+              {mode === "signup" && (
+                <p className="text-sm leading-6 text-muted-foreground">
+                  We'll email you a link to confirm your address before your account opens.
+                </p>
+              )}
+
               {error && (
                 <p role="alert" className="rounded-2xl border-2 border-destructive bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
                   {error}
@@ -226,6 +268,8 @@ export default function AuthPage() {
                 </button>
               )}
             </form>
+          )}
+          </>
           )}
 
           <p className="mt-10 text-center text-sm text-muted-foreground">

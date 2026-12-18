@@ -14,6 +14,7 @@ import About from "./pages/About.tsx";
 import Instructors from "./pages/Instructors.tsx";
 import Contact from "./pages/Contact.tsx";
 import ResetPassword from "./pages/ResetPassword.tsx";
+import ConfirmEmail from "./pages/ConfirmEmail.tsx";
 
 const queryClient = new QueryClient();
 
@@ -22,7 +23,10 @@ function Protected({ children }: { children: JSX.Element }) {
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">Loading…</div>;
   }
-  return user ? children : <Navigate to="/auth" replace />;
+  if (!user) return <Navigate to="/auth" replace />;
+  // Accounts open only after the email address is confirmed.
+  if (!user.email_confirmed_at) return <Navigate to="/auth" replace />;
+  return children;
 }
 
 const App = () => (
@@ -35,6 +39,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/auth" element={<AuthPage />} />
+            <Route path="/auth/confirm" element={<ConfirmEmail />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route
               path="/app"

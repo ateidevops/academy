@@ -42,10 +42,17 @@ In **Authentication → URL Configuration**:
 - **Site URL**: your live site, for example `https://ateiacademy.com`.
 - **Redirect URLs**: add each domain you use, with these paths:
   - `https://<domain>/app`
+  - `https://<domain>/auth/confirm`
   - `https://<domain>/reset-password`
   - `http://localhost:8080/**` for local development
 
-Under **Authentication → Providers → Email**, keep **Confirm email** on unless you want learners to get in without confirming.
+### Email verification
+New accounts open only after the learner clicks the link in their confirmation email. That link lands on `/auth/confirm`, which signs them in and opens the dashboard. If the link has expired, the page lets them send a new one, and so does the sign-in page.
+
+1. **Authentication → Sign In / Providers → Email**: turn **Confirm email** on.
+2. **Authentication → Emails → SMTP Settings**: connect your own email sender (for example Resend, Brevo or Gmail SMTP). Supabase's built-in sender only delivers to the email addresses of your Supabase team members and sends very few emails an hour, so students won't receive their links without this.
+3. **Authentication → Emails → Templates → Confirm signup**: set the subject to `Confirm your email for Atei DevOps Academy` and paste in `supabase/templates/confirm-signup.html` for an email in the academy's look.
+4. **Authentication → Rate Limits**: after connecting SMTP, raise the email limit to suit your sign-ups (for example 30 an hour).
 
 ## 5. AI coach (optional)
 The `ai-coach` edge function calls Lovable's AI gateway using `LOVABLE_API_KEY`, which only exists on Lovable Cloud. On your own project, the AI coach needs a different AI provider and that provider's API key. The rest of the app works without it.
