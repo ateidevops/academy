@@ -87,6 +87,18 @@ export default function AuthPage() {
 
   const google = async () => {
     setBusy(true);
+    // On your own Supabase project, Google sign-in goes through Supabase Auth directly.
+    if (import.meta.env.VITE_GOOGLE_AUTH === "supabase") {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/app` },
+      });
+      if (error) {
+        toast.error("Google sign-in didn't work. Try again, or use your email and password.");
+        setBusy(false);
+      }
+      return;
+    }
     const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
     if (result.error) {
       toast.error("Google sign-in didn't work. Try again, or use your email and password.");
