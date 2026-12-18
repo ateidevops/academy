@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Award, Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
-import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/hooks/useAuth";
 import logo from "@/assets/atei-logo.png.asset.json";
 
@@ -83,30 +81,6 @@ export default function AuthPage() {
     } finally {
       setBusy(false);
     }
-  };
-
-  const google = async () => {
-    setBusy(true);
-    // On your own Supabase project, Google sign-in goes through Supabase Auth directly.
-    if (import.meta.env.VITE_GOOGLE_AUTH === "supabase") {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: `${window.location.origin}/app` },
-      });
-      if (error) {
-        toast.error("Google sign-in didn't work. Try again, or use your email and password.");
-        setBusy(false);
-      }
-      return;
-    }
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (result.error) {
-      toast.error("Google sign-in didn't work. Try again, or use your email and password.");
-      setBusy(false);
-      return;
-    }
-    if (result.redirected) return;
-    navigate("/app", { replace: true });
   };
 
   const copy = COPY[mode];
@@ -252,25 +226,6 @@ export default function AuthPage() {
                 </button>
               )}
             </form>
-          )}
-
-          {mode !== "forgot" && !sentTo && (
-            <>
-              <div className="my-7 flex items-center gap-3 text-xs text-muted-foreground">
-                <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
-              </div>
-              <button
-                type="button"
-                onClick={google}
-                disabled={busy}
-                className="flex w-full items-center justify-center gap-3 rounded-full bg-card py-3 text-sm font-semibold pop-sm pop-press disabled:opacity-60"
-              >
-                <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-                  <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.4-1.7 4.2-5.5 4.2A6.3 6.3 0 1 1 12 5.7c1.8 0 3 .8 3.7 1.4l2.5-2.4A9.8 9.8 0 0 0 12 2a10 10 0 1 0 0 20c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-2H12z" />
-                </svg>
-                Continue with Google
-              </button>
-            </>
           )}
 
           <p className="mt-10 text-center text-sm text-muted-foreground">

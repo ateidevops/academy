@@ -211,7 +211,7 @@ export default function Landing() {
           <div className="mx-auto max-w-5xl rounded-[2rem] bg-pop-pink px-6 py-14 text-center pop-lg sm:px-12">
             <h2 className="mx-auto max-w-2xl font-display text-4xl font-extrabold leading-[1.02] sm:text-6xl">Your first campaign starts this week.</h2>
             <p className="mx-auto mt-5 max-w-lg text-base leading-7 text-ink/80">
-              Sign in with email or Google. Your course progress, portfolio and certificates stay tied to your own account.
+              Sign up with your email and a password. Your course progress, portfolio and certificates stay tied to your own account.
             </p>
             <Link to={appLink} className="mt-9 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-4 text-sm font-semibold text-background pop-press">
               {user ? "Continue learning" : "Create your free account"} <ArrowRight className="h-4 w-4" />

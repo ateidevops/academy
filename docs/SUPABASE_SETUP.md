@@ -24,17 +24,16 @@ This creates:
 Row-level security is on for every table. Learners can only read and write their own data.
 
 ## 3. Point the app at the new project
-In **Project Settings → API**, copy the **Project URL**, the **anon / publishable key** and the **project ref** (the ID in the URL). Then update the following.
+In **Project Settings → API**, copy the **Project URL**, the **anon / publishable key** and the **project ref** (the ID in the URL). Then update the following. Learners sign in with email and password only.
 
 - **`.env`** in the repo:
   ```
   VITE_SUPABASE_URL=https://<project-ref>.supabase.co
   VITE_SUPABASE_PUBLISHABLE_KEY=<anon or publishable key>
   VITE_SUPABASE_PROJECT_ID=<project-ref>
-  VITE_GOOGLE_AUTH=supabase
   ```
 - **`supabase/config.toml`**: set `project_id = "<project-ref>"`.
-- **Vercel and Cloudflare**: add the same four variables under each project's environment variables if you set them there, then redeploy.
+- **Vercel and Cloudflare**: add the same three variables under each project's environment variables if you set them there, then redeploy.
 
 Never put the **service_role** key in the app or in `.env`. It bypasses all security rules.
 
@@ -47,12 +46,6 @@ In **Authentication → URL Configuration**:
   - `http://localhost:8080/**` for local development
 
 Under **Authentication → Providers → Email**, keep **Confirm email** on unless you want learners to get in without confirming.
-
-### Google sign-in (optional)
-1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), create an **OAuth client ID** of type *Web application*.
-2. Add this authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`
-3. In Supabase, go to **Authentication → Providers → Google**, turn it on, and paste the client ID and secret.
-4. Keep `VITE_GOOGLE_AUTH=supabase` in `.env`. Without it, the app keeps using Lovable's Google sign-in, which only works on Lovable Cloud.
 
 ## 5. AI coach (optional)
 The `ai-coach` edge function calls Lovable's AI gateway using `LOVABLE_API_KEY`, which only exists on Lovable Cloud. On your own project, the AI coach needs a different AI provider and that provider's API key. The rest of the app works without it.
