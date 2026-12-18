@@ -26,12 +26,14 @@ const NAV_ITEMS: { id: Tab; label: string; icon: React.ElementType }[] = [
 export default function Sidebar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
   const { signOut } = useAuth();
   return (
-    <aside className="hidden md:flex flex-col w-64 border-r border-border bg-card min-h-screen p-4 gap-1">
+    <aside className="hidden md:flex flex-col w-64 border-r-2 border-ink bg-card min-h-screen p-4 gap-1">
       <div className="mb-8 px-3 flex items-center gap-3">
-        <img src={logo.url} alt="Atei DevOps Academy logo" className="w-9 h-9 object-contain" />
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-card pop-sm">
+          <img src={logo.url} alt="" className="w-7 h-7 object-contain" />
+        </span>
         <div className="leading-tight">
-          <h1 className="text-sm font-display font-bold text-gradient-gold">Atei DevOps Academy</h1>
-          <p className="text-[11px] text-muted-foreground mt-0.5">We did it before</p>
+          <p className="text-sm font-display font-extrabold">Atei DevOps Academy</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">School of advertising &amp; marketing</p>
         </div>
       </div>
       {NAV_ITEMS.map((item) => (
@@ -39,9 +41,9 @@ export default function Sidebar({ active, onChange }: { active: Tab; onChange: (
           key={item.id}
           onClick={() => onChange(item.id)}
           className={cn(
-            "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
+            "flex items-center gap-3 px-3 py-2.5 rounded-full text-sm font-medium transition-all",
             active === item.id
-              ? "bg-primary/10 text-primary glow-gold"
+              ? "bg-ink text-background font-semibold"
               : "text-muted-foreground hover:bg-secondary hover:text-foreground"
           )}
         >
@@ -51,7 +53,7 @@ export default function Sidebar({ active, onChange }: { active: Tab; onChange: (
       ))}
       <button
         onClick={signOut}
-        className="mt-auto flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-all"
+        className="mt-auto flex items-center gap-3 px-3 py-2.5 rounded-full text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-all"
       >
         <LogOut className="w-4 h-4" />
         Sign out

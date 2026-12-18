@@ -66,7 +66,7 @@ export default function AuthPage() {
           </div>
         </Link>
 
-        <div className="bg-card border border-border rounded-xl p-6 space-y-5">
+        <div className="bg-card rounded-3xl p-6 space-y-5 pop">
           <div className="flex gap-2 bg-secondary rounded-lg p-1">
             {(["signin", "signup"] as const).map((m) => (
               <button

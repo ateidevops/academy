@@ -4,54 +4,56 @@ import { BUILTIN_MODULES } from "@/lib/moduleRegistry";
 
 export default function SiteFooter() {
   const featured = BUILTIN_MODULES.slice(-6);
+  const linkClass = "text-background/70 transition-colors hover:text-[hsl(var(--pop-yellow))]";
   return (
-    <footer className="border-t border-border mt-4">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="bg-ink text-background">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
-            <img src={logo.url} alt="Atei DevOps Academy logo" className="w-9 h-9 object-contain" />
-            <p className="font-display font-bold text-sm">Atei DevOps Academy</p>
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-background">
+              <img src={logo.url} alt="" className="h-8 w-8 object-contain" />
+            </span>
+            <p className="font-display text-lg font-extrabold">Atei DevOps Academy</p>
           </div>
-          <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
-            Practical, portfolio-led marketing education built around a 12-week path from beginner to job-ready.
+          <p className="mt-4 max-w-xs text-sm leading-6 text-background/70">
+            A school of advertising and marketing. You learn by making real campaigns, and leave with a portfolio and certificates to prove it.
           </p>
+          <p className="mt-5 font-display text-2xl font-extrabold text-[hsl(var(--pop-yellow))]">We did it before.</p>
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Academy</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link to="/about" className="text-muted-foreground hover:text-primary transition-colors">About us</Link></li>
-            <li><Link to="/instructors" className="text-muted-foreground hover:text-primary transition-colors">Instructors</Link></li>
-            <li><Link to="/contact" className="text-muted-foreground hover:text-primary transition-colors">Contact</Link></li>
-            <li><Link to="/#pricing" className="text-muted-foreground hover:text-primary transition-colors">Pricing</Link></li>
-            <li><Link to="/#curriculum" className="text-muted-foreground hover:text-primary transition-colors">12-week curriculum</Link></li>
+          <p className="font-display text-sm font-bold">Academy</p>
+          <ul className="mt-4 space-y-2.5 text-sm">
+            <li><Link to="/about" className={linkClass}>About us</Link></li>
+            <li><Link to="/instructors" className={linkClass}>Instructors</Link></li>
+            <li><Link to="/contact" className={linkClass}>Contact</Link></li>
+            <li><Link to="/#pricing" className={linkClass}>Pricing</Link></li>
+            <li><Link to="/#curriculum" className={linkClass}>12-week program</Link></li>
           </ul>
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Popular modules</p>
-          <ul className="mt-3 space-y-2 text-sm">
+          <p className="font-display text-sm font-bold">Popular courses</p>
+          <ul className="mt-4 space-y-2.5 text-sm">
             {featured.map((m) => (
               <li key={m.id}>
-                <Link to={`/course/${m.id}`} className="text-muted-foreground hover:text-primary transition-colors">
-                  {m.title}
-                </Link>
+                <Link to={`/course/${m.id}`} className={linkClass}>{m.title}</Link>
               </li>
             ))}
           </ul>
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Get started</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><Link to="/auth" className="text-muted-foreground hover:text-primary transition-colors">Create an account</Link></li>
-            <li><Link to="/app" className="text-muted-foreground hover:text-primary transition-colors">Your dashboard</Link></li>
-            <li><Link to="/#courses" className="text-muted-foreground hover:text-primary transition-colors">Browse courses</Link></li>
+          <p className="font-display text-sm font-bold">Get started</p>
+          <ul className="mt-4 space-y-2.5 text-sm">
+            <li><Link to="/auth" className={linkClass}>Create an account</Link></li>
+            <li><Link to="/app" className={linkClass}>Your dashboard</Link></li>
+            <li><Link to="/#courses" className={linkClass}>Browse courses</Link></li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} Atei DevOps Academy — We did it before.
+      <div className="border-t border-background/15 py-6 text-center text-xs text-background/60">
+        © {new Date().getFullYear()} Atei DevOps Academy
       </div>
     </footer>
   );

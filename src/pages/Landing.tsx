@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BarChart3, Brain, Check, GraduationCap, Map, Sparkles, Trophy } from "lucide-react";
+import { ArrowRight, Award, BarChart3, Brain, Check, ClipboardCheck, GraduationCap, Map, Sparkles, Trophy, UserCircle2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { trackPageView } from "@/lib/analyticsTrack";
 import { BUILTIN_MODULES } from "@/lib/moduleRegistry";
@@ -8,22 +8,30 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import LearningCatalog from "@/components/LearningCatalog";
 import FlagshipJourney from "@/components/FlagshipJourney";
+import CertificateStack from "@/components/CertificateStack";
 
 const FEATURES = [
-  { icon: Map, title: "Career Roadmap", desc: "Six phases from specialist to CMO, with skills you tick off as you master them." },
-  { icon: GraduationCap, title: "Knowledge Center", desc: "Full courses, notes, flashcards and real brand case studies across 12+ tracks." },
-  { icon: Brain, title: "Study Lab", desc: "Spaced repetition, quiz history, Pomodoro focus blocks and certification tracking." },
-  { icon: BarChart3, title: "Analytics", desc: "Habit heatmaps, completion trends and weekly KPI charts that keep you honest." },
-  { icon: Sparkles, title: "AI Coach", desc: "Campaign critiques, interview prep and LinkedIn posts written from your progress." },
-  { icon: Trophy, title: "Achievements", desc: "20+ badges for streaks, skills mastered, portfolio work and consistency." },
+  { icon: Map, title: "Career roadmap", desc: "Six phases from specialist to CMO, with skills you tick off as you master them.", tone: "bg-pop-yellow" },
+  { icon: GraduationCap, title: "Knowledge center", desc: "Full courses, notes, flashcards and real brand case studies across 12+ tracks.", tone: "bg-pop-mint" },
+  { icon: Brain, title: "Study lab", desc: "Spaced repetition, quiz history, focus timers and certification tracking.", tone: "bg-pop-pink" },
+  { icon: BarChart3, title: "Analytics", desc: "Habit heatmaps, completion trends and weekly KPI charts that keep you honest.", tone: "bg-pop-yellow" },
+  { icon: Sparkles, title: "AI coach", desc: "Campaign critiques, interview prep and LinkedIn posts written from your progress.", tone: "bg-pop-mint" },
+  { icon: Trophy, title: "Achievements", desc: "20+ badges for streaks, skills mastered, portfolio work and consistency.", tone: "bg-pop-pink" },
+];
+
+const CERT_STEPS = [
+  { icon: GraduationCap, title: "Finish the lessons", desc: "Work through the notes, flashcards and brand case studies for a course." },
+  { icon: ClipboardCheck, title: "Pass the quiz", desc: "Answer the course quiz. Weak areas go into your study lab for review." },
+  { icon: Award, title: "Collect your certificate", desc: "Log it in your dashboard, alongside the Meta, Google and HubSpot certifications you earn." },
+  { icon: UserCircle2, title: "Show it off", desc: "Certificates appear on your public profile and in your PDF career report." },
 ];
 
 const PLANS = [
   {
     name: "Starter",
     price: "Free",
-    note: "Forever",
-    features: ["All 7 specialization courses", "Flashcards & self-marked quizzes", "Daily execution plan & streaks", "Progress saved to your account"],
+    note: "forever",
+    features: ["All 7 specialization courses", "Flashcards and self-marked quizzes", "Daily execution plan and streaks", "Progress saved to your account"],
     cta: "Start learning",
     highlight: false,
   },
@@ -31,15 +39,15 @@ const PLANS = [
     name: "Professional",
     price: "KES 2,500",
     note: "per month",
-    features: ["Everything in Starter", "AI Coach & campaign critiques", "Spaced repetition study lab", "Portfolio + PDF career report", "Certification tracker"],
+    features: ["Everything in Starter", "AI coach and campaign critiques", "Spaced repetition study lab", "Portfolio and PDF career report", "Certification tracker"],
     cta: "Go professional",
     highlight: true,
   },
   {
-    name: "Academy Cohort",
+    name: "Academy cohort",
     price: "KES 18,000",
-    note: "12-week programme",
-    features: ["Everything in Professional", "Live mentor reviews", "Mock interviews & CV clinic", "Cohort accountability group", "Completion certificate"],
+    note: "12-week program",
+    features: ["Everything in Professional", "Live mentor reviews", "Mock interviews and CV clinic", "Cohort accountability group", "Completion certificate"],
     cta: "Apply for a seat",
     highlight: false,
   },
@@ -48,144 +56,146 @@ const PLANS = [
 export default function Landing() {
   const { user } = useAuth();
   const appLink = user ? "/app" : "/auth";
-  const academyStats = [
-    { value: BUILTIN_MODULES.length, label: "Learning tracks" },
-    { value: BUILTIN_MODULES.reduce((total, course) => total + course.terms.length, 0), label: "Flashcards" },
-    { value: BUILTIN_MODULES.reduce((total, course) => total + course.caseStudies.length, 0), label: "Case studies" },
-    { value: BUILTIN_MODULES.reduce((total, course) => total + course.quiz.length, 0), label: "Quiz questions" },
-  ];
+  const flashcards = BUILTIN_MODULES.reduce((total, course) => total + course.terms.length, 0);
+  const caseStudies = BUILTIN_MODULES.reduce((total, course) => total + course.caseStudies.length, 0);
+  const ticker = BUILTIN_MODULES.map((m) => m.title);
 
   useEffect(() => {
     trackPageView("/");
   }, []);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader />
 
       <main className="flex-1">
-        <section className="relative isolate overflow-hidden border-b border-border">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10"
-            style={{ background: "radial-gradient(ellipse at 82% 18%, hsl(var(--primary) / 0.14), transparent 28%), radial-gradient(ellipse at 4% 92%, hsl(var(--primary) / 0.07), transparent 34%)" }}
-          />
-          <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-24">
+        {/* Hero */}
+        <section className="relative overflow-hidden bg-board">
+          <div className="mx-auto grid max-w-7xl gap-16 px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-10 lg:pb-28">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
-                <Sparkles className="h-3.5 w-3.5" /> Atei Marketing Career Academy
-              </span>
-              <h1 className="mt-6 max-w-3xl font-display text-4xl font-bold leading-[1.08] sm:text-5xl lg:text-6xl">
-                Learn marketing. <span className="text-gradient-gold">Build proof.</span> Move your career forward.
-              </h1>
-              <p className="mt-5 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-                A practical learning platform for your journey from digital marketing beginner to specialist and marketing leader—one real project at a time.
+              <p className="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-xs font-semibold pop-sm">
+                <span className="h-2 w-2 rounded-full bg-pop-mint" aria-hidden="true" /> Certified courses in advertising and marketing
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link to={appLink} className="inline-flex items-center justify-center gap-2 rounded-xl gradient-gold px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
+              <h1 className="mt-7 max-w-[13ch] font-display text-5xl font-extrabold leading-[0.95] tracking-[-0.035em] [font-stretch:85%] sm:text-7xl lg:text-[5.5rem]">
+                Learn advertising by making ads.
+              </h1>
+              <p className="mt-7 max-w-[52ch] text-base leading-7 text-foreground/75 sm:text-lg sm:leading-8">
+                Atei is a school of advertising and marketing for people who want to do the work. Take short course modules, ship a real campaign piece every week, and earn a certificate for each track you finish.
+              </p>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <Link to={appLink} className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground pop pop-press">
                   {user ? "Continue learning" : "Start learning free"} <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link to="/#courses" className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background/40 px-5 py-3 text-sm font-medium transition-colors hover:bg-secondary">
-                  Explore the library
+                <Link to="/#courses" className="inline-flex items-center justify-center rounded-full bg-card px-6 py-3.5 text-sm font-semibold pop pop-press">
+                  Browse {BUILTIN_MODULES.length} courses
                 </Link>
               </div>
-              <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> Practical portfolio work</span>
-                <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> Your progress saved to your account</span>
-              </div>
+              <p className="mt-7 text-sm text-muted-foreground">
+                {flashcards} flashcards and {caseStudies} real brand case studies inside, free to start.
+              </p>
             </div>
 
-            <div className="relative mx-auto w-full max-w-xl lg:ml-auto">
-              <div className="absolute -inset-5 rounded-[2rem] border border-primary/10" aria-hidden="true" />
-              <div className="relative overflow-hidden rounded-3xl border border-border bg-card/90 p-5 shadow-2xl shadow-primary/5 backdrop-blur sm:p-7">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">Flagship learning path</p>
-                    <h2 className="mt-2 font-display text-xl font-bold sm:text-2xl">Digital Marketing, built in 12 weeks</h2>
-                  </div>
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><GraduationCap className="h-5 w-5" /></div>
-                </div>
-                <div className="mt-6 space-y-3">
-                  {[
-                    { number: "01", name: "Research & strategy", week: "Weeks 1–4" },
-                    { number: "02", name: "Content & creative", week: "Weeks 5–8" },
-                    { number: "03", name: "Campaigns & measurement", week: "Weeks 9–12" },
-                  ].map((step, index) => (
-                    <div key={step.number} className="flex items-center gap-3 rounded-xl border border-border/80 bg-background/55 p-3.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary/25 text-[10px] font-bold text-primary">{step.number}</span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold">{step.name}</p>
-                        <p className="mt-0.5 text-[10px] text-muted-foreground">{step.week}</p>
-                      </div>
-                      <span className="h-1.5 w-12 overflow-hidden rounded-full bg-secondary"><span className="block h-full w-2/3 rounded-full gradient-gold" /></span>
-                    </div>
-                  ))}
-                </div>
-                <Link to="/#curriculum" className="mt-5 flex items-center justify-between rounded-xl bg-secondary/70 px-4 py-3 text-xs font-medium transition-colors hover:bg-secondary">
-                  View the complete weekly curriculum <ArrowRight className="h-4 w-4 text-primary" />
-                </Link>
-                <p className="mt-4 text-center text-[10px] text-muted-foreground">Eight to twelve hours a week · 70% practical</p>
-              </div>
-            </div>
+            <CertificateStack />
           </div>
         </section>
 
-        <section className="border-b border-border/70 bg-background">
-          <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-px bg-border/70 px-4 sm:px-6 md:grid-cols-4">
-            {academyStats.map((stat) => (
-              <div key={stat.label} className="bg-background py-5 text-center sm:py-6">
-                <dt className="font-display text-2xl font-bold text-primary sm:text-3xl">{stat.value}</dt>
-                <dd className="mt-1 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{stat.label}</dd>
-              </div>
+        {/* Ticker: the one ambient motion on the page */}
+        <div className="overflow-hidden border-y-2 border-ink bg-pop-yellow py-3" aria-hidden="true">
+          <div className="marquee-track flex w-max gap-8 whitespace-nowrap font-display text-lg font-bold">
+            {[...ticker, ...ticker].map((title, i) => (
+              <span key={i} className="flex items-center gap-8">
+                {title}
+                <span className="text-xl">✺</span>
+              </span>
             ))}
-          </dl>
-        </section>
+          </div>
+        </div>
 
         <LearningCatalog />
         <FlagshipJourney />
 
-        <section className="border-t border-border">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-center">Everything in your dashboard</h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
-              {FEATURES.map((f) => (
-                <div key={f.title} className="bg-card border border-border rounded-xl p-6 hover:border-primary/30 transition-colors">
-                  <f.icon className="w-5 h-5 text-primary" />
-                  <h3 className="font-display font-semibold mt-4 text-base">{f.title}</h3>
-                  <p className="text-sm text-muted-foreground mt-2">{f.desc}</p>
-                </div>
-              ))}
+        {/* Certificates */}
+        <section id="certificates" className="scroll-mt-24 border-y-2 border-ink bg-pop-blue text-white">
+          <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-24">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-4xl font-extrabold leading-[1.02] sm:text-5xl">Every course ends with something to show.</h2>
+              <p className="mt-5 text-base leading-7 text-white/80">
+                Certificates here are earned by doing the work, and they live where employers and clients will see them.
+              </p>
             </div>
+            <ol className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {CERT_STEPS.map((step, i) => (
+                <li key={step.title} className="relative rounded-3xl bg-card p-6 text-ink pop">
+                  <span className="absolute -top-4 right-5 flex h-9 w-9 items-center justify-center rounded-full bg-pop-yellow font-display text-sm font-extrabold pop-sm">
+                    {i + 1}
+                  </span>
+                  <step.icon className="h-7 w-7 text-primary" aria-hidden="true" />
+                  <h3 className="mt-5 font-display text-xl font-bold">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{step.desc}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
-        <section id="pricing" className="border-t border-border">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-center">Simple pricing</h2>
-            <p className="text-sm text-muted-foreground text-center mt-3">Start free. Upgrade when you want coaching and mentorship.</p>
-            <div className="grid md:grid-cols-3 gap-4 mt-8">
+        {/* Dashboard features */}
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-24">
+          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <h2 className="font-display text-4xl font-extrabold leading-[1.02] sm:text-5xl">Your study desk, all in one place.</h2>
+              <p className="mt-5 max-w-md text-base leading-7 text-muted-foreground">
+                Sign in and everything you need to keep going is on one dashboard: what to study today, what you have shipped, and what comes next.
+              </p>
+              <Link to={appLink} className="mt-8 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-background pop-press" style={{ boxShadow: "4px 4px 0 hsl(var(--pop-pink))" }}>
+                Open the dashboard <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <ul className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
+              {FEATURES.map((f) => (
+                <li key={f.title} className="flex gap-4">
+                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl pop-sm ${f.tone}`}>
+                    <f.icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="font-display text-lg font-bold">{f.title}</h3>
+                    <p className="mt-1 text-sm leading-6 text-muted-foreground">{f.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Pricing */}
+        <section id="pricing" className="scroll-mt-24 border-t-2 border-ink bg-secondary/60">
+          <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-24">
+            <h2 className="font-display text-4xl font-extrabold sm:text-5xl">Start free. Upgrade for coaching.</h2>
+            <p className="mt-4 text-base text-muted-foreground">Prices in Kenyan shillings.</p>
+            <div className="mt-12 grid gap-6 md:grid-cols-3 md:items-start">
               {PLANS.map((p) => (
                 <div
                   key={p.name}
-                  className={`rounded-xl p-6 border flex flex-col ${p.highlight ? "border-primary bg-card shadow-lg" : "border-border bg-card"}`}
+                  className={`relative flex flex-col rounded-3xl p-7 pop ${p.highlight ? "bg-pop-blue text-white md:-translate-y-4 md:rotate-[-1deg]" : "bg-card"}`}
                 >
                   {p.highlight && (
-                    <span className="self-start text-[10px] uppercase tracking-widest text-primary mb-3">Most popular</span>
+                    <span className="absolute -top-4 right-6 rotate-[4deg] rounded-full bg-pop-yellow px-3 py-1 text-xs font-bold text-ink pop-sm">
+                      Most popular
+                    </span>
                   )}
-                  <h3 className="font-display font-semibold text-base">{p.name}</h3>
-                  <p className="mt-3 text-2xl font-display font-bold">{p.price}</p>
-                  <p className="text-xs text-muted-foreground">{p.note}</p>
-                  <ul className="mt-5 space-y-2 flex-1">
+                  <h3 className="font-display text-xl font-bold">{p.name}</h3>
+                  <p className="mt-4 font-display text-4xl font-extrabold">{p.price}</p>
+                  <p className={`text-sm ${p.highlight ? "text-white/75" : "text-muted-foreground"}`}>{p.note}</p>
+                  <ul className="mt-6 flex-1 space-y-2.5">
                     {p.features.map((f) => (
-                      <li key={f} className="flex gap-2 text-sm text-muted-foreground">
-                        <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" /> {f}
+                      <li key={f} className={`flex gap-2.5 text-sm ${p.highlight ? "text-white/90" : "text-foreground/80"}`}>
+                        <Check className={`mt-0.5 h-4 w-4 shrink-0 ${p.highlight ? "text-[hsl(var(--pop-yellow))]" : "text-primary"}`} aria-hidden="true" /> {f}
                       </li>
                     ))}
                   </ul>
                   <Link
                     to={appLink}
-                    className={`mt-6 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium transition-opacity ${
-                      p.highlight ? "gradient-gold text-primary-foreground hover:opacity-90" : "border border-border hover:bg-secondary"
+                    className={`mt-8 inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold pop-sm pop-press ${
+                      p.highlight ? "bg-pop-yellow text-ink" : "bg-card"
                     }`}
                   >
                     {p.cta}
@@ -196,17 +206,15 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="border-t border-border">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center">
-            <h2 className="text-2xl sm:text-3xl font-display font-bold">Start building your track record today</h2>
-            <p className="text-muted-foreground mt-3 text-sm">
-              Sign in with email or continue with Google — your course progress stays tied to your own account.
+        {/* Closing call */}
+        <section className="px-4 py-20 sm:px-6">
+          <div className="mx-auto max-w-5xl rounded-[2rem] bg-pop-pink px-6 py-14 text-center pop-lg sm:px-12">
+            <h2 className="mx-auto max-w-2xl font-display text-4xl font-extrabold leading-[1.02] sm:text-6xl">Your first campaign starts this week.</h2>
+            <p className="mx-auto mt-5 max-w-lg text-base leading-7 text-ink/80">
+              Sign in with email or Google. Your course progress, portfolio and certificates stay tied to your own account.
             </p>
-            <Link
-              to={appLink}
-              className="mt-7 inline-flex items-center gap-2 px-6 py-3 rounded-lg gradient-gold text-primary-foreground font-medium hover:opacity-90 transition-opacity"
-            >
-              Go to the dashboard <ArrowRight className="w-4 h-4" />
+            <Link to={appLink} className="mt-9 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-4 text-sm font-semibold text-background pop-press">
+              {user ? "Continue learning" : "Create your free account"} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </section>

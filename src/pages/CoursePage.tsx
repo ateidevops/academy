@@ -149,7 +149,7 @@ export default function CoursePage() {
 
           <div className="mt-5 bg-card border border-border rounded-xl p-4 sm:p-5">
             <div className="flex items-center justify-between text-sm">
-              <span className={cn("font-medium", pct === 100 ? "text-green-400" : "text-primary")}>
+              <span className={cn("font-medium", pct === 100 ? "text-green-700" : "text-primary")}>
                 {pct === 100 ? "Completed" : pct > 0 ? "In progress" : "Not started"}
               </span>
               <span className="font-display font-bold text-primary">{pct}%</span>
@@ -250,7 +250,7 @@ export default function CoursePage() {
             {quizAttempted === section.quiz.length && section.quiz.length > 0 && (
               <span className={cn(
                 "px-3 py-1 rounded-full text-sm font-bold",
-                quizScore === section.quiz.length ? "bg-green-500/20 text-green-400" : quizScore >= section.quiz.length * 0.6 ? "bg-yellow-500/20 text-yellow-400" : "bg-red-500/20 text-red-400",
+                quizScore === section.quiz.length ? "bg-green-500/20 text-green-700" : quizScore >= section.quiz.length * 0.6 ? "bg-yellow-500/20 text-yellow-700" : "bg-red-500/20 text-red-700",
               )}>
                 {quizScore}/{section.quiz.length} correct
               </span>
@@ -278,8 +278,8 @@ export default function CoursePage() {
                           className={cn(
                             "flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-left transition-all",
                             !answered && "bg-secondary/30 hover:bg-secondary",
-                            answered && isCorrect && "bg-green-500/10 text-green-400",
-                            answered && isSelected && !isCorrect && "bg-red-500/10 text-red-400",
+                            answered && isCorrect && "bg-green-500/10 text-green-700",
+                            answered && isSelected && !isCorrect && "bg-red-500/10 text-red-700",
                           )}
                         >
                           {answered && isCorrect && <CheckCircle2 className="w-4 h-4 shrink-0" />}

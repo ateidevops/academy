@@ -13,10 +13,10 @@ interface Props {
 }
 
 const tierRing: Record<string, string> = {
-  bronze: "ring-amber-700/40 bg-amber-950/20",
-  silver: "ring-slate-400/40 bg-slate-800/30",
+  bronze: "ring-amber-600/40 bg-amber-100",
+  silver: "ring-slate-400/50 bg-slate-100",
   gold: "ring-primary/50 bg-primary/10 glow-gold",
-  platinum: "ring-fuchsia-400/40 bg-fuchsia-950/20",
+  platinum: "ring-fuchsia-500/40 bg-fuchsia-100",
 };
 
 export default function AchievementsView({ dailyChecks, roadmap, portfolio, kpis, compact }: Props) {

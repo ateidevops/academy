@@ -192,13 +192,13 @@ export default function CourseInsightsPanel() {
                           <Trend
                             className={cn(
                               "w-3.5 h-3.5",
-                              delta === null || delta === 0 ? "text-muted-foreground" : delta > 0 ? "text-green-400" : "text-destructive"
+                              delta === null || delta === 0 ? "text-muted-foreground" : delta > 0 ? "text-green-700" : "text-destructive"
                             )}
                           />
                           <span
                             className={cn(
                               "font-semibold text-sm",
-                              delta === null || delta === 0 ? "text-muted-foreground" : delta > 0 ? "text-green-400" : "text-destructive"
+                              delta === null || delta === 0 ? "text-muted-foreground" : delta > 0 ? "text-green-700" : "text-destructive"
                             )}
                           >
                             {delta === null ? "—" : `${delta > 0 ? "+" : ""}${delta}%`}

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -20,10 +20,12 @@ import { SPECIALIZATION_SECTIONS } from "@/lib/specializationCourses";
 const SPECIALIZATION_IDS = new Set(SPECIALIZATION_SECTIONS.map((section) => section.id));
 const ARTWORK = [BookOpen, Target, Megaphone, TrendingUp, Compass, PenTool, BarChart3, Users, Lightbulb, Search];
 
+const PREVIEW_COUNT = 9;
+
 const TRACK_FILTERS = [
-  { id: "all", label: "All learning" },
+  { id: "all", label: "All courses" },
   { id: "core", label: "Core modules" },
-  { id: "specialization", label: "Specialization tracks" },
+  { id: "specialization", label: "Specializations" },
 ] as const;
 
 export default function LearningCatalog() {
@@ -52,6 +54,10 @@ export default function LearningCatalog() {
     }, { replace: true });
   };
 
+  const [showAll, setShowAll] = useState(false);
+  const isFiltered = Boolean(query) || activeTrack !== "all";
+  const visible = showAll || isFiltered ? courses : courses.slice(0, PREVIEW_COUNT);
+
   const counts = {
     all: BUILTIN_MODULES.length,
     core: BUILTIN_MODULES.length - SPECIALIZATION_IDS.size,
@@ -59,136 +65,115 @@ export default function LearningCatalog() {
   };
 
   return (
-    <section id="courses" className="scroll-mt-24 border-y border-border/70 bg-card/20">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">Explore the academy</span>
-          <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">A learning library built for momentum</h2>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
-            Search practical modules and specialist tracks. Every course opens into lessons, flashcards, case studies and a quiz.
+    <section id="courses" className="scroll-mt-24">
+      <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-24">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-4xl font-extrabold leading-[1.02] sm:text-5xl">Pick a course. Make something by Friday.</h2>
+            <p className="mt-4 text-base leading-7 text-muted-foreground">
+              Every course opens into lessons, flashcards, brand case studies and a quiz, so you always have a next step.
+            </p>
+          </div>
+          <label className="relative block w-full lg:max-w-xs">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Search courses"
+              placeholder="Search courses and topics"
+              value={query}
+              onChange={(event) => updateParam("q", event.target.value)}
+              className="h-12 w-full rounded-full bg-card pl-11 pr-4 text-sm pop-sm placeholder:text-muted-foreground focus:outline-none"
+            />
+          </label>
+        </div>
+
+        <div className="mt-10 flex flex-wrap items-center gap-2.5" role="group" aria-label="Filter courses">
+          {TRACK_FILTERS.map((filter) => {
+            const selected = activeTrack === filter.id;
+            return (
+              <button
+                key={filter.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => updateParam("track", filter.id === "all" ? "" : filter.id)}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold pop-sm transition-colors ${selected ? "bg-ink text-background" : "bg-card hover:bg-secondary"}`}
+              >
+                {filter.label}
+                <span className={`rounded-full px-2 py-0.5 text-[11px] ${selected ? "bg-pop-yellow text-ink" : "bg-secondary"}`}>{counts[filter.id]}</span>
+              </button>
+            );
+          })}
+          <p className="ml-auto text-sm text-muted-foreground" aria-live="polite">
+            Showing <span className="font-semibold text-foreground">{courses.length}</span> of {counts.all}
           </p>
         </div>
 
-        <div className="mt-10 grid gap-7 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-9">
-          <aside className="h-fit rounded-2xl border border-border bg-card p-4 lg:sticky lg:top-28" aria-label="Learning library filters">
-            <p className="px-2 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Browse by track</p>
-            <div className="mt-3 flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
-              {TRACK_FILTERS.map((filter) => {
-                const selected = activeTrack === filter.id;
-                return (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => updateParam("track", filter.id === "all" ? "" : filter.id)}
-                    className={`flex shrink-0 items-center justify-between gap-4 rounded-xl px-3 py-2.5 text-left text-xs transition-colors lg:w-full ${selected ? "bg-primary/15 text-primary ring-1 ring-primary/30" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
-                  >
-                    <span>{filter.label}</span>
-                    <span className={`rounded-md px-1.5 py-0.5 text-[10px] ${selected ? "bg-primary/15" : "bg-secondary"}`}>
-                      {counts[filter.id]}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mt-5 hidden rounded-xl border border-border/70 bg-secondary/30 p-3 lg:block">
-              <p className="text-xs font-semibold">Learn by doing</p>
-              <p className="mt-1 text-[11px] leading-5 text-muted-foreground">Turn each lesson into practice work you can show in a portfolio.</p>
-              <Link to="/#curriculum" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
-                See the 12-week path <ArrowRight className="h-3 w-3" />
-              </Link>
-            </div>
-          </aside>
-
-          <div className="min-w-0">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <label className="relative block w-full sm:max-w-sm">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <input
-                  type="search"
-                  aria-label="Search learning library"
-                  placeholder="Search courses and topics"
-                  value={query}
-                  onChange={(event) => updateParam("q", event.target.value)}
-                  className="input-field h-11 w-full rounded-xl pl-10 pr-4"
-                />
-              </label>
-              <p className="text-xs text-muted-foreground" aria-live="polite">
-                Showing <span className="font-semibold text-foreground">{courses.length}</span> of {counts.all} learning tracks
-              </p>
-            </div>
-
-            {courses.length > 0 ? (
-              <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {courses.map((course, index) => (
-                  <CatalogCard key={course.id} course={course} index={index} />
-                ))}
-              </div>
-            ) : (
-              <div className="mt-5 flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/40 px-6 text-center">
-                <Search className="h-6 w-6 text-primary" aria-hidden="true" />
-                <h3 className="mt-3 font-display text-lg font-semibold">No matching courses</h3>
-                <p className="mt-1 text-sm text-muted-foreground">Try another search or browse every learning track.</p>
-                <button
-                  type="button"
-                  onClick={() => setSearchParams({}, { replace: true })}
-                  className="mt-4 rounded-lg border border-border px-4 py-2 text-xs font-medium hover:bg-secondary"
-                >
-                  Clear filters
-                </button>
-              </div>
-            )}
+        {courses.length > 0 ? (
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {visible.map((course, index) => (
+              <CatalogCard key={course.id} course={course} index={index} />
+            ))}
           </div>
-        </div>
+        ) : null}
+        {courses.length > visible.length && (
+          <div className="mt-10 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAll(true)}
+              className="rounded-full bg-card px-6 py-3 text-sm font-semibold pop pop-press"
+            >
+              Show all {courses.length} courses
+            </button>
+          </div>
+        )}
+        {courses.length > 0 ? null : (
+          <div className="mt-8 flex min-h-64 flex-col items-center justify-center rounded-3xl border-2 border-dashed border-ink bg-card px-6 text-center">
+            <h3 className="font-display text-xl font-bold">No course matches "{query}"</h3>
+            <p className="mt-2 text-sm text-muted-foreground">Try a broader word like "social" or "brand", or clear the filters to see every course.</p>
+            <button
+              type="button"
+              onClick={() => setSearchParams({}, { replace: true })}
+              className="mt-5 rounded-full bg-card px-5 py-2.5 text-sm font-semibold pop-sm pop-press"
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
+const CARD_TONES = ["bg-pop-blue text-white", "bg-pop-yellow text-ink", "bg-pop-pink text-ink", "bg-pop-mint text-ink"];
+
 function CatalogCard({ course, index }: { course: CourseSection; index: number }) {
   const ArtworkIcon = ARTWORK[index % ARTWORK.length];
   const isSpecialization = SPECIALIZATION_IDS.has(course.id);
+  const tone = CARD_TONES[index % CARD_TONES.length];
 
   return (
-    <article className="group overflow-hidden rounded-2xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-primary/45 hover:shadow-xl hover:shadow-primary/5">
-      <Link to={`/course/${course.id}`} className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <div
-          className="relative flex h-36 items-center justify-center overflow-hidden border-b border-border/70"
-          style={{ background: "radial-gradient(circle at 78% 18%, hsl(var(--primary) / 0.20), transparent 32%), linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--card)))" }}
-          aria-hidden="true"
-        >
-          <div className="absolute -left-7 -top-14 h-40 w-40 rounded-full border border-primary/15" />
-          <div className="absolute -right-7 -bottom-16 h-40 w-40 rounded-full border border-primary/20" />
-          <div className="absolute right-8 top-7 grid grid-cols-4 gap-2 opacity-45">
-            {Array.from({ length: 12 }, (_, dot) => <span key={dot} className="h-1 w-1 rounded-full bg-primary" />)}
-          </div>
-          <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/30 bg-background/70 text-primary shadow-lg shadow-primary/10 transition-transform duration-300 group-hover:scale-105">
-            <ArtworkIcon className="h-8 w-8" strokeWidth={1.6} />
-          </div>
-          <span className="absolute left-4 top-4 rounded-full border border-border/80 bg-background/75 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-muted-foreground backdrop-blur">
+    <article className="group flex flex-col overflow-hidden rounded-3xl bg-card pop pop-press">
+      <Link to={`/course/${course.id}`} className="flex h-full flex-col rounded-3xl">
+        <div className={`relative flex h-32 items-end justify-between border-b-2 border-ink p-5 ${tone}`}>
+          <span className="rounded-full bg-card px-3 py-1 text-xs font-semibold text-ink pop-sm">
             {isSpecialization ? "Specialization" : "Core module"}
           </span>
-          <span className="absolute bottom-3 right-4 font-display text-3xl font-bold text-foreground/10">{String(index + 1).padStart(2, "0")}</span>
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-card text-ink pop-sm transition-transform duration-300 group-hover:-rotate-6">
+            <ArtworkIcon className="h-8 w-8" strokeWidth={1.8} aria-hidden="true" />
+          </span>
         </div>
 
-        <div className="flex min-h-52 flex-col p-5">
-          <h3 className="font-display text-base font-semibold leading-snug group-hover:text-primary">{course.title}</h3>
-          <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-muted-foreground">{course.description}</p>
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            <ContentPill>{course.terms.length} flashcards</ContentPill>
-            <ContentPill>{course.caseStudies.length} case studies</ContentPill>
-            <ContentPill>{course.quiz.length} quiz questions</ContentPill>
-          </div>
-          <div className="mt-auto flex items-center justify-between border-t border-border/70 pt-4 mt-4 text-xs">
-            <span className="font-medium text-primary">Open learning track</span>
-            <ArrowRight className="h-4 w-4 text-primary transition-transform group-hover:translate-x-1" />
-          </div>
+        <div className="flex flex-1 flex-col p-6">
+          <h3 className="font-display text-xl font-bold leading-snug">{course.title}</h3>
+          <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{course.description}</p>
+          <p className="mt-5 text-xs text-muted-foreground">
+            {course.terms.length} flashcards, {course.caseStudies.length} case studies, {course.quiz.length} quiz questions
+          </p>
+          <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+            Open course <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+          </span>
         </div>
       </Link>
     </article>
   );
-}
-
-function ContentPill({ children }: { children: React.ReactNode }) {
-  return <span className="rounded-md bg-secondary px-2 py-1 text-[10px] text-muted-foreground">{children}</span>;
 }

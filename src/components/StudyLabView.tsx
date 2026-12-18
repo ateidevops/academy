@@ -190,9 +190,9 @@ function SrsPanel() {
           {revealed && (
             <div className="grid grid-cols-4 gap-2">
               <GradeBtn label="Again" sub="1d" onClick={() => grade(0)} tone="bg-destructive/20 text-destructive border-destructive/40" />
-              <GradeBtn label="Hard" sub="~1d" onClick={() => grade(1)} tone="bg-orange-500/15 text-orange-400 border-orange-500/40" />
+              <GradeBtn label="Hard" sub="~1d" onClick={() => grade(1)} tone="bg-orange-500/15 text-orange-700 border-orange-500/40" />
               <GradeBtn label="Good" sub="~4d" onClick={() => grade(2)} tone="bg-primary/15 text-primary border-primary/40" />
-              <GradeBtn label="Easy" sub="~7d" onClick={() => grade(3)} tone="bg-green-500/15 text-green-400 border-green-500/40" />
+              <GradeBtn label="Easy" sub="~7d" onClick={() => grade(3)} tone="bg-green-500/15 text-green-700 border-green-500/40" />
             </div>
           )}
         </div>
@@ -406,14 +406,14 @@ function QuizHistoryPanel() {
         <>
           <div>
             <div className="text-sm font-medium mb-2 flex items-center gap-1.5">
-              <AlertTriangle className="w-4 h-4 text-orange-400" /> Weakest topics
+              <AlertTriangle className="w-4 h-4 text-orange-700" /> Weakest topics
             </div>
             <div className="space-y-2">
               {weak.slice(0, 5).map((w) => (
                 <div key={w.sectionId} className="bg-card border border-border rounded-lg p-3">
                   <div className="flex justify-between text-sm">
                     <span className="font-medium">{w.sectionTitle}</span>
-                    <span className={cn("font-mono", w.avgPct < 60 ? "text-destructive" : w.avgPct < 80 ? "text-orange-400" : "text-green-400")}>
+                    <span className={cn("font-mono", w.avgPct < 60 ? "text-destructive" : w.avgPct < 80 ? "text-orange-700" : "text-green-700")}>
                       {w.avgPct}%
                     </span>
                   </div>
@@ -439,7 +439,7 @@ function QuizHistoryPanel() {
                       <div className="font-medium">{a.sectionTitle}</div>
                       <div className="text-muted-foreground">{new Date(a.at).toLocaleString()}</div>
                     </div>
-                    <div className={cn("font-mono", pct < 60 ? "text-destructive" : pct < 80 ? "text-orange-400" : "text-green-400")}>
+                    <div className={cn("font-mono", pct < 60 ? "text-destructive" : pct < 80 ? "text-orange-700" : "text-green-700")}>
                       {a.score}/{a.total} · {pct}%
                     </div>
                   </div>
@@ -652,7 +652,7 @@ function CertsPanel() {
                     onChange={(e) => update(c.id, { status: e.target.value as Certification["status"] })}
                     className={cn(
                       "text-xs rounded px-1.5 py-0.5 border bg-transparent",
-                      c.status === "passed" && "border-green-500/40 text-green-400",
+                      c.status === "passed" && "border-green-500/40 text-green-700",
                       c.status === "in-progress" && "border-primary/40 text-primary",
                       c.status === "planned" && "border-border text-muted-foreground",
                       c.status === "expired" && "border-destructive/40 text-destructive"

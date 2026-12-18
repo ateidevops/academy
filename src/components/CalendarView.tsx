@@ -15,11 +15,11 @@ import {
 } from "@/components/ui/select";
 
 const CATEGORIES: { value: CalendarEvent["category"]; label: string; color: string }[] = [
-  { value: "learning", label: "📚 Learning", color: "bg-violet-500/20 text-violet-300" },
-  { value: "execution", label: "🚀 Execution", color: "bg-blue-500/20 text-blue-300" },
-  { value: "portfolio", label: "💼 Portfolio", color: "bg-amber-500/20 text-amber-300" },
-  { value: "networking", label: "🤝 Networking", color: "bg-emerald-500/20 text-emerald-300" },
-  { value: "personal", label: "🧘 Personal", color: "bg-rose-500/20 text-rose-300" },
+  { value: "learning", label: "📚 Learning", color: "bg-violet-500/20 text-violet-700" },
+  { value: "execution", label: "🚀 Execution", color: "bg-blue-500/20 text-blue-700" },
+  { value: "portfolio", label: "💼 Portfolio", color: "bg-amber-500/20 text-amber-700" },
+  { value: "networking", label: "🤝 Networking", color: "bg-emerald-500/20 text-emerald-700" },
+  { value: "personal", label: "🧘 Personal", color: "bg-rose-500/20 text-rose-700" },
 ];
 
 interface Props {

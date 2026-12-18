@@ -189,7 +189,7 @@ export default function KnowledgeCenterView() {
               {s.title}
               <span className={cn(
                 "text-[10px] px-1.5 py-0.5 rounded-full",
-                activeSection === s.id ? "bg-black/20" : p === 100 ? "bg-green-500/20 text-green-400" : p > 0 ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
+                activeSection === s.id ? "bg-black/20" : p === 100 ? "bg-green-500/20 text-green-700" : p > 0 ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
               )}>
                 {p === 100 ? "✓ 100%" : `${p}%`}
               </span>
@@ -205,7 +205,7 @@ export default function KnowledgeCenterView() {
           <h3 className="font-display font-bold text-lg">{section.title}</h3>
           <span className={cn(
             "ml-auto text-[11px] px-2 py-0.5 rounded-full font-medium",
-            pct === 100 ? "bg-green-500/20 text-green-400" : pct > 0 ? "bg-primary/20 text-primary" : "bg-secondary text-muted-foreground"
+            pct === 100 ? "bg-green-500/20 text-green-700" : pct > 0 ? "bg-primary/20 text-primary" : "bg-secondary text-muted-foreground"
           )}>
             {pct === 100 ? "Completed" : pct > 0 ? "In progress" : "Not started"}
           </span>
@@ -354,7 +354,7 @@ export default function KnowledgeCenterView() {
               {quizAttempted === section.quiz.length && (
                 <div className={cn(
                   "px-3 py-1 rounded-full text-sm font-bold",
-                  quizScore === section.quiz.length ? "bg-green-500/20 text-green-400" : quizScore >= section.quiz.length * 0.6 ? "bg-yellow-500/20 text-yellow-400" : "bg-red-500/20 text-red-400"
+                  quizScore === section.quiz.length ? "bg-green-500/20 text-green-700" : quizScore >= section.quiz.length * 0.6 ? "bg-yellow-500/20 text-yellow-700" : "bg-red-500/20 text-red-700"
                 )}>
                   {quizScore}/{section.quiz.length} correct
                 </div>
@@ -381,13 +381,13 @@ export default function KnowledgeCenterView() {
                           className={cn(
                             "flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-left transition-all",
                             !answered && "hover:bg-secondary",
-                            answered && isCorrect && "bg-green-500/10 text-green-400",
-                            answered && isSelected && !isCorrect && "bg-red-500/10 text-red-400",
+                            answered && isCorrect && "bg-green-500/10 text-green-700",
+                            answered && isSelected && !isCorrect && "bg-red-500/10 text-red-700",
                             !answered && "bg-secondary/30"
                           )}
                         >
-                          {answered && isCorrect && <CheckCircle2 className="w-4 h-4 text-green-400 flex-shrink-0" />}
-                          {answered && isSelected && !isCorrect && <XCircle className="w-4 h-4 text-red-400 flex-shrink-0" />}
+                          {answered && isCorrect && <CheckCircle2 className="w-4 h-4 text-green-700 flex-shrink-0" />}
+                          {answered && isSelected && !isCorrect && <XCircle className="w-4 h-4 text-red-700 flex-shrink-0" />}
                           {!answered && <div className="w-4 h-4 rounded-full border border-muted-foreground/40 flex-shrink-0" />}
                           {opt}
                         </button>
