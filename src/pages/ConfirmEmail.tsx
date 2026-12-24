@@ -4,7 +4,7 @@ import { CheckCircle2, Loader2, MailWarning } from "lucide-react";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { resendConfirmation } from "@/lib/emailVerification";
-import logo from "@/assets/atei-logo.png.asset.json";
+import logo from "@/assets/atei-mark.png";
 
 type State = "checking" | "confirmed" | "failed";
 
@@ -84,7 +84,7 @@ export default function ConfirmEmail() {
       <div className="w-full max-w-md">
         <Link to="/" className="mb-10 flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-card pop-sm">
-            <img src={logo.url} alt="" className="h-8 w-8 object-contain" />
+            <img src={logo} alt="" className="h-8 w-8 object-contain" />
           </span>
           <span className="font-display text-lg font-extrabold">Atei DevOps Academy</span>
         </Link>

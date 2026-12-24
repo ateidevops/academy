@@ -9,6 +9,7 @@ import SiteFooter from "@/components/SiteFooter";
 import LearningCatalog from "@/components/LearningCatalog";
 import FlagshipJourney from "@/components/FlagshipJourney";
 import CertificateStack from "@/components/CertificateStack";
+import { Bulb, DoodleStar, LoopArrow, Megaphone, Sparkle, Squiggle, Zigzag } from "@/components/Doodles";
 
 const FEATURES = [
   { icon: Map, title: "Career roadmap", desc: "Six phases from specialist to CMO, with skills you tick off as you master them.", tone: "bg-pop-yellow" },
@@ -77,12 +78,20 @@ export default function Landing() {
                 <span className="h-2 w-2 rounded-full bg-pop-mint" aria-hidden="true" /> Certified courses in advertising and marketing
               </p>
               <h1 className="mt-7 max-w-[13ch] font-display text-5xl font-extrabold leading-[0.95] tracking-[-0.035em] [font-stretch:85%] sm:text-7xl lg:text-[5.5rem]">
-                Learn advertising by making ads.
+                Learn advertising by{" "}
+                <span className="relative inline-block">
+                  making ads.
+                  <Squiggle className="absolute -bottom-3 left-0 h-5 w-full text-pop-pink sm:-bottom-4 sm:h-6" />
+                </span>
               </h1>
               <p className="mt-7 max-w-[52ch] text-base leading-7 text-foreground/75 sm:text-lg sm:leading-8">
                 Atei is a school of advertising and marketing for people who want to do the work. Take short course modules, ship a real campaign piece every week, and earn a certificate for each track you finish.
               </p>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <div className="relative mt-9 flex flex-col gap-3 sm:flex-row">
+                <div className="pointer-events-none absolute -top-12 left-[25rem] hidden flex-col items-start xl:flex" aria-hidden="true">
+                  <span className="ml-8 rotate-[-6deg] font-hand text-2xl font-semibold leading-none text-primary">pick any course</span>
+                  <LoopArrow className="mt-1 h-14 w-16 -scale-x-100 text-ink" />
+                </div>
                 <Link to={appLink} className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground pop pop-press">
                   {user ? "Continue learning" : "Start learning free"} <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -95,7 +104,12 @@ export default function Landing() {
               </p>
             </div>
 
-            <CertificateStack />
+            <div className="relative">
+              <Megaphone className="pointer-events-none absolute -left-14 -top-24 hidden h-20 w-24 -rotate-12 text-primary lg:block" />
+              <Sparkle className="pointer-events-none absolute -top-16 right-10 h-14 w-14 text-pop-pink" />
+              <DoodleStar className="pointer-events-none absolute -bottom-8 left-4 h-12 w-12 rotate-12 text-[hsl(var(--pop-mint))]" />
+              <CertificateStack />
+            </div>
           </div>
         </section>
 
@@ -117,7 +131,8 @@ export default function Landing() {
         {/* Certificates */}
         <section id="certificates" className="scroll-mt-24 border-y-2 border-ink bg-pop-blue text-white">
           <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-24">
-            <div className="max-w-2xl">
+            <div className="relative max-w-2xl">
+              <Bulb className="pointer-events-none absolute -right-24 -top-4 hidden h-24 w-20 rotate-12 text-[hsl(var(--pop-yellow))] md:block" />
               <h2 className="font-display text-4xl font-extrabold leading-[1.02] sm:text-5xl">Every course ends with something to show.</h2>
               <p className="mt-5 text-base leading-7 text-white/80">
                 Certificates here are earned by doing the work, and they live where employers and clients will see them.
@@ -169,7 +184,10 @@ export default function Landing() {
         {/* Pricing */}
         <section id="pricing" className="scroll-mt-24 border-t-2 border-ink bg-secondary/60">
           <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-24">
-            <h2 className="font-display text-4xl font-extrabold sm:text-5xl">Start free. Upgrade for coaching.</h2>
+            <h2 className="flex flex-wrap items-center gap-x-4 font-display text-4xl font-extrabold sm:text-5xl">
+              Start free. Upgrade for coaching.
+              <Zigzag className="h-6 w-24 text-pop-pink" />
+            </h2>
             <p className="mt-4 text-base text-muted-foreground">Prices in Kenyan shillings.</p>
             <div className="mt-12 grid gap-6 md:grid-cols-3 md:items-start">
               {PLANS.map((p) => (

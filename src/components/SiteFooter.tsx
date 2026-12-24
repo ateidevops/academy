@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import logo from "@/assets/atei-logo.png.asset.json";
+import logo from "@/assets/atei-mark.png";
 import { BUILTIN_MODULES } from "@/lib/moduleRegistry";
 
 export default function SiteFooter() {
@@ -11,7 +11,7 @@ export default function SiteFooter() {
         <div>
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-background">
-              <img src={logo.url} alt="" className="h-8 w-8 object-contain" />
+              <img src={logo} alt="" className="h-8 w-8 object-contain" />
             </span>
             <p className="font-display text-lg font-extrabold">Atei DevOps Academy</p>
           </div>

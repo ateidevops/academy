@@ -4,8 +4,9 @@ import { Award, Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { VerifyEmailPanel } from "@/components/VerifyEmailPanel";
+import { Megaphone, Sparkle, Squiggle } from "@/components/Doodles";
 import { confirmRedirectUrl } from "@/lib/emailVerification";
-import logo from "@/assets/atei-logo.png.asset.json";
+import logo from "@/assets/atei-mark.png";
 
 type Mode = "signin" | "signup" | "forgot";
 
@@ -103,12 +104,18 @@ export default function AuthPage() {
       <aside className="relative hidden overflow-hidden border-r-2 border-ink bg-pop-blue p-12 text-white lg:flex lg:flex-col">
         <Link to="/" className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-card pop-sm">
-            <img src={logo.url} alt="" className="h-8 w-8 object-contain" />
+            <img src={logo} alt="" className="h-8 w-8 object-contain" />
           </span>
           <span className="font-display text-lg font-extrabold">Atei DevOps Academy</span>
         </Link>
+        <Megaphone className="pointer-events-none absolute right-12 top-28 h-28 w-32 rotate-[-10deg] text-[hsl(var(--pop-yellow))]" />
+        <Sparkle className="pointer-events-none absolute right-48 top-24 h-12 w-12 text-white/80" />
         <h2 className="mt-auto max-w-md font-display text-5xl font-extrabold leading-[0.98] tracking-[-0.03em] [font-stretch:85%]">
-          Your campaigns, quizzes and certificates are waiting.
+          Your campaigns, quizzes and certificates are{" "}
+          <span className="relative inline-block">
+            waiting.
+            <Squiggle className="absolute -bottom-3 left-0 h-5 w-full text-pop-pink" />
+          </span>
         </h2>
         <div className="mt-10 flex max-w-sm rotate-[-3deg] items-center gap-4 rounded-3xl bg-pop-yellow p-5 text-ink pop-lg">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-card pop-sm">
@@ -124,7 +131,7 @@ export default function AuthPage() {
         <div className="w-full max-w-md">
           <Link to="/" className="mb-8 flex items-center gap-3 lg:hidden">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-card pop-sm">
-              <img src={logo.url} alt="" className="h-8 w-8 object-contain" />
+              <img src={logo} alt="" className="h-8 w-8 object-contain" />
             </span>
             <span className="font-display text-lg font-extrabold">Atei DevOps Academy</span>
           </Link>

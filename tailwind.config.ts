@@ -16,6 +16,7 @@ export default {
       fontFamily: {
         display: ['"Bricolage Grotesque Variable"', '"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
         body: ['"DM Sans"', 'system-ui', 'sans-serif'],
+        hand: ['Caveat', 'cursive'],
       },
       colors: {
         border: "hsl(var(--border))",

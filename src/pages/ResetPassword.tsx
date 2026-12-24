@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, KeyRound, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import logo from "@/assets/atei-logo.png.asset.json";
+import logo from "@/assets/atei-mark.png";
 
 /** Landing page for the password reset email: the link signs the learner in, then they choose a new password. */
 export default function ResetPassword() {
@@ -49,7 +49,7 @@ export default function ResetPassword() {
       <div className="w-full max-w-md rounded-3xl bg-card p-8 pop-lg">
         <Link to="/" className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-card pop-sm">
-            <img src={logo.url} alt="" className="h-8 w-8 object-contain" />
+            <img src={logo} alt="" className="h-8 w-8 object-contain" />
           </span>
           <span className="font-display text-lg font-extrabold">Atei DevOps Academy</span>
         </Link>

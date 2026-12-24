@@ -8,7 +8,7 @@ import { useCloudState } from "@/hooks/useCloudState";
 import { useAuth } from "@/hooks/useAuth";
 import type { QuizAttempt } from "@/lib/careerData";
 import { emptyProgress, courseCompletion, type CourseProgress } from "@/components/KnowledgeCenterView";
-import logo from "@/assets/atei-logo.png.asset.json";
+import logo from "@/assets/atei-mark.png";
 
 function Notes({ notes }: { notes: string }) {
   return (
@@ -123,7 +123,7 @@ export default function CoursePage() {
             <ArrowLeft className="w-4 h-4" />
           </button>
           <Link to="/" className="flex items-center gap-2 min-w-0">
-            <img src={logo.url} alt="Atei DevOps Academy logo" className="w-7 h-7 object-contain" />
+            <img src={logo} alt="Atei DevOps Academy logo" className="w-7 h-7 object-contain" />
             <span className="font-display font-bold text-sm truncate">Atei DevOps Academy</span>
           </Link>
           <Link

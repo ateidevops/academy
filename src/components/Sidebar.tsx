@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { BookMarked, ShieldCheck, LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles, Brain, UserCircle2, LogOut } from "lucide-react";
-import logo from "@/assets/atei-logo.png.asset.json";
+import logo from "@/assets/atei-mark.png";
 import { useAuth } from "@/hooks/useAuth";
 
 type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "courses" | "admin";
@@ -30,7 +30,7 @@ export default function Sidebar({ active, onChange, isAdmin = false }: { active:
     <aside className="hidden md:flex flex-col w-64 border-r-2 border-ink bg-card min-h-screen p-4 gap-1">
       <div className="mb-8 px-3 flex items-center gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-card pop-sm">
-          <img src={logo.url} alt="" className="w-7 h-7 object-contain" />
+          <img src={logo} alt="" className="w-7 h-7 object-contain" />
         </span>
         <div className="leading-tight">
           <p className="text-sm font-display font-extrabold">Atei DevOps Academy</p>
