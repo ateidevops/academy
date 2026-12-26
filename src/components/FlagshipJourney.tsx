@@ -15,8 +15,8 @@ export default function FlagshipJourney() {
               You adopt one practice brand and take it through research, content, campaigns and reporting. About 70% of your time goes into practical work, at 8 to 12 hours a week.
             </p>
           </div>
-          <Link to="/auth" className="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground pop pop-press">
-            Start week one <ArrowRight className="h-4 w-4" />
+          <Link to="/program" className="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground pop pop-press">
+            Open the full program <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
@@ -63,6 +63,9 @@ export default function FlagshipJourney() {
                             <p className="text-xs font-bold">This week you make</p>
                             <p className="mt-1 text-xs leading-5">{week.assignment}</p>
                           </div>
+                          <Link to={`/program/week/${week.week}`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                            Open week {week.week} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                          </Link>
                         </div>
                       </details>
                     ))}

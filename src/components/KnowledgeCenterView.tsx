@@ -5,6 +5,7 @@ import { useLocalState } from "@/lib/store";
 import { useCloudState } from "@/hooks/useCloudState";
 import type { QuizAttempt } from "@/lib/careerData";
 import { BUILTIN_MODULES, useModules } from "@/lib/moduleRegistry";
+import { passScore } from "@/lib/passMark";
 import CourseInsightsPanel from "@/components/CourseInsightsPanel";
 
 interface Term {
@@ -49,12 +50,13 @@ export interface CourseProgress {
 
 export const emptyProgress = (): CourseProgress => ({ notesRead: false, terms: [], cases: [], quizBest: 0, quizTotal: 0 });
 
+/** The quiz step is complete at the pass mark, so a learner does not need a perfect score to finish. */
 export function courseCompletion(section: Section, p?: CourseProgress): number {
   if (!p) return 0;
   const notes = p.notesRead ? 1 : 0;
   const terms = section.terms.length ? Math.min(p.terms.length, section.terms.length) / section.terms.length : 1;
   const cases = section.caseStudies.length ? Math.min(p.cases.length, section.caseStudies.length) / section.caseStudies.length : 1;
-  const quiz = section.quiz.length ? Math.min(p.quizBest, section.quiz.length) / section.quiz.length : 1;
+  const quiz = section.quiz.length ? Math.min(1, p.quizBest / passScore(section.quiz.length)) : 1;
   return Math.round(((notes + terms + cases + quiz) / 4) * 100);
 }
 
@@ -68,7 +70,7 @@ export default function KnowledgeCenterView() {
   const [revealedTerms, setRevealedTerms] = useLocalState<Record<string, boolean>>("cmo-kc-revealed", {});
   const [activeCaseIdx, setActiveCaseIdx] = useState(0);
   const [quizHistory, setQuizHistory] = useCloudState<QuizAttempt[]>("cmo-quiz-history", []);
-  const [progress, setProgress] = useCloudState<Record<string, CourseProgress>>("cmo-kc-progress", {});
+  const [progress, setProgress, synced] = useCloudState<Record<string, CourseProgress>>("cmo-kc-progress", {});
   const [timeSpent, setTimeSpent] = useCloudState<Record<string, number>>("cmo-kc-time", {});
   const loggedRef = useRef<Set<string>>(new Set());
 
@@ -107,7 +109,7 @@ export default function KnowledgeCenterView() {
       updateProgress(activeSection, (p) => ({ ...p, cases: p.cases.includes(activeCaseIdx) ? p.cases : [...p.cases, activeCaseIdx] }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, activeSection, activeCaseIdx]);
+  }, [activeTab, activeSection, activeCaseIdx, synced]);
 
   const overall = useMemo(() => {
     const total = SECTIONS.reduce((a, s) => a + courseCompletion(s, progress[s.id]), 0);
@@ -124,6 +126,14 @@ export default function KnowledgeCenterView() {
     const key = `${activeSection}-${qIdx}`;
     if (quizAnswers[key] !== null && quizAnswers[key] !== undefined) return;
     setQuizAnswers((prev) => ({ ...prev, [key]: optIdx }));
+  };
+
+  const retakeQuiz = () => {
+    setQuizAnswers((prev) => {
+      const next = { ...prev };
+      section.quiz.forEach((_, i) => delete next[`${activeSection}-${i}`]);
+      return next;
+    });
   };
 
   const quizScore = section.quiz.reduce((acc, q, i) => {
@@ -354,7 +364,7 @@ export default function KnowledgeCenterView() {
               {quizAttempted === section.quiz.length && (
                 <div className={cn(
                   "px-3 py-1 rounded-full text-sm font-bold",
-                  quizScore === section.quiz.length ? "bg-green-500/20 text-green-700" : quizScore >= section.quiz.length * 0.6 ? "bg-yellow-500/20 text-yellow-700" : "bg-red-500/20 text-red-700"
+                  quizScore === section.quiz.length ? "bg-green-500/20 text-green-700" : quizScore >= passScore(section.quiz.length) ? "bg-yellow-500/20 text-yellow-700" : "bg-red-500/20 text-red-700"
                 )}>
                   {quizScore}/{section.quiz.length} correct
                 </div>
@@ -397,6 +407,11 @@ export default function KnowledgeCenterView() {
                 </div>
               );
             })}
+            {quizAttempted === section.quiz.length && quizScore < section.quiz.length && (
+              <button type="button" onClick={retakeQuiz} className="rounded-full bg-card px-5 py-2.5 text-sm font-semibold pop-sm pop-press">
+                Retake quiz
+              </button>
+            )}
             {quizAttempted > 0 && quizAttempted < section.quiz.length && (
               <p className="text-xs text-muted-foreground">Answer all {section.quiz.length} questions to see your final score.</p>
             )}

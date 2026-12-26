@@ -14,6 +14,9 @@ import About from "./pages/About.tsx";
 import Instructors from "./pages/Instructors.tsx";
 import Contact from "./pages/Contact.tsx";
 import ResetPassword from "./pages/ResetPassword.tsx";
+import Program from "./pages/Program.tsx";
+import ProgramWeekPage from "./pages/ProgramWeekPage.tsx";
+import CertificatePage from "./pages/CertificatePage.tsx";
 import ConfirmEmail from "./pages/ConfirmEmail.tsx";
 
 const queryClient = new QueryClient();
@@ -50,6 +53,9 @@ const App = () => (
               }
             />
             <Route path="/course/:courseId" element={<CoursePage />} />
+            <Route path="/program" element={<Program />} />
+            <Route path="/program/week/:week" element={<ProgramWeekPage />} />
+            <Route path="/certificate/:code" element={<CertificatePage />} />
             <Route path="/u/:slug" element={<PublicProfile />} />
             <Route path="/about" element={<About />} />
             <Route path="/instructors" element={<Instructors />} />

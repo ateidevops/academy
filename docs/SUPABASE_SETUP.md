@@ -19,6 +19,8 @@ This creates:
 | `user_state` | Each learner's saved progress (courses, quizzes, plans, portfolio). |
 | `page_views` | Homepage visits, used for the admin conversion stats. |
 | `user_roles` + `has_role()` | Admin role. Admins can read every learner's course progress. |
+| `certificate_catalog`, `certificates` | Which certificates exist and which have been issued. Learners can read their own but cannot write to either table. |
+| `claim_certificate()`, `verify_certificate()` | Issue a certificate after checking saved progress, and let anyone check a certificate number. |
 | `get_conversion_stats()` | Visits and sign-ups for the admin dashboard. |
 
 Row-level security is on for every table. Learners can only read and write their own data.
@@ -34,6 +36,8 @@ In **Project Settings → API**, copy the **Project URL**, the **anon / publisha
   ```
 - **`supabase/config.toml`**: set `project_id = "<project-ref>"`.
 - **Vercel and Cloudflare**: add the same three variables under each project's environment variables if you set them there, then redeploy.
+
+Optionally set `VITE_SITE_URL=https://<your live domain>` as well. It is the address printed on certificates. Without it, a certificate shows the address the learner was using.
 
 Never put the **service_role** key in the app or in `.env`. It bypasses all security rules.
 

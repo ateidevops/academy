@@ -14,6 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      certificates: {
+        Row: {
+          code: string
+          id: string
+          catalog_id: string
+          issued_at: string
+          kind: string
+          recipient_name: string
+          revoked_at: string | null
+          summary: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          id?: string
+          catalog_id: string
+          issued_at?: string
+          kind: string
+          recipient_name: string
+          revoked_at?: string | null
+          summary: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          id?: string
+          catalog_id?: string
+          issued_at?: string
+          kind?: string
+          recipient_name?: string
+          revoked_at?: string | null
+          summary?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       page_views: {
         Row: {
           created_at: string
@@ -110,6 +150,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_certificate: {
+        Args: { _catalog_id: string; _name: string }
+        Returns: Database["public"]["Tables"]["certificates"]["Row"]
+      }
+      verify_certificate: {
+        Args: { _code: string }
+        Returns: {
+          code: string
+          is_owner: boolean
+          issued_at: string
+          kind: string
+          recipient_name: string
+          revoked: boolean
+          summary: string
+          title: string
+        }[]
+      }
       has_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"]; _user_id: string }
         Returns: boolean

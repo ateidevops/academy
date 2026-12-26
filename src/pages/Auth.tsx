@@ -121,7 +121,7 @@ export default function AuthPage() {
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-card pop-sm">
             <Award className="h-6 w-6" aria-hidden="true" />
           </span>
-          <p className="text-sm font-semibold leading-5">Finish a course and pass its quiz to add a certificate to your profile.</p>
+          <p className="text-sm font-semibold leading-5">Finish a course and pass its quiz to earn a certificate you can share.</p>
         </div>
         <p className="mt-auto pt-12 font-display text-xl font-bold text-[hsl(var(--pop-yellow))]">We did it before.</p>
       </aside>

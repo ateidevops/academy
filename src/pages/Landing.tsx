@@ -22,9 +22,9 @@ const FEATURES = [
 
 const CERT_STEPS = [
   { icon: GraduationCap, title: "Finish the lessons", desc: "Work through the notes, flashcards and brand case studies for a course." },
-  { icon: ClipboardCheck, title: "Pass the quiz", desc: "Answer the course quiz. Weak areas go into your study lab for review." },
-  { icon: Award, title: "Collect your certificate", desc: "Log it in your dashboard, alongside the Meta, Google and HubSpot certifications you earn." },
-  { icon: UserCircle2, title: "Show it off", desc: "Certificates appear on your public profile and in your PDF career report." },
+  { icon: ClipboardCheck, title: "Pass the quiz", desc: "Score 80% or more in the course quiz. Retake it whenever you like, and weak areas go into your study lab." },
+  { icon: Award, title: "Collect your certificate", desc: "Add your name, then download it as a PDF or image. Every one has its own number." },
+  { icon: UserCircle2, title: "Show it off", desc: "Add it to LinkedIn and your CV. Employers can open the link and see that it is genuine." },
 ];
 
 const PLANS = [

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const LINKS = [
   { to: "/#courses", label: "Courses" },
-  { to: "/#curriculum", label: "12-week program" },
+  { to: "/program", label: "12-week program" },
   { to: "/#certificates", label: "Certificates" },
   { to: "/about", label: "About" },
   { to: "/instructors", label: "Instructors" },

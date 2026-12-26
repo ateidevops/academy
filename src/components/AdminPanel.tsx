@@ -3,10 +3,12 @@ import { Loader2, ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import AdminStudentsView from "@/components/AdminStudentsView";
+import AdminCertificatesView from "@/components/AdminCertificatesView";
 import AdminView from "@/components/AdminView";
 
 const SECTIONS = [
   { id: "students", label: "Students" },
+  { id: "certificates", label: "Certificates" },
   { id: "courses", label: "Course editor" },
 ] as const;
 
@@ -53,7 +55,7 @@ export default function AdminPanel() {
           ))}
         </div>
       </header>
-      {section === "students" ? <AdminStudentsView /> : <AdminView />}
+      {section === "students" ? <AdminStudentsView /> : section === "certificates" ? <AdminCertificatesView /> : <AdminView />}
     </div>
   );
 }

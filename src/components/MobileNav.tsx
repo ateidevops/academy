@@ -1,11 +1,12 @@
 import { cn } from "@/lib/utils";
-import { BookMarked, ShieldCheck, LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles, Brain, UserCircle2 } from "lucide-react";
+import { Award, BookMarked, ShieldCheck, LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles, Brain, UserCircle2 } from "lucide-react";
 
-type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "courses" | "admin";
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "courses" | "certificates" | "admin";
 
 const NAV_ITEMS: { id: Tab; icon: React.ElementType; label: string }[] = [
   { id: "dashboard", label: "Home", icon: LayoutDashboard },
   { id: "courses", label: "Courses", icon: BookMarked },
+  { id: "certificates", label: "Certs", icon: Award },
   { id: "daily", label: "Daily", icon: CheckSquare },
   { id: "weekly", label: "Weekly", icon: Clock },
   { id: "calendar", label: "Cal", icon: CalendarDays },

@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Eye, EyeOff, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocalState } from "@/lib/store";
 import { useModules } from "@/lib/moduleRegistry";
 import { useCloudState } from "@/hooks/useCloudState";
+import ClaimCertificate from "@/components/ClaimCertificate";
+import { catalogEntry } from "@/lib/certificateCatalog";
+import { passScore } from "@/lib/passMark";
 import { useAuth } from "@/hooks/useAuth";
 import type { QuizAttempt } from "@/lib/careerData";
 import { emptyProgress, courseCompletion, type CourseProgress } from "@/components/KnowledgeCenterView";
@@ -43,10 +46,11 @@ export default function CoursePage() {
   const { courseId } = useParams<{ courseId: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { hash } = useLocation();
   const { modules: SECTIONS } = useModules();
   const section = SECTIONS.find((s) => s.id === courseId);
 
-  const [progress, setProgress] = useCloudState<Record<string, CourseProgress>>("cmo-kc-progress", {});
+  const [progress, setProgress, synced] = useCloudState<Record<string, CourseProgress>>("cmo-kc-progress", {});
   const [quizHistory, setQuizHistory] = useCloudState<QuizAttempt[]>("cmo-quiz-history", []);
   const [quizAnswers, setQuizAnswers] = useLocalState<Record<string, number | null>>("cmo-kc-answers", {});
   const [revealedTerms, setRevealedTerms] = useLocalState<Record<string, boolean>>("cmo-kc-revealed", {});
@@ -69,6 +73,7 @@ export default function CoursePage() {
     });
   };
 
+  // Runs again once the saved progress has loaded, so that loading cannot undo it.
   // Opening the page counts as reading the lesson, and the open case study as viewed
   useEffect(() => {
     if (!section) return;
@@ -78,7 +83,12 @@ export default function CoursePage() {
       cases: p.cases.includes(openCase) ? p.cases : [...p.cases, openCase],
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, openCase]);
+  }, [id, openCase, synced]);
+
+  // Links to #certificate arrive before the certificate section exists.
+  useEffect(() => {
+    if (hash === "#certificate" && pct === 100) document.getElementById("certificate")?.scrollIntoView();
+  }, [hash, pct]);
 
   const quizScore = useMemo(
     () => (section ? section.quiz.reduce((acc, q, i) => acc + (quizAnswers[`${id}-${i}`] === q.correct ? 1 : 0), 0) : 0),
@@ -102,6 +112,14 @@ export default function CoursePage() {
     updateProgress((p) => ({ ...p, quizBest: Math.max(p.quizBest, quizScore), quizTotal: section.quiz.length }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quizAttempted, id]);
+
+  const retakeQuiz = () => {
+    setQuizAnswers((prev) => {
+      const next = { ...prev };
+      section?.quiz.forEach((_, i) => delete next[`${id}-${i}`]);
+      return next;
+    });
+  };
 
   if (!section) {
     return (
@@ -250,12 +268,13 @@ export default function CoursePage() {
             {quizAttempted === section.quiz.length && section.quiz.length > 0 && (
               <span className={cn(
                 "px-3 py-1 rounded-full text-sm font-bold",
-                quizScore === section.quiz.length ? "bg-green-500/20 text-green-700" : quizScore >= section.quiz.length * 0.6 ? "bg-yellow-500/20 text-yellow-700" : "bg-red-500/20 text-red-700",
+                quizScore === section.quiz.length ? "bg-green-500/20 text-green-700" : quizScore >= passScore(section.quiz.length) ? "bg-yellow-500/20 text-yellow-700" : "bg-red-500/20 text-red-700",
               )}>
                 {quizScore}/{section.quiz.length} correct
               </span>
             )}
           </div>
+          <p className="mt-1 text-xs text-muted-foreground">Get {passScore(section.quiz.length)} of {section.quiz.length} right to pass. You can retake it as often as you like.</p>
           <div className="mt-5 space-y-6">
             {section.quiz.map((q, qIdx) => {
               const key = `${id}-${qIdx}`;
@@ -293,8 +312,19 @@ export default function CoursePage() {
                 </div>
               );
             })}
+            {quizAttempted === section.quiz.length && quizScore < section.quiz.length && (
+              <button type="button" onClick={retakeQuiz} className="rounded-full bg-card px-5 py-2.5 text-sm font-semibold pop-sm pop-press">
+                Retake quiz
+              </button>
+            )}
           </div>
         </section>
+
+        {pct === 100 && catalogEntry(id) && (
+          <div id="certificate" className="scroll-mt-24">
+            <ClaimCertificate catalogId={id} title={section.title} stateKey="cmo-kc-progress" state={progress} />
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center justify-between gap-3 pb-6">
           <Link to="/#courses" className="text-sm text-muted-foreground hover:text-foreground transition-colors">← All courses</Link>

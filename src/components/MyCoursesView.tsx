@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Award, CheckCircle2, CircleDashed, PlayCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import ProgramCard from "@/components/ProgramCard";
 import { useModules } from "@/lib/moduleRegistry";
 import { useCloudState } from "@/hooks/useCloudState";
 import type { QuizAttempt } from "@/lib/careerData";
@@ -61,8 +62,10 @@ export default function MyCoursesView() {
     <div className="space-y-8">
       <header>
         <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">My courses</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Track every course you've started, what's left in each, and the certificates you've earned.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Track every course you've started, and see what's left in each.</p>
       </header>
+
+      <ProgramCard />
 
       <section className="grid gap-4 sm:grid-cols-3" aria-label="Summary">
         <SummaryTile tone="bg-pop-blue text-white" value={`${overall}%`} label="Across all courses" />

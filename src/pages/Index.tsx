@@ -17,10 +17,11 @@ import AICoachView from "@/components/AICoachView";
 import StudyLabView from "@/components/StudyLabView";
 import CareerKitView from "@/components/CareerKitView";
 import AdminPanel from "@/components/AdminPanel";
+import CertificatesView from "@/components/CertificatesView";
 import MyCoursesView from "@/components/MyCoursesView";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 
-type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "courses" | "admin";
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "courses" | "certificates" | "admin";
 
 
 export default function Index() {
@@ -55,6 +56,7 @@ export default function Index() {
           {tab === "study" && <StudyLabView />}
           {tab === "career" && <CareerKitView />}
           {tab === "courses" && <MyCoursesView />}
+          {tab === "certificates" && <CertificatesView />}
           {tab === "admin" && <AdminPanel />}
 
 

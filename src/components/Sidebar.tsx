@@ -1,13 +1,14 @@
 import { cn } from "@/lib/utils";
-import { BookMarked, ShieldCheck, LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles, Brain, UserCircle2, LogOut } from "lucide-react";
+import { Award, BookMarked, ShieldCheck, LayoutDashboard, CalendarDays, Map, BarChart3, CheckSquare, Clock, Briefcase, GraduationCap, Trophy, Activity, Sparkles, Brain, UserCircle2, LogOut } from "lucide-react";
 import logo from "@/assets/atei-mark.png";
 import { useAuth } from "@/hooks/useAuth";
 
-type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "courses" | "admin";
+type Tab = "dashboard" | "daily" | "weekly" | "calendar" | "roadmap" | "kpi" | "portfolio" | "knowledge" | "achievements" | "analytics" | "coach" | "study" | "career" | "courses" | "certificates" | "admin";
 
 const NAV_ITEMS: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "courses", label: "My courses", icon: BookMarked },
+  { id: "certificates", label: "Certificates", icon: Award },
   { id: "daily", label: "Daily Plan", icon: CheckSquare },
   { id: "weekly", label: "Weekly Plan", icon: Clock },
   { id: "calendar", label: "Calendar", icon: CalendarDays },
