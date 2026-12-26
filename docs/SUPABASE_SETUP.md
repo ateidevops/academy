@@ -37,17 +37,17 @@ In **Project Settings → API**, copy the **Project URL**, the **anon / publisha
 - **`supabase/config.toml`**: set `project_id = "<project-ref>"`.
 - **Vercel and Cloudflare**: add the same three variables under each project's environment variables if you set them there, then redeploy.
 
-Optionally set `VITE_SITE_URL=https://<your live domain>` as well. It is the address printed on certificates. Without it, a certificate shows the address the learner was using.
+Also set `VITE_SITE_URL=https://academy.ateidevops.co.ke`. It is the address printed on certificates. Without it, a certificate shows the address the learner was using.
 
 Never put the **service_role** key in the app or in `.env`. It bypasses all security rules.
 
 ## 4. Set up sign-in
 In **Authentication → URL Configuration**:
-- **Site URL**: your live site, for example `https://ateiacademy.com`.
-- **Redirect URLs**: add each domain you use, with these paths:
-  - `https://<domain>/app`
-  - `https://<domain>/auth/confirm`
-  - `https://<domain>/reset-password`
+- **Site URL**: `https://academy.ateidevops.co.ke`. Change this only in a Supabase project that the academy has to itself. In a shared project such as `ateidevopsos`, leave it alone, because the other app relies on it. The academy sends its own return address with every email, so the redirect URLs below are enough.
+- **Redirect URLs**: add these. For a preview site, add the same three paths on its address.
+  - `https://academy.ateidevops.co.ke/app`
+  - `https://academy.ateidevops.co.ke/auth/confirm`
+  - `https://academy.ateidevops.co.ke/reset-password`
   - `http://localhost:8080/**` for local development
 
 ### Email verification
@@ -65,9 +65,17 @@ New accounts open only after the learner clicks the link in their confirmation e
 ### Sending email with Resend
 You need a domain you own. A `vercel.app` or `workers.dev` address can't send email.
 
-1. Create an account at [resend.com](https://resend.com) and add your domain under **Domains**. A subdomain such as `mail.<your domain>` keeps academy email separate from your normal mailbox.
-2. Copy the DNS records Resend shows into your domain provider's DNS settings, then click **Verify DNS Records**.
-3. In Resend, open **Settings → Integrations → Connect to Supabase**. Choose the academy's Supabase project and your domain, add an API key, set the sender name to `Atei DevOps Academy`, and click **Configure SMTP Integration**.
+1. Create an account at [resend.com](https://resend.com). Under **Domains**, add `academy.ateidevops.co.ke` and choose the Ireland (eu-west-1) region.
+2. In the DNS settings for `ateidevops.co.ke`, add the three records Resend shows, then click **Verify DNS Records** in Resend. They will look like this. Copy the values from Resend, because the key is unique to you:
+
+   | Type | Name | Value | Priority |
+   | --- | --- | --- | --- |
+   | MX | `send.academy` | `feedback-smtp.eu-west-1.amazonses.com` | 10 |
+   | TXT | `send.academy` | `v=spf1 include:amazonses.com ~all` | |
+   | TXT | `resend._domainkey.academy` | `p=...` (long key from Resend) | |
+
+   If your DNS panel asks for full names, add `.ateidevops.co.ke` to the end of each one. These are new names, so they don't replace the records for your website or your normal mailbox.
+3. In Resend, open **Settings → Integrations → Connect to Supabase**. Choose the academy's Supabase project and your domain, add an API key, set the sender to `noreply@academy.ateidevops.co.ke` with the name `Atei DevOps Academy`, and click **Configure SMTP Integration**.
 4. In Supabase, check **Authentication → Rate Limits** and raise the email limit to suit your sign-ups.
 5. Sign up on the site with an address outside your Supabase team, and check that the email arrives. Then try **Forgot password?**.
 
