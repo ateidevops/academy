@@ -2,6 +2,20 @@
 
 Today the app runs on Lovable Cloud, which is a Supabase project that Lovable manages for you. These steps move it to a Supabase project that you own. Allow about 30 minutes.
 
+## Using a database created through Vercel
+If you create the Supabase database from Vercel's Supabase integration, use this section instead of steps 1 and 3.
+
+1. In **Connect a Project**, choose the `academy` project, keep **Production** and **Preview** selected, and leave both **Supabase Preview Branch** boxes unticked. Connecting doesn't change the live site.
+2. In Vercel, open **Storage**, choose the database, then **Open in Supabase**. Create the tables as described in step 2 below, then set up sign-in and email as described in step 4. This database belongs to the academy alone, so set its **Site URL** too.
+3. In the Vercel project, under **Settings → Environment Variables**, add `ACADEMY_DATABASE` with the value `vercel` for **Preview** only. Redeploy a preview, then sign up and sign in there.
+4. When that works, add the same variable for **Production** and redeploy. This is the step that moves the live site.
+
+To go back, delete `ACADEMY_DATABASE` and redeploy. The site then uses the database in `.env` again.
+
+The build passes only the public URL and the publishable key to the browser. The integration also adds secret values, such as the service role key and the Postgres password. Never rename one of those to start with `VITE_`, because that would publish it.
+
+Accounts aren't copied to the new database. Learners who signed up before the move need to sign up again, and their saved progress and certificates stay behind.
+
 ## 1. Create the project
 1. Sign in at [supabase.com](https://supabase.com/dashboard) and click **New project**.
 2. Pick a region close to your learners. For learners in Kenya, a European region such as **Frankfurt (eu-central-1)** is a good choice.
