@@ -32,7 +32,7 @@ export const CERTIFICATE_CATALOG: CatalogEntry[] = [
     id: m.id,
     kind: "course" as const,
     title: m.title,
-    summary: `Lesson, ${m.terms.length} flashcards, ${m.caseStudies.length} case studies and a ${m.quiz.length}-question quiz`,
+    summary: `Lesson, ${m.terms.length} flashcards, ${m.caseStudies.length} case studies and ${m.quiz.length === 8 ? "an" : "a"} ${m.quiz.length}-question quiz`,
     terms: m.terms.length,
     cases: m.caseStudies.length,
     quiz: m.quiz.length,

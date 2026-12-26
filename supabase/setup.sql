@@ -190,7 +190,7 @@ INSERT INTO public.certificate_catalog (id, kind, title, summary, terms, cases, 
   ('experiential-marketing', 'course', 'Experiential Marketing', 'Lesson, 12 flashcards, 3 case studies and a 6-question quiz', 12, 3, 6),
   ('marketing-pm', 'course', 'Marketing Project Management', 'Lesson, 12 flashcards, 3 case studies and a 6-question quiz', 12, 3, 6),
   ('brand-marketing', 'course', 'Brand Marketing', 'Lesson, 12 flashcards, 3 case studies and a 6-question quiz', 12, 3, 6),
-  ('client-acquisition', 'course', 'Client Acquisition', 'Lesson, 15 flashcards, 3 case studies and a 8-question quiz', 15, 3, 8);
+  ('client-acquisition', 'course', 'Client Acquisition', 'Lesson, 15 flashcards, 3 case studies and an 8-question quiz', 15, 3, 8);
 
 CREATE TABLE public.certificates (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
