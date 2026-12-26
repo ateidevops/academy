@@ -66,7 +66,7 @@ New accounts open only after the learner clicks the link in their confirmation e
 You need a domain you own. A `vercel.app` or `workers.dev` address can't send email.
 
 1. Create an account at [resend.com](https://resend.com). Under **Domains**, add `academy.danmikeatei.co.ke` and choose the Ireland (eu-west-1) region.
-2. In the DNS settings for `danmikeatei.co.ke` (**Zone Editor** in cPanel, if that is where its DNS is managed), add the three records Resend shows, then click **Verify DNS Records** in Resend. They will look like this. Copy the values from Resend, because the key is unique to you:
+2. The domain's DNS is managed in Vercel, so records added in cPanel have no effect. In Vercel, open **Domains → danmikeatei.co.ke → DNS Records**, add the three records Resend shows, then click **Verify DNS Records** in Resend. They will look like this. Copy the values from Resend, because the key is unique to you:
 
    | Type | Name | Value | Priority |
    | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ You need a domain you own. A `vercel.app` or `workers.dev` address can't send em
    | TXT | `send.academy` | `v=spf1 include:amazonses.com ~all` | |
    | TXT | `resend._domainkey.academy` | `p=...` (long key from Resend) | |
 
-   If your DNS panel asks for full names, add `.danmikeatei.co.ke` to the end of each one. These are new names, so they don't replace the records for your website or your normal mailbox.
+   Enter the names exactly as above. Vercel adds `.danmikeatei.co.ke` itself. These are new names, so they don't replace the records for your website or your normal mailbox.
 3. In Resend, open **Settings → Integrations → Connect to Supabase**. Choose the academy's Supabase project and your domain, add an API key, set the sender to `noreply@academy.danmikeatei.co.ke` with the name `Atei DevOps Academy`, and click **Configure SMTP Integration**.
 4. In Supabase, check **Authentication → Rate Limits** and raise the email limit to suit your sign-ups.
 5. Sign up on the site with an address outside your Supabase team, and check that the email arrives. Then try **Forgot password?**.
