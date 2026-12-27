@@ -10,7 +10,6 @@ const LINKS = [
   { to: "/program", label: "12-week program" },
   { to: "/#certificates", label: "Certificates" },
   { to: "/about", label: "About" },
-  { to: "/instructors", label: "Instructors" },
   { to: "/contact", label: "Contact" },
 ];
 
