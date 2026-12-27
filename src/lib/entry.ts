@@ -10,6 +10,7 @@ export type EntryApplication = Omit<Row, "items" | "status"> & { items: HeldCert
 
 const ERRORS: Record<string, string> = {
   SIGN_IN_REQUIRED: "Sign in again, then try once more.",
+  NOT_INVITED: "The certifications are no longer assigned to you. Contact the Atei Devops team if you want to join.",
   UNKNOWN_CERTIFICATION: "That certification is no longer on the list. Reload the page.",
   INVALID_DATE: "Enter the date you earned it. It can't be in the future.",
   INVALID_LINK: "Enter the full link to your certificate, starting with https://",
@@ -20,6 +21,13 @@ const ERRORS: Record<string, string> = {
 
 function check(error: { message: string } | null) {
   if (error) throw new Error(ERRORS[error.message] ?? "Something went wrong. Please try again in a few minutes.");
+}
+
+export async function fetchInvited(userId: string): Promise<boolean> {
+  // Admins may read every invitation, so always filter by owner here.
+  const { data, error } = await supabase.from("entry_invitations").select("user_id").eq("user_id", userId).maybeSingle();
+  check(error);
+  return data !== null;
 }
 
 export async function fetchHeld(userId: string): Promise<HeldCertification[]> {

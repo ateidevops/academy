@@ -1,7 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
-import { fetchHeld, fetchMyApplication } from "@/lib/entry";
+import { useRole } from "@/hooks/useRole";
+import { fetchHeld, fetchInvited, fetchMyApplication } from "@/lib/entry";
+
+/**
+ * Whether to show the entry certifications: only to admins, and to learners a super admin assigned them to.
+ * Nothing is shown while this loads, or if it can't be read. The database checks it again on every change.
+ */
+export function useEntryAccess() {
+  const { user } = useAuth();
+  const { isAdmin, loading } = useRole();
+  const invited = useQuery({ queryKey: ["entry", "invited", user?.id], enabled: Boolean(user), queryFn: () => fetchInvited(user!.id) });
+  const isInvited = invited.data === true;
+  return { isInvited, canOpen: isAdmin || isInvited, loading: loading || (Boolean(user) && invited.isLoading) };
+}
 
 /** The signed-in learner's outside certifications and their application to join Atei Devops. */
 export function useEntry() {

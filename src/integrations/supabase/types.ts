@@ -175,6 +175,22 @@ export type Database = {
         }
         Relationships: []
       }
+      entry_invitations: {
+        Row: {
+          invited_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          invited_at?: string
+          user_id: string
+        }
+        Update: {
+          invited_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       learner_certifications: {
         Row: {
           certification_id: string
@@ -322,6 +338,10 @@ export type Database = {
       }
       admin_set_course_hidden: {
         Args: { _hidden: boolean; _id: string }
+        Returns: undefined
+      }
+      admin_set_entry_invitation: {
+        Args: { _invited: boolean; _user_id: string }
         Returns: undefined
       }
       admin_set_role: {

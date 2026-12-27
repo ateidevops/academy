@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { BadgeCheck, BookOpen, ChevronDown, GraduationCap, Home, ShieldCheck, type LucideIcon } from "lucide-react";
 import { useCloudState } from "@/hooks/useCloudState";
+import { useEntryAccess } from "@/hooks/useEntry";
 import { useRole } from "@/hooks/useRole";
 import { PROGRAM_WEEKS } from "@/lib/program";
 import { programCompletion, PROGRAM_STATE_KEY, type ProgramProgress } from "@/lib/programProgress";
@@ -29,6 +30,7 @@ function MenuLink({ to, icon: Icon, end, onNavigate, children }: { to: string; i
 /** Contents of the dark side menu. The same list opens as a drawer on phones. */
 export default function SideMenu({ onNavigate }: { onNavigate?: () => void }) {
   const { isAdmin } = useRole();
+  const { canOpen } = useEntryAccess();
   const [closed, setClosed] = useState<string[]>([]);
   const [progress] = useCloudState<ProgramProgress>(PROGRAM_STATE_KEY, {});
   const { pct, next, weeksDone } = programCompletion(PROGRAM_WEEKS, progress);
@@ -39,7 +41,7 @@ export default function SideMenu({ onNavigate }: { onNavigate?: () => void }) {
         <MenuLink to="/app" end icon={Home} onNavigate={onNavigate}>Home</MenuLink>
         <MenuLink to="/app/courses" icon={BookOpen} onNavigate={onNavigate}>All courses</MenuLink>
         <MenuLink to="/program" icon={GraduationCap} onNavigate={onNavigate}>12-week program</MenuLink>
-        <MenuLink to="/certifications" icon={BadgeCheck} onNavigate={onNavigate}>Certifications</MenuLink>
+        {canOpen && <MenuLink to="/certifications" icon={BadgeCheck} onNavigate={onNavigate}>Certifications</MenuLink>}
         <div className="mx-3 my-3 border-t border-white/20" />
         {TOOL_GROUPS.map((group) => {
           const open = !closed.includes(group.label);

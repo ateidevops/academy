@@ -3,9 +3,9 @@ import { useSearchParams } from "react-router-dom";
 import { ChevronDown, Download } from "lucide-react";
 import { Badge, ConfirmDialog, Empty, formatDay, LoadError, Loading, SearchBox, smallButton, td, th, type Confirmation } from "@/components/admin/parts";
 import { panel } from "@/components/learn/styles";
-import { useAdminChange, usePeople } from "@/hooks/useAdminData";
+import { useAdminChange, useInvitations, usePeople } from "@/hooks/useAdminData";
 import { useRole } from "@/hooks/useRole";
-import { personLabel, ROLE_LABELS, setSuspended, toCsv } from "@/lib/admin";
+import { personLabel, ROLE_LABELS, setInvited, setSuspended, toCsv } from "@/lib/admin";
 import { useModules } from "@/lib/moduleRegistry";
 import { isActive, isQuiet, withStats, type PersonStats } from "@/lib/peopleStats";
 import { PROGRAM_WEEKS } from "@/lib/program";
@@ -44,6 +44,7 @@ export default function LearnersView() {
   const { isSuperAdmin } = useRole();
   const { modules } = useModules();
   const { data, error, refetch } = usePeople();
+  const invitations = useInvitations();
   const change = useAdminChange();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
@@ -58,6 +59,7 @@ export default function LearnersView() {
   if (error) return <LoadError title="Couldn't load learners" error={error} retry={refetch} />;
   if (!data) return <Loading>Loading learners…</Loading>;
 
+  const invited = new Set(invitations.data?.map((i) => i.user_id));
   const q = query.trim().toLowerCase();
   const shown = people.filter((p) => filter.test(p) && `${p.name} ${p.email}`.toLowerCase().includes(q)).sort(sort.compare);
 
@@ -110,7 +112,7 @@ export default function LearnersView() {
                         <td className={td}>
                           <p className="font-semibold">
                             {personLabel(p)} {p.role !== "student" && <Badge tone="blue">{ROLE_LABELS[p.role]}</Badge>} {p.suspended && <Badge tone="red">Suspended</Badge>}{" "}
-                            {!p.confirmed && <Badge tone="yellow">Email not confirmed</Badge>}
+                            {invited.has(p.id) && <Badge>Joining Atei Devops</Badge>} {!p.confirmed && <Badge tone="yellow">Email not confirmed</Badge>}
                           </p>
                           {p.name && <p className="text-xs text-muted-foreground">{p.email}</p>}
                         </td>
@@ -129,9 +131,16 @@ export default function LearnersView() {
                           <td colSpan={6} className="p-5">
                             <Details person={p} />
                             {isSuperAdmin && p.role === "student" && (
-                              <button type="button" disabled={change.isPending} onClick={() => toggleSuspended(p)} className={cn(smallButton, "mt-5", !p.suspended && "text-destructive")}>
-                                {p.suspended ? "Restore account" : "Suspend account"}
-                              </button>
+                              <div className="mt-5 flex flex-wrap gap-2">
+                                {invitations.data && !invited.has(p.id) && !p.suspended && (
+                                  <button type="button" disabled={change.isPending} onClick={() => change.mutate({ run: () => setInvited(p.id, true), done: `Certifications assigned to ${personLabel(p)}` })} className={smallButton}>
+                                    Assign certifications to join Atei Devops
+                                  </button>
+                                )}
+                                <button type="button" disabled={change.isPending} onClick={() => toggleSuspended(p)} className={cn(smallButton, !p.suspended && "text-destructive")}>
+                                  {p.suspended ? "Restore account" : "Suspend account"}
+                                </button>
+                              </div>
                             )}
                           </td>
                         </tr>

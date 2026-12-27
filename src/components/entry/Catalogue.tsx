@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 interface Props {
   heldIds: Set<string>;
-  /** Missing for visitors, who can't keep a list. */
+  /** Missing until the learner's list has loaded. */
   onAdd?: (c: Certification) => void;
 }
 
