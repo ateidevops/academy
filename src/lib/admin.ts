@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json } from "@/integrations/supabase/types";
 import type { QuizAttempt } from "@/lib/careerData";
 import type { CertificateRow } from "@/lib/certificates";
+import type { EntryApplication } from "@/lib/entry";
 import type { CourseProgress } from "@/lib/courseProgress";
 import type { CourseCase, CourseSection } from "@/lib/specializationCourses";
 
@@ -40,6 +41,10 @@ const ERRORS: Record<string, string> = {
   UNKNOWN_COURSE: "That course has changed since you opened this page. Refresh and try again.",
   INVALID_NAME: "Enter a name between 2 and 80 characters long.",
   UNKNOWN_CERTIFICATE: "That certificate no longer exists. Refresh the list.",
+  UNKNOWN_APPLICATION: "That list no longer exists. Refresh the page.",
+  APPLICATION_CHANGED: "This learner sent an updated list after you opened this page. Refresh it and check the new one.",
+  OWN_APPLICATION: "You can't review your own list. Ask another super admin.",
+  INVALID_NOTE: "Write a note of up to 1,000 characters.",
 };
 
 function check(error: { message: string } | null) {
@@ -53,6 +58,16 @@ export async function fetchPeople(): Promise<Person[]> {
 }
 
 const PAGE = 1000;
+
+export async function fetchApplications(): Promise<EntryApplication[]> {
+  const all: EntryApplication[] = [];
+  for (;;) {
+    const { data, error } = await supabase.from("entry_applications").select("*").order("submitted_at").order("user_id").range(all.length, all.length + PAGE - 1);
+    check(error);
+    all.push(...(data as unknown as EntryApplication[]));
+    if (data.length < PAGE) return all;
+  }
+}
 
 /** The API returns at most 1,000 rows at a time. */
 export async function fetchCertificates(): Promise<CertificateRow[]> {
@@ -79,6 +94,10 @@ export const resetCourse = async (id: string) => check((await supabase.rpc("admi
 export const setCertificateWithdrawn = async (code: string, withdrawn: boolean) => check((await supabase.rpc("admin_set_certificate_withdrawn", { _code: code, _withdrawn: withdrawn })).error);
 export const renameCertificate = async (code: string, name: string) => check((await supabase.rpc("admin_rename_certificate", { _code: code, _name: name })).error);
 
+/** Fails if the learner sent a newer version than the one that was looked at. */
+export const reviewEntry = async (userId: string, version: number, approve: boolean, note?: string) =>
+  check((await supabase.rpc("admin_review_entry", { _user_id: userId, _version: version, _approve: approve, _note: note })).error);
+
 /** One sentence for each line of the activity log, without the person who did it. */
 export function describeActivity(a: Pick<ActivityRow, "action" | "subject" | "detail">): string {
   switch (a.action) {
@@ -94,6 +113,8 @@ export function describeActivity(a: Pick<ActivityRow, "action" | "subject" | "de
     case "certificate_withdraw": return `withdrew certificate ${a.subject} (${a.detail})`;
     case "certificate_restore": return `restored certificate ${a.subject} (${a.detail})`;
     case "certificate_rename": return `changed the name on certificate ${a.subject}: ${a.detail}`;
+    case "entry_approve": return `approved the certifications of ${a.subject}`;
+    case "entry_pending": return `marked the certifications of ${a.subject} as pending`;
     default: return `${a.action} ${a.subject}`;
   }
 }

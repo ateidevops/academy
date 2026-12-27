@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { Award, CalendarDays, Linkedin, Loader2, Pencil } from "lucide-react";
+import ReadyBadge from "@/components/entry/ReadyBadge";
 import { certificateLink } from "@/components/learn/ItemCard";
 import { panel, primaryButton, secondaryButton, textLink } from "@/components/learn/styles";
 import PageFrame from "@/components/learn/PageFrame";
@@ -8,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useCloudState } from "@/hooks/useCloudState";
+import { useEntry } from "@/hooks/useEntry";
 import { useLearnerName } from "@/hooks/useLearnerName";
 import { useLearning } from "@/hooks/useLearning";
 import { DEFAULT_PROFILE, type PublicProfile } from "@/lib/careerData";
@@ -28,6 +30,7 @@ const copyLink = async (code: string) => {
 export default function Profile() {
   const { user } = useAuth();
   const { fullName } = useLearnerName();
+  const { application } = useEntry();
   const { all, find, certificates } = useLearning();
   const [profile, setProfile] = useCloudState<PublicProfile>("cmo-profile", DEFAULT_PROFILE);
   const [editing, setEditing] = useState(false);
@@ -49,6 +52,7 @@ export default function Profile() {
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="break-words text-3xl font-normal">{fullName || "Add your name"}</h2>
+          {application.data?.approved_at && <p className="mt-2"><ReadyBadge approvedAt={application.data.approved_at} /></p>}
           {headline && <p className="mt-1">{headline}</p>}
           {user?.created_at && (
             <p className="mt-2 flex items-center gap-2 text-sm font-semibold">

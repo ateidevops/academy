@@ -24,6 +24,7 @@ import Contact from "./pages/Contact.tsx";
 import ResetPassword from "./pages/ResetPassword.tsx";
 import Program from "./pages/Program.tsx";
 import ProgramWeekPage from "./pages/ProgramWeekPage.tsx";
+import Certifications from "./pages/Certifications.tsx";
 import CertificatePage from "./pages/CertificatePage.tsx";
 import ConfirmEmail from "./pages/ConfirmEmail.tsx";
 
@@ -56,6 +57,7 @@ const App = () => (
               <Route path="/course/:courseId" element={<CoursePage />} />
               <Route path="/program" element={<Program />} />
               <Route path="/program/week/:week" element={<ProgramWeekPage />} />
+              <Route path="/certifications/:view?" element={<Certifications />} />
               <Route path="/certificate/:code" element={<CertificatePage />} />
             </Route>
             <Route path="/u/:slug" element={<PublicProfile />} />

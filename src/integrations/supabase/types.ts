@@ -113,6 +113,93 @@ export type Database = {
         }
         Relationships: []
       }
+      entry_applications: {
+        Row: {
+          applicant_name: string
+          approved_at: string | null
+          items: NonNullable<Json>
+          linkedin_url: string
+          note: string | null
+          reviewed_at: string | null
+          status: string
+          submitted_at: string
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          applicant_name: string
+          approved_at?: string | null
+          items: NonNullable<Json>
+          linkedin_url: string
+          note?: string | null
+          reviewed_at?: string | null
+          status: string
+          submitted_at?: string
+          user_id: string
+          version?: number
+        }
+        Update: {
+          applicant_name?: string
+          approved_at?: string | null
+          items?: NonNullable<Json>
+          linkedin_url?: string
+          note?: string | null
+          reviewed_at?: string | null
+          status?: string
+          submitted_at?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      entry_catalog: {
+        Row: {
+          categories: string[]
+          core: boolean
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          categories: string[]
+          core: boolean
+          id: string
+          name: string
+        }
+        Update: {
+          categories?: string[]
+          core?: boolean
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      learner_certifications: {
+        Row: {
+          certification_id: string
+          earned_on: string
+          proof_url: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          certification_id: string
+          earned_on: string
+          proof_url: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          certification_id?: string
+          earned_on?: string
+          proof_url?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       page_views: {
         Row: {
           created_at: string
@@ -221,6 +308,10 @@ export type Database = {
         Args: { _id: string }
         Returns: undefined
       }
+      admin_review_entry: {
+        Args: { _approve: boolean; _note?: string; _user_id: string; _version: number }
+        Returns: undefined
+      }
       admin_save_course: {
         Args: { _content: Json; _id: string }
         Returns: undefined
@@ -244,6 +335,18 @@ export type Database = {
       claim_certificate: {
         Args: { _catalog_id: string; _name: string }
         Returns: Database["public"]["Tables"]["certificates"]["Row"]
+      }
+      remove_my_certification: {
+        Args: { _certification_id: string }
+        Returns: undefined
+      }
+      save_my_certification: {
+        Args: { _certification_id: string; _earned_on: string; _proof_url: string }
+        Returns: undefined
+      }
+      submit_entry_application: {
+        Args: { _linkedin_url: string; _name: string }
+        Returns: undefined
       }
       verify_certificate: {
         Args: { _code: string }

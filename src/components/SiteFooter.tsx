@@ -30,6 +30,7 @@ export default function SiteFooter() {
             <li><Link to="/contact" className={linkClass}>Contact</Link></li>
             <li><Link to="/#pricing" className={linkClass}>Pricing</Link></li>
             <li><Link to="/program" className={linkClass}>12-week program</Link></li>
+            <li><Link to="/certifications" className={linkClass}>Certifications to join us</Link></li>
           </ul>
         </div>
 

@@ -39,6 +39,8 @@ This creates:
 | `claim_certificate()`, `verify_certificate()` | Issue a certificate after checking saved progress, and let anyone check a certificate number. |
 | `get_conversion_stats()` | Visits and sign-ups for the admin dashboard. |
 | `academy_courses` | Courses that a super admin edited, hid or added. Anyone can read the published ones. |
+| `entry_catalog`, `learner_certifications` | The outside certifications that count towards joining Atei Devops, and the ones each learner holds. A learner's list is private until they send it in. |
+| `entry_applications` | Lists sent in for approval. The learner and the team can read them. Only `admin_review_entry()` can approve one, and never for the caller's own list. |
 | `admin_activity` | Every change a super admin makes. Only super admins can read it. |
 | `admin_*()` | The changes a super admin can make. Each one checks the caller's role first. |
 
