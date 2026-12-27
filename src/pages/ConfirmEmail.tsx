@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { CheckCircle2, Loader2, MailWarning } from "lucide-react";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { resendConfirmation } from "@/lib/emailVerification";
+import { sendCode } from "@/lib/emailVerification";
 import logo from "@/assets/atei-mark.png";
 
 type State = "checking" | "confirmed" | "failed";
@@ -74,9 +74,11 @@ export default function ConfirmEmail() {
     e.preventDefault();
     setBusy(true);
     setNote("");
-    const message = await resendConfirmation(email.trim().toLowerCase());
+    const cleanEmail = email.trim().toLowerCase();
+    const message = await sendCode("signup", cleanEmail);
     setBusy(false);
-    setNote(message || `New link sent to ${email.trim()}. Open the newest email.`);
+    if (message) return setNote(message);
+    navigate("/auth", { state: { verifyEmail: cleanEmail } });
   };
 
   return (
@@ -119,7 +121,7 @@ export default function ConfirmEmail() {
             </span>
             <h1 className="mt-6 font-display text-4xl font-extrabold tracking-[-0.03em]">Link didn't work</h1>
             <p className="mt-3 text-base leading-7 text-muted-foreground">
-              {problem} Enter your email and we'll send a new confirmation link. If you already confirmed, just sign in.
+              {problem} Enter your email and we'll send you a code instead. If you already confirmed, just sign in.
             </p>
             <form onSubmit={resend} className="mt-8 space-y-4">
               <label htmlFor="email" className="block text-sm font-semibold">Email</label>
@@ -141,7 +143,7 @@ export default function ConfirmEmail() {
                   className="flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground pop-sm pop-press disabled:opacity-60"
                 >
                   {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                  Send a new link
+                  Send a code
                 </button>
                 <Link to="/auth" className="rounded-full bg-card px-5 py-3 text-sm font-semibold pop-sm pop-press">Sign in</Link>
               </div>

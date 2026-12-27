@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Award, Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Award, Eye, EyeOff, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { VerifyEmailPanel } from "@/components/VerifyEmailPanel";
+import { EmailCodePanel } from "@/components/EmailCodePanel";
 import { Megaphone, Sparkle, Squiggle } from "@/components/Doodles";
-import { confirmRedirectUrl } from "@/lib/emailVerification";
+import { confirmRedirectUrl, sendCode } from "@/lib/emailVerification";
 import logo from "@/assets/atei-mark.png";
 
 type Mode = "signin" | "signup" | "forgot";
@@ -13,7 +13,7 @@ type Mode = "signin" | "signup" | "forgot";
 const COPY: Record<Mode, { title: string; lead: string; submit: string }> = {
   signin: { title: "Welcome back", lead: "Sign in with your email and password to pick up where you left off.", submit: "Sign in" },
   signup: { title: "Create your account", lead: "Use your email and a password. Your progress, portfolio and certificates are saved to it.", submit: "Create account" },
-  forgot: { title: "Reset your password", lead: "Enter the email you signed up with and we'll send you a link to choose a new password.", submit: "Send reset link" },
+  forgot: { title: "Reset your password", lead: "Enter the email you signed up with and we'll send you a code to choose a new password.", submit: "Send code" },
 };
 
 /** Turns Supabase auth errors into instructions the learner can act on. */
@@ -39,21 +39,26 @@ export default function AuthPage() {
   const [error, setError] = useState("");
   const [sentTo, setSentTo] = useState("");
   // Email waiting for confirmation: set after sign-up, or when sign-in is refused because the email isn't confirmed yet.
-  const [verifyEmail, setVerifyEmail] = useState("");
+  // The confirmation page also sends learners here after emailing them a new code.
+  const location = useLocation();
+  const [verifyEmail, setVerifyEmail] = useState<string>(location.state?.verifyEmail ?? "");
+  const [justSent, setJustSent] = useState(!!location.state?.verifyEmail);
   const { user, loading } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (loading || !user) return;
+    // A correct reset code signs the learner in, but they still have to choose a new password.
+    if (loading || !user || sentTo) return;
     if (user.email_confirmed_at) navigate("/app", { replace: true });
     else setVerifyEmail(user.email ?? "");
-  }, [user, loading, navigate]);
+  }, [user, loading, sentTo, navigate]);
 
   const switchMode = (next: Mode) => {
     setMode(next);
     setError("");
     setSentTo("");
     setVerifyEmail("");
+    setJustSent(false);
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -81,12 +86,13 @@ export default function AuthPage() {
         // Supabase returns a user with no identities when the email is already registered.
         if (data.user && data.user.identities?.length === 0) throw new Error("already registered");
         if (data.session && data.user?.email_confirmed_at) navigate("/app", { replace: true });
-        else setVerifyEmail(cleanEmail);
+        else {
+          setJustSent(true);
+          setVerifyEmail(cleanEmail);
+        }
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-          redirectTo: `${window.location.origin}/reset-password`,
-        });
-        if (error) throw error;
+        const message = await sendCode("recovery", cleanEmail);
+        if (message) throw new Error(message);
         setSentTo(cleanEmail);
       }
     } catch (err) {
@@ -154,31 +160,30 @@ export default function AuthPage() {
           )}
 
           {verifyEmail ? (
-            <VerifyEmailPanel
+            <EmailCodePanel
+              purpose="signup"
               email={verifyEmail}
-              justSignedUp={mode === "signup"}
+              justSent={justSent}
+              backLabel={mode === "signup" ? "Use a different email" : "Back to sign in"}
               onBack={async () => {
                 if (user) await supabase.auth.signOut();
                 switchMode("signin");
               }}
+            />
+          ) : sentTo ? (
+            <EmailCodePanel
+              purpose="recovery"
+              email={sentTo}
+              justSent
+              backLabel="Back to sign in"
+              onBack={() => switchMode("signin")}
+              onVerified={() => navigate("/reset-password", { replace: true })}
             />
           ) : (
           <>
           <h1 className="font-display text-4xl font-extrabold tracking-[-0.03em]">{copy.title}</h1>
           <p className="mt-3 text-base leading-7 text-muted-foreground">{copy.lead}</p>
 
-          {sentTo ? (
-            <div className="mt-8 rounded-3xl bg-pop-mint p-6 pop" role="status">
-              <MailCheck className="h-7 w-7" aria-hidden="true" />
-              <p className="mt-3 font-display text-xl font-bold">Check your inbox</p>
-              <p className="mt-2 text-sm leading-6">
-                We sent a password reset link to <strong>{sentTo}</strong>. Open it on this device to choose a new password.
-              </p>
-              <button type="button" onClick={() => switchMode("signin")} className="mt-5 rounded-full bg-card px-5 py-2.5 text-sm font-semibold pop-sm pop-press">
-                Back to sign in
-              </button>
-            </div>
-          ) : (
             <form onSubmit={submit} className="mt-8 space-y-5">
               {mode === "signup" && (
                 <Field label="Full name" htmlFor="fullName">
@@ -250,7 +255,7 @@ export default function AuthPage() {
 
               {mode === "signup" && (
                 <p className="text-sm leading-6 text-muted-foreground">
-                  We'll email you a link to confirm your address before your account opens.
+                  We'll email you a code to confirm your address before your account opens.
                 </p>
               )}
 
@@ -275,7 +280,6 @@ export default function AuthPage() {
                 </button>
               )}
             </form>
-          )}
           </>
           )}
 
