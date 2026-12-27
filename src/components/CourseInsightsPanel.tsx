@@ -4,7 +4,9 @@ import { Clock, Layers, Brain, TrendingUp, TrendingDown, Minus, ChevronDown } fr
 import { useLocalState } from "@/lib/store";
 import type { QuizAttempt } from "@/lib/careerData";
 import type { SrsCard } from "@/lib/srs";
-import { SECTIONS, courseCompletion, type CourseProgress } from "@/components/KnowledgeCenterView";
+import { useCloudState } from "@/hooks/useCloudState";
+import { courseCompletion, type CourseProgress } from "@/lib/courseProgress";
+import { BUILTIN_MODULES as SECTIONS } from "@/lib/moduleRegistry";
 
 export function formatDuration(seconds: number) {
   if (!seconds) return "0m";
@@ -46,9 +48,9 @@ function Sparkline({ values }: { values: number[] }) {
 }
 
 export default function CourseInsightsPanel() {
-  const [time] = useLocalState<Record<string, number>>("cmo-kc-time", {});
-  const [progress] = useLocalState<Record<string, CourseProgress>>("cmo-kc-progress", {});
-  const [history] = useLocalState<QuizAttempt[]>("cmo-quiz-history", []);
+  const [time] = useCloudState<Record<string, number>>("cmo-kc-time", {});
+  const [progress] = useCloudState<Record<string, CourseProgress>>("cmo-kc-progress", {});
+  const [history] = useCloudState<QuizAttempt[]>("cmo-quiz-history", []);
   const [deck] = useLocalState<SrsCard[]>("cmo-srs-deck", []);
   const [open, setOpen] = useState(true);
   const [sort, setSort] = useState<"time" | "cards" | "attempts" | "trend">("time");

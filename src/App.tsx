@@ -1,10 +1,17 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider, useAuth } from "@/hooks/useAuth";
-import Index from "./pages/Index.tsx";
+import { AuthProvider } from "@/hooks/useAuth";
+import AcademyFrame from "@/components/learn/AcademyFrame";
+import AllCourses from "./pages/learn/AllCourses.tsx";
+import Home from "./pages/learn/Home.tsx";
+import MyLearning from "./pages/learn/MyLearning.tsx";
+import { PlaylistPage, Playlists } from "./pages/learn/Playlists.tsx";
+import Profile from "./pages/learn/Profile.tsx";
+import ToolPage from "./pages/learn/ToolPage.tsx";
+import WatchLater from "./pages/learn/WatchLater.tsx";
 import Landing from "./pages/Landing.tsx";
 import AuthPage from "./pages/Auth.tsx";
 import NotFound from "./pages/NotFound.tsx";
@@ -21,17 +28,6 @@ import ConfirmEmail from "./pages/ConfirmEmail.tsx";
 
 const queryClient = new QueryClient();
 
-function Protected({ children }: { children: JSX.Element }) {
-  const { user, loading } = useAuth();
-  if (loading) {
-    return <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">Loading…</div>;
-  }
-  if (!user) return <Navigate to="/auth" replace />;
-  // Accounts open only after the email address is confirmed.
-  if (!user.email_confirmed_at) return <Navigate to="/auth" replace />;
-  return children;
-}
-
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -44,18 +40,21 @@ const App = () => (
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/auth/confirm" element={<ConfirmEmail />} />
             <Route path="/reset-password" element={<ResetPassword />} />
-            <Route
-              path="/app"
-              element={
-                <Protected>
-                  <Index />
-                </Protected>
-              }
-            />
-            <Route path="/course/:courseId" element={<CoursePage />} />
-            <Route path="/program" element={<Program />} />
-            <Route path="/program/week/:week" element={<ProgramWeekPage />} />
-            <Route path="/certificate/:code" element={<CertificatePage />} />
+            <Route element={<AcademyFrame />}>
+              {/* AcademyFrame sends visitors who aren't signed in from /app to the sign-in page. */}
+              <Route path="/app" element={<Home />} />
+              <Route path="/app/learning" element={<MyLearning />} />
+              <Route path="/app/courses" element={<AllCourses />} />
+              <Route path="/app/later" element={<WatchLater />} />
+              <Route path="/app/playlists" element={<Playlists />} />
+              <Route path="/app/playlists/:id" element={<PlaylistPage />} />
+              <Route path="/app/profile" element={<Profile />} />
+              <Route path="/app/tools/:tool" element={<ToolPage />} />
+              <Route path="/course/:courseId" element={<CoursePage />} />
+              <Route path="/program" element={<Program />} />
+              <Route path="/program/week/:week" element={<ProgramWeekPage />} />
+              <Route path="/certificate/:code" element={<CertificatePage />} />
+            </Route>
             <Route path="/u/:slug" element={<PublicProfile />} />
             <Route path="/about" element={<About />} />
             <Route path="/instructors" element={<Instructors />} />

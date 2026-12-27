@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useLocalState } from "@/lib/store";
-import { SECTIONS } from "@/components/KnowledgeCenterView";
+import { BUILTIN_MODULES as SECTIONS } from "@/lib/moduleRegistry";
 import { dueCards, gradeCard, limitedQueue, newCard, DEFAULT_SRS_SETTINGS, type SrsCard, type SrsSettings, type Grade } from "@/lib/srs";
 import { computeWeakAreas, type QuizAttempt, type PomodoroSession, type Certification } from "@/lib/careerData";
 import {

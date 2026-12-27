@@ -3,8 +3,6 @@ import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { BadgeCheck, Copy, Download, Image, Linkedin, Loader2, SearchX, ShieldAlert } from "lucide-react";
 import CertificateCanvas from "@/components/CertificateCanvas";
-import SiteFooter from "@/components/SiteFooter";
-import SiteHeader from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { certificateUrl, formatIssued, linkedInUrl, verifyCertificate } from "@/lib/certificates";
 import { downloadPdf, downloadPng } from "@/lib/drawCertificate";
@@ -38,9 +36,7 @@ export default function CertificatePage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
+    <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
         {loading || isLoading ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Checking the certificate…
@@ -101,8 +97,6 @@ export default function CertificatePage() {
             </p>
           </>
         )}
-      </main>
-      <SiteFooter />
     </div>
   );
 }

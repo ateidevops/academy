@@ -2,8 +2,6 @@ import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 import ClaimCertificate from "@/components/ClaimCertificate";
-import SiteFooter from "@/components/SiteFooter";
-import SiteHeader from "@/components/SiteHeader";
 import { useCloudState } from "@/hooks/useCloudState";
 import { PROGRAM_CERTIFICATE_ID } from "@/lib/certificateCatalog";
 import { CURRICULUM_PHASES } from "@/lib/flagshipCurriculum";
@@ -27,13 +25,11 @@ export default function Program() {
   useEffect(() => {
     document.title = "12-week program | Atei DevOps Academy";
     if (hash === "#certificate") document.getElementById("certificate")?.scrollIntoView();
-    else window.scrollTo(0, 0);
+    else window.scrollTo({ top: 0, behavior: "instant" });
   }, [hash]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-      <main className="flex-1">
+    <div>
         <section className="border-b-2 border-ink bg-board">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
             <h1 className="max-w-3xl font-display text-4xl font-extrabold leading-[1.02] sm:text-6xl">Digital Marketing and Advertising Program</h1>
@@ -103,8 +99,6 @@ export default function Program() {
             );
           })}
         </div>
-      </main>
-      <SiteFooter />
     </div>
   );
 }

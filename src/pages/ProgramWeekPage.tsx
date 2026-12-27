@@ -1,9 +1,7 @@
 import { useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Clock } from "lucide-react";
 import LessonBody from "@/components/LessonBody";
-import SiteFooter from "@/components/SiteFooter";
-import SiteHeader from "@/components/SiteHeader";
 import WeekProject from "@/components/WeekProject";
 import WeekQuiz from "@/components/WeekQuiz";
 import { useAuth } from "@/hooks/useAuth";
@@ -16,14 +14,16 @@ import { cn } from "@/lib/utils";
 export default function ProgramWeekPage() {
   const { week: param } = useParams<{ week: string }>();
   const { user } = useAuth();
+  const { hash } = useLocation();
   const { modules } = useModules();
   const [progress, setProgress] = useCloudState<ProgramProgress>(PROGRAM_STATE_KEY, {});
   const week = PROGRAM_WEEKS.find((w) => String(w.week) === param);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+    else window.scrollTo({ top: 0, behavior: "instant" });
     if (week) document.title = `Week ${week.week}: ${week.title} | Atei DevOps Academy`;
-  }, [week]);
+  }, [week, hash]);
 
   if (!week) {
     return (
@@ -52,9 +52,7 @@ export default function ProgramWeekPage() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
+    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
         <Link to="/program" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> 12-week program
         </Link>
@@ -63,8 +61,8 @@ export default function ProgramWeekPage() {
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">{week.summary}</p>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[17rem_1fr]">
-          <aside className="lg:sticky lg:top-24 lg:self-start">
+        <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
+          <aside className="lg:sticky lg:top-24 lg:order-2 lg:self-start">
             <nav aria-label="This week" className="rounded-3xl bg-card p-5 pop-sm">
               <div className="flex items-center gap-3">
                 <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-ink bg-secondary" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Week progress">
@@ -160,8 +158,6 @@ export default function ProgramWeekPage() {
             </nav>
           </div>
         </div>
-      </main>
-      <SiteFooter />
     </div>
   );
 }
