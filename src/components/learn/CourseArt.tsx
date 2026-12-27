@@ -145,6 +145,17 @@ const MOTIFS = {
       <rect x="110" y="52" width="28" height="22" rx="3" fill={MINT} />
     </>
   ),
+  cart: (
+    <>
+      <path d="M62 34V22a18 18 0 0 1 36 0v12" />
+      <path d="M36 32h88l8 68H28z" fill="#fff" />
+      <circle cx="62" cy="46" r="3" fill={INK} />
+      <circle cx="98" cy="46" r="3" fill={INK} />
+      <path d="M62 46a18 18 0 0 0 36 0" />
+      <path d="M96 74h30l14 13-14 13H96z" fill={PINK} />
+      <circle cx="126" cy="87" r="3" fill={INK} />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type Motif = keyof typeof MOTIFS;
@@ -169,6 +180,10 @@ const COURSE_ART: Record<string, [Motif, string]> = {
   "marketing-pm": ["board", "bg-ink"],
   "brand-marketing": ["tag", "bg-pop-mint"],
   "client-acquisition": ["chat", "bg-pop-blue"],
+  "technical-seo": ["research", "bg-pop-mint"],
+  "ecommerce-retail-ads": ["cart", "bg-pop-yellow"],
+  "programmatic-advertising": ["target", "bg-pop-pink"],
+  "google-analytics-4": ["chart", "bg-pop-blue"],
   "program-12-week": ["award", "bg-pop-pink"],
 };
 

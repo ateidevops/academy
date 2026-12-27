@@ -1,5 +1,9 @@
 import { CLIENT_ACQUISITION_COURSE } from "./clientAcquisitionCourse";
-// Specialization courses — 7 in-demand marketing career tracks
+import { ECOMMERCE_ADS_COURSE } from "./ecommerceAdsCourse";
+import { GOOGLE_ANALYTICS_COURSE } from "./googleAnalyticsCourse";
+import { PROGRAMMATIC_ADS_COURSE } from "./programmaticAdsCourse";
+import { TECHNICAL_SEO_COURSE } from "./technicalSeoCourse";
+// Specialization courses: in-demand marketing career tracks
 // Same shape as the Knowledge Center Section type.
 
 export interface CourseTerm { question: string; answer: string }
@@ -646,4 +650,11 @@ Only rebrand for a real reason: a strategy change, a merger, damaged equity, or 
   },
 ];
 
-export const SPECIALIZATION_SECTIONS: CourseSection[] = [...BASE_COURSES, CLIENT_ACQUISITION_COURSE];
+export const SPECIALIZATION_SECTIONS: CourseSection[] = [
+  ...BASE_COURSES,
+  CLIENT_ACQUISITION_COURSE,
+  TECHNICAL_SEO_COURSE,
+  ECOMMERCE_ADS_COURSE,
+  PROGRAMMATIC_ADS_COURSE,
+  GOOGLE_ANALYTICS_COURSE,
+];

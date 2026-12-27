@@ -442,6 +442,6 @@ Suppose you write an article on storing cakes. Embed the YouTube video in it, cu
       { q: "Which practice is most likely to hurt a page?", options: ["Adding alt text", "Using descriptive links", "Compressing images", "Repeating the keyword unnaturally"], correct: 3, why: "Keyword stuffing reads badly and is treated as spam.", lesson: 1 },
       { q: "Which measure usually moves first when SEO starts working?", options: ["Sales", "Impressions", "Refunds", "Email replies"], correct: 1, why: "Pages appear in results before they earn clicks, and clicks come before enquiries.", lesson: 2 },
     ],
-    goDeeper: ["digital-marketing", "fundamentals"],
+    goDeeper: ["technical-seo", "digital-marketing", "fundamentals"],
   },
 ];

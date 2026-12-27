@@ -103,7 +103,7 @@ A ratio of about 3 to 1 is a common rule of thumb. Also ask **how long it takes 
       { q: "Which is the strongest recommendation?", options: ["Improve social media", "Do more Reels", "Think about video", "Publish 4 Reels a week in March, owned by Amina, reviewed on 31 March"], correct: 3, why: "It has an action, an owner and a date, so someone can approve it and act.", lesson: 2 },
       { q: "Two ad platforms each claim the same sale. What should you use as the main source of truth?", options: ["The higher number", "Your actual orders", "The two added together", "The platform you prefer"], correct: 1, why: "Your orders are what really happened. Platform figures are best for trends.", lesson: 0 },
     ],
-    goDeeper: ["analytics-crm", "strategy-growth"],
+    goDeeper: ["google-analytics-4", "analytics-crm", "strategy-growth"],
   },
   {
     week: 12,
