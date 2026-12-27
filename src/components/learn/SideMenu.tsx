@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { BookOpen, ChevronDown, GraduationCap, Home, type LucideIcon } from "lucide-react";
+import { BookOpen, ChevronDown, GraduationCap, Home, ShieldCheck, type LucideIcon } from "lucide-react";
 import { useCloudState } from "@/hooks/useCloudState";
-import { useIsAdmin } from "@/hooks/useIsAdmin";
+import { useRole } from "@/hooks/useRole";
 import { PROGRAM_WEEKS } from "@/lib/program";
 import { programCompletion, PROGRAM_STATE_KEY, type ProgramProgress } from "@/lib/programProgress";
-import { ADMIN_TOOL, TOOL_GROUPS } from "@/lib/tools";
+import { TOOL_GROUPS } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 
 function MenuLink({ to, icon: Icon, end, onNavigate, children }: { to: string; icon: LucideIcon; end?: boolean; onNavigate?: () => void; children: string }) {
@@ -28,7 +28,7 @@ function MenuLink({ to, icon: Icon, end, onNavigate, children }: { to: string; i
 
 /** Contents of the dark side menu. The same list opens as a drawer on phones. */
 export default function SideMenu({ onNavigate }: { onNavigate?: () => void }) {
-  const { isAdmin } = useIsAdmin();
+  const { isAdmin } = useRole();
   const [closed, setClosed] = useState<string[]>([]);
   const [progress] = useCloudState<ProgramProgress>(PROGRAM_STATE_KEY, {});
   const { pct, next, weeksDone } = programCompletion(PROGRAM_WEEKS, progress);
@@ -58,7 +58,7 @@ export default function SideMenu({ onNavigate }: { onNavigate?: () => void }) {
             </div>
           );
         })}
-        {isAdmin && <MenuLink to={`/app/tools/${ADMIN_TOOL.slug}`} icon={ADMIN_TOOL.icon} onNavigate={onNavigate}>{ADMIN_TOOL.label}</MenuLink>}
+        {isAdmin && <MenuLink to={"/app/admin"} icon={ShieldCheck} onNavigate={onNavigate}>Admin</MenuLink>}
       </nav>
       <div className="m-2 rounded-xl bg-primary p-3 text-white">
         <p className="text-sm font-semibold">12-week program</p>

@@ -4,7 +4,6 @@ import { primaryButton, secondaryButton } from "@/components/learn/styles";
 import { useLearnerName } from "@/hooks/useLearnerName";
 import { useMyCertificates } from "@/hooks/useMyCertificates";
 import type { QuizAttempt } from "@/lib/careerData";
-import { catalogEntry } from "@/lib/certificateCatalog";
 import { formatIssued } from "@/lib/certificates";
 import { COURSE_STATE_KEY, type CourseProgress } from "@/lib/courseProgress";
 import type { CourseSection } from "@/lib/specializationCourses";
@@ -36,7 +35,7 @@ export default function CourseResult({ course, attempt, progress, onReview }: {
           </div>
         </div>
       </div>
-      {!issued && catalogEntry(course.id) && (
+      {!issued && (
         <div className="mt-10"><ClaimCertificate catalogId={course.id} title={course.title} stateKey={COURSE_STATE_KEY} state={progress} /></div>
       )}
     </div>

@@ -1,0 +1,21 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { fetchActivity, fetchCertificates, fetchPeople } from "@/lib/admin";
+import { coursesKey } from "@/lib/moduleRegistry";
+
+export const usePeople = () => useQuery({ queryKey: ["admin", "people"], queryFn: fetchPeople });
+export const useCertificates = () => useQuery({ queryKey: ["admin", "certificates"], queryFn: fetchCertificates });
+export const useActivity = (limit: number, enabled = true) => useQuery({ queryKey: ["admin", "activity", limit], queryFn: () => fetchActivity(limit), enabled });
+
+/** Runs a change, then reloads what the admin pages show. */
+export function useAdminChange() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ run }: { run: () => Promise<void>; done: string }) => run(),
+    onSuccess: async (_, { done }) => {
+      toast.success(done);
+      await Promise.all([["admin"], ["my-roles"], coursesKey].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+    },
+    onError: (error) => toast.error(error.message),
+  });
+}

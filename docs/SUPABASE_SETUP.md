@@ -34,10 +34,13 @@ This creates:
 | `profiles` | Name and email for each learner. Filled automatically when someone signs up. |
 | `user_state` | Each learner's saved progress (courses, quizzes, plans, portfolio). |
 | `page_views` | Homepage visits, used for the admin conversion stats. |
-| `user_roles` + `has_role()` | Admin role. Admins can read every learner's course progress. |
+| `user_roles` + `has_role()` | The academy team. Admins can read learners' progress, certificates and visitor numbers. Super admins can also change things. |
 | `certificate_catalog`, `certificates` | Which certificates exist and which have been issued. Learners can read their own but cannot write to either table. |
 | `claim_certificate()`, `verify_certificate()` | Issue a certificate after checking saved progress, and let anyone check a certificate number. |
 | `get_conversion_stats()` | Visits and sign-ups for the admin dashboard. |
+| `academy_courses` | Courses that a super admin edited, hid or added. Anyone can read the published ones. |
+| `admin_activity` | Every change a super admin makes. Only super admins can read it. |
+| `admin_*()` | The changes a super admin can make. Each one checks the caller's role first. |
 
 Row-level security is on for every table. Learners can only read and write their own data.
 
@@ -98,12 +101,16 @@ You need a domain you own. A `vercel.app` or `workers.dev` address can't send em
 If you prefer to fill in **SMTP Settings** by hand, use host `smtp.resend.com`, port `465`, username `resend`, and a Resend API key as the password. Enter the key only in Supabase. It doesn't belong in the repo, in `.env` or in a chat.
 
 ## 5. AI coach (optional)
-The `ai-coach` edge function calls Lovable's AI gateway using `LOVABLE_API_KEY`, which only exists on Lovable Cloud. On your own project, the AI coach needs a different AI provider and that provider's API key. The rest of the app works without it.
+The `ai-coach` edge function calls Lovable's AI gateway using `LOVABLE_API_KEY`, which only exists on Lovable Cloud. On ## 6. Make yourself the super admin
+Sign up on the site and confirm your email address first. Then run this in the SQL editor with your address:
 
-To deploy the function after switching providers:
+```sql
+INSERT INTO public.user_roles (user_id, role)
+SELECT id, 'super_admin' FROM auth.users WHERE email = 'you@example.com' AND email_confirmed_at IS NOT NULL;
 ```
-npx supabase login
-npx supabase link --project-ref <project-ref>
+
+Reload the site and open **Admin** in the side menu. You only do this once: from then on, add other admins and super admins under **Admin → Team**.
+ link --project-ref <project-ref>
 npx supabase functions deploy ai-coach --no-verify-jwt
 npx supabase secrets set <PROVIDER>_API_KEY=...
 ```

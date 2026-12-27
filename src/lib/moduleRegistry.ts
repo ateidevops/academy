@@ -1,112 +1,65 @@
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
 import { CORE_SECTIONS } from "@/lib/coreSections";
 import { SPECIALIZATION_SECTIONS, type CourseSection } from "@/lib/specializationCourses";
-import { useCloudState } from "@/hooks/useCloudState";
 
 /** Every module that ships with the academy. */
 export const BUILTIN_MODULES: CourseSection[] = [...CORE_SECTIONS, ...SPECIALIZATION_SECTIONS];
-export const BUILTIN_IDS = new Set(BUILTIN_MODULES.map((m) => m.id));
+const BUILTIN_IDS = new Set(BUILTIN_MODULES.map((m) => m.id));
 
-export interface ModuleOverlay {
-  /** Modules created in the admin panel. */
-  custom: CourseSection[];
-  /** Edits applied on top of built-in modules. */
-  overrides: Record<string, Partial<CourseSection>>;
-  /** Built-in modules hidden from the academy. */
-  hidden: string[];
+/** A row of academy_courses: a super admin's edit of a built-in course, a hidden course, or a new one. */
+export interface CourseRow {
+  id: string;
+  /** Null when the built-in content is used. */
+  content: unknown;
+  hidden: boolean;
 }
 
-const EMPTY_OVERLAY: ModuleOverlay = { custom: [], overrides: {}, hidden: [] };
+export interface ManagedCourse {
+  course: CourseSection;
+  hidden: boolean;
+  kind: "builtin" | "edited" | "custom";
+}
 
-export const emptyModule = (id: string): CourseSection => ({
-  id,
-  title: "New module",
-  description: "",
-  notes: "",
-  terms: [],
-  caseStudies: [],
-  quiz: [],
+const text = z.string();
+const courseSchema = z.object({
+  id: text,
+  title: text,
+  description: text,
+  notes: text,
+  terms: z.array(z.object({ question: text, answer: text })),
+  caseStudies: z.array(z.object({ title: text, brand: text, challenge: text, strategy: text, results: text, takeaway: text })),
+  quiz: z.array(z.object({ q: text, options: z.array(text).min(2), correct: z.number().int().min(0) }).refine((q) => q.correct < q.options.length)),
 });
 
-export function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 48);
+/** The built-in courses with the saved changes applied, then the new courses. A row that can't be read is skipped, so it never breaks the site. */
+export function mergeCourses(rows: CourseRow[]): ManagedCourse[] {
+  const saved = new Map(rows.map((r) => {
+    const parsed = courseSchema.safeParse(r.content);
+    return [r.id, { hidden: r.hidden, course: parsed.success ? ({ ...parsed.data, id: r.id } as CourseSection) : undefined }];
+  }));
+  const builtin = BUILTIN_MODULES.map<ManagedCourse>((m) => {
+    const row = saved.get(m.id);
+    return { course: row?.course ?? m, hidden: row?.hidden ?? false, kind: row?.course ? "edited" : "builtin" };
+  });
+  const custom = [...saved].flatMap<ManagedCourse>(([id, row]) => (row.course && !BUILTIN_IDS.has(id) ? [{ course: row.course, hidden: row.hidden, kind: "custom" }] : []));
+  return [...builtin, ...custom];
 }
 
-/**
- * The live module list: built-ins (with admin edits applied, hidden ones removed)
- * plus any custom modules created in the admin panel.
- */
+export const coursesKey = ["academy-courses"];
+
+async function fetchCourseRows(): Promise<CourseRow[]> {
+  const { data, error } = await supabase.from("academy_courses").select("id, content, hidden").order("id");
+  if (error) throw error;
+  return data;
+}
+
+/** The live course list, the same for every visitor. The built-in courses show while it loads, and if it can't be loaded. */
 export function useModules() {
-  const [overlay, setOverlay] = useCloudState<ModuleOverlay>("atei-modules", EMPTY_OVERLAY);
-
-  const safe: ModuleOverlay = useMemo(
-    () => ({
-      custom: overlay?.custom ?? [],
-      overrides: overlay?.overrides ?? {},
-      hidden: overlay?.hidden ?? [],
-    }),
-    [overlay],
-  );
-
-  const modules = useMemo(() => {
-    const base = BUILTIN_MODULES.filter((m) => !safe.hidden.includes(m.id)).map((m) => ({
-      ...m,
-      ...(safe.overrides[m.id] ?? {}),
-    }));
-    return [...base, ...safe.custom];
-  }, [safe]);
-
-  const saveModule = useCallback(
-    (module: CourseSection) => {
-      setOverlay((prev) => {
-        const cur: ModuleOverlay = { ...EMPTY_OVERLAY, ...prev };
-        if (BUILTIN_IDS.has(module.id)) {
-          return {
-            ...cur,
-            hidden: cur.hidden.filter((h) => h !== module.id),
-            overrides: { ...cur.overrides, [module.id]: module },
-          };
-        }
-        const exists = (cur.custom ?? []).some((c) => c.id === module.id);
-        return {
-          ...cur,
-          custom: exists ? cur.custom.map((c) => (c.id === module.id ? module : c)) : [...(cur.custom ?? []), module],
-        };
-      });
-    },
-    [setOverlay],
-  );
-
-  const deleteModule = useCallback(
-    (id: string) => {
-      setOverlay((prev) => {
-        const cur: ModuleOverlay = { ...EMPTY_OVERLAY, ...prev };
-        if (BUILTIN_IDS.has(id)) {
-          return { ...cur, hidden: cur.hidden.includes(id) ? cur.hidden : [...cur.hidden, id] };
-        }
-        return { ...cur, custom: (cur.custom ?? []).filter((c) => c.id !== id) };
-      });
-    },
-    [setOverlay],
-  );
-
-  /** Undo all admin edits for a built-in module (and unhide it). */
-  const resetModule = useCallback(
-    (id: string) => {
-      setOverlay((prev) => {
-        const cur: ModuleOverlay = { ...EMPTY_OVERLAY, ...prev };
-        const overrides = { ...cur.overrides };
-        delete overrides[id];
-        return { ...cur, overrides, hidden: cur.hidden.filter((h) => h !== id) };
-      });
-    },
-    [setOverlay],
-  );
-
-  return { modules, overlay: safe, saveModule, deleteModule, resetModule };
+  const { data, isLoading, error } = useQuery({ queryKey: coursesKey, queryFn: fetchCourseRows, staleTime: 5 * 60 * 1000, retry: 1 });
+  const managed = useMemo(() => mergeCourses(data ?? []), [data]);
+  const modules = useMemo(() => managed.filter((c) => !c.hidden).map((c) => c.course), [managed]);
+  return { modules, managed, isLoading, error };
 }

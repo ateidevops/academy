@@ -5,8 +5,8 @@ import { useLocalState } from "@/lib/store";
 import type { QuizAttempt } from "@/lib/careerData";
 import type { SrsCard } from "@/lib/srs";
 import { useCloudState } from "@/hooks/useCloudState";
-import { courseCompletion, type CourseProgress } from "@/lib/courseProgress";
-import { BUILTIN_MODULES as SECTIONS } from "@/lib/moduleRegistry";
+import { countDone, courseCompletion, type CourseProgress } from "@/lib/courseProgress";
+import { useModules } from "@/lib/moduleRegistry";
 
 export function formatDuration(seconds: number) {
   if (!seconds) return "0m";
@@ -48,6 +48,7 @@ function Sparkline({ values }: { values: number[] }) {
 }
 
 export default function CourseInsightsPanel() {
+  const { modules } = useModules();
   const [time] = useCloudState<Record<string, number>>("cmo-kc-time", {});
   const [progress] = useCloudState<Record<string, CourseProgress>>("cmo-kc-progress", {});
   const [history] = useCloudState<QuizAttempt[]>("cmo-quiz-history", []);
@@ -56,7 +57,7 @@ export default function CourseInsightsPanel() {
   const [sort, setSort] = useState<"time" | "cards" | "attempts" | "trend">("time");
 
   const rows = useMemo<Row[]>(() => {
-    return SECTIONS.map((s) => {
+    return modules.map((s) => {
       const p = progress[s.id];
       const attempts = [...history]
         .filter((a) => a.sectionId === s.id)
@@ -66,7 +67,7 @@ export default function CourseInsightsPanel() {
         id: s.id,
         title: s.title,
         seconds: time[s.id] ?? 0,
-        cards: p?.terms.length ?? 0,
+        cards: countDone(p?.terms ?? [], s.terms.length),
         totalCards: s.terms.length,
         srsReviews: deck.filter((c) => c.sectionId === s.id && c.reps > 0).length,
         attempts: attempts.length,
@@ -121,7 +122,7 @@ export default function CourseInsightsPanel() {
               { icon: Clock, label: "Study time", value: formatDuration(totals.seconds) },
               { icon: Layers, label: "Cards studied", value: String(totals.cards) },
               { icon: Brain, label: "Quiz attempts", value: String(totals.attempts) },
-              { icon: TrendingUp, label: "Courses touched", value: `${totals.courses}/${SECTIONS.length}` },
+              { icon: TrendingUp, label: "Courses touched", value: `${totals.courses}/${modules.length}` },
             ].map((s) => (
               <div key={s.label} className="bg-secondary/40 border border-border rounded-lg p-3">
                 <s.icon className="w-4 h-4 text-primary mb-1.5" />

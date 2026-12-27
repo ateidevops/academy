@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import logo from "@/assets/atei-mark.png";
-import { BUILTIN_MODULES } from "@/lib/moduleRegistry";
+import { useModules } from "@/lib/moduleRegistry";
 
 export default function SiteFooter() {
-  const featured = BUILTIN_MODULES.slice(-6);
+  const { modules } = useModules();
+  const featured = modules.slice(-6);
   const linkClass = "text-background/70 transition-colors hover:text-[hsl(var(--pop-yellow))]";
   return (
     <footer className="bg-ink text-background">

@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import AchievementsView from "@/components/AchievementsView";
-import AdminPanel from "@/components/AdminPanel";
 import AICoachView from "@/components/AICoachView";
 import AnalyticsView from "@/components/AnalyticsView";
 import CalendarView from "@/components/CalendarView";
@@ -14,16 +13,14 @@ import PortfolioView from "@/components/PortfolioView";
 import RoadmapView from "@/components/RoadmapView";
 import StudyLabView from "@/components/StudyLabView";
 import WeeklyPlanView from "@/components/WeeklyPlanView";
-import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { ROADMAP_DATA, useLocalState } from "@/lib/store";
 import type { CalendarEvent, DailyCheckItem, PortfolioEntry, RoadmapItem, WeeklyKPI } from "@/lib/store";
-import { ADMIN_TOOL, TOOL_GROUPS } from "@/lib/tools";
+import { TOOL_GROUPS } from "@/lib/tools";
 
-const TOOLS = [...TOOL_GROUPS.flatMap((g) => g.tools), ADMIN_TOOL];
+const TOOLS = TOOL_GROUPS.flatMap((g) => g.tools);
 
 export default function ToolPage() {
   const { tool = "" } = useParams<{ tool: string }>();
-  const { isAdmin } = useIsAdmin();
   const [events, setEvents] = useLocalState<CalendarEvent[]>("cmo-events", []);
   const [dailyChecks, setDailyChecks] = useLocalState<DailyCheckItem[]>("cmo-daily", []);
   const [roadmap, setRoadmap] = useLocalState<RoadmapItem[]>("cmo-roadmap", ROADMAP_DATA);
@@ -51,7 +48,6 @@ export default function ToolPage() {
     kpi: () => <KPIView kpis={kpis} setKpis={setKpis} />,
     analytics: () => <AnalyticsView dailyChecks={dailyChecks} kpis={kpis} />,
     achievements: () => <AchievementsView dailyChecks={dailyChecks} roadmap={roadmap} portfolio={portfolio} kpis={kpis} />,
-    admin: () => (isAdmin ? <AdminPanel /> : <p className="text-sm text-muted-foreground">Only academy admins can open this page.</p>),
   };
 
   return <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">{views[current.slug]()}</div>;

@@ -1,5 +1,5 @@
 import {
-  Activity, BarChart3, Brain, Briefcase, CalendarDays, CheckSquare, Clock, LayoutDashboard, Map, ShieldCheck, Sparkles, Timer, Trophy, UserCircle2,
+  Activity, BarChart3, Brain, Briefcase, CalendarDays, CheckSquare, Clock, LayoutDashboard, Map, Sparkles, Timer, Trophy, UserCircle2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -40,5 +40,3 @@ export const TOOL_GROUPS: { label: string; tools: Tool[] }[] = [
     ],
   },
 ];
-
-export const ADMIN_TOOL: Tool = { slug: "admin", label: "Admin", icon: ShieldCheck };

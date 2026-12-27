@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Award, BarChart3, Brain, Check, ClipboardCheck, GraduationCap, Map, Sparkles, Trophy, UserCircle2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { trackPageView } from "@/lib/analyticsTrack";
-import { BUILTIN_MODULES } from "@/lib/moduleRegistry";
+import { useModules } from "@/lib/moduleRegistry";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import LearningCatalog from "@/components/LearningCatalog";
@@ -56,10 +56,11 @@ const PLANS = [
 
 export default function Landing() {
   const { user } = useAuth();
+  const { modules } = useModules();
   const appLink = user ? "/app" : "/auth";
-  const flashcards = BUILTIN_MODULES.reduce((total, course) => total + course.terms.length, 0);
-  const caseStudies = BUILTIN_MODULES.reduce((total, course) => total + course.caseStudies.length, 0);
-  const ticker = BUILTIN_MODULES.map((m) => m.title);
+  const flashcards = modules.reduce((total, course) => total + course.terms.length, 0);
+  const caseStudies = modules.reduce((total, course) => total + course.caseStudies.length, 0);
+  const ticker = modules.map((m) => m.title);
 
   useEffect(() => {
     trackPageView("/");
@@ -96,7 +97,7 @@ export default function Landing() {
                   {user ? "Continue learning" : "Start learning free"} <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link to="/#courses" className="inline-flex items-center justify-center rounded-full bg-card px-6 py-3.5 text-sm font-semibold pop pop-press">
-                  Browse {BUILTIN_MODULES.length} courses
+                  Browse {modules.length} courses
                 </Link>
               </div>
               <p className="mt-7 text-sm text-muted-foreground">
