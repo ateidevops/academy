@@ -1,0 +1,109 @@
+WEBVTT
+
+00:01.800 --> 00:05.593
+You write a wonderful page. You wait a month. You search for it. Nothing.
+
+00:05.913 --> 00:09.618
+Maybe the page isn't bad. Maybe Google never got through the door.
+
+00:11.568 --> 00:13.637
+Think of Google as a huge library.
+
+00:13.637 --> 00:16.193
+And a small robot that collects the books.
+
+00:16.513 --> 00:18.585
+Your page has to pass four steps.
+
+00:18.585 --> 00:21.348
+If it fails one, it never reaches the shelf.
+
+00:22.718 --> 00:26.368
+Step one. Find it. The robot follows links, like roads.
+
+00:26.688 --> 00:29.480
+If no page links to yours, there's no road.
+
+00:29.480 --> 00:32.532
+A sitemap helps too. It's a list of your pages.
+
+00:33.902 --> 00:35.302
+Step two. Open it.
+
+00:35.622 --> 00:39.241
+The robot knocks. If the page answers two hundred, it's fine.
+
+00:39.561 --> 00:41.819
+Four oh four means there's nothing here.
+
+00:41.819 --> 00:43.852
+Five hundred means the server broke.
+
+00:45.222 --> 00:46.510
+Step three. Read it.
+
+00:46.830 --> 00:49.938
+If your words only appear after heavy code has loaded,
+
+00:49.938 --> 00:52.355
+the robot may see them late, or miss some.
+
+00:52.675 --> 00:55.159
+So put the important text in the page itself.
+
+00:56.529 --> 00:57.809
+Step four. Keep it.
+
+00:58.129 --> 01:00.119
+If five pages say the same thing,
+
+01:00.119 --> 01:02.894
+Google picks one, and usually leaves the rest.
+
+01:03.214 --> 01:06.690
+You can tell it which one you prefer. That's the canonical tag.
+
+01:08.060 --> 01:12.198
+Now, one famous mistake. Two signs that look the same, but aren't.
+
+01:12.518 --> 01:14.988
+Robots dot text says: don't come in.
+
+01:15.308 --> 01:18.525
+No index says: come in, but don't put this on the shelf.
+
+01:18.845 --> 01:20.166
+Use both on one page,
+
+01:20.166 --> 01:23.501
+and the robot never comes in to read the second sign.
+
+01:24.871 --> 01:28.837
+How do you check all this? Google gives you a free tool. Search Console.
+
+01:29.157 --> 01:30.926
+Paste in your page's address.
+
+01:30.926 --> 01:33.854
+It tells you if the page is indexed, and if not,
+
+01:33.854 --> 01:34.098
+why.
+
+01:35.468 --> 01:37.069
+So, when a page is missing.
+
+01:37.389 --> 01:39.160
+Can Google find it, and open it?
+
+01:39.480 --> 01:40.648
+Can it read the words?
+
+01:40.968 --> 01:42.312
+And is it allowed to keep it?
+
+01:42.632 --> 01:45.405
+First open the door. Then worry about the ranking.
+
+01:46.955 --> 01:48.360
+See you in the next lesson.
