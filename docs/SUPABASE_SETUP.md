@@ -43,6 +43,7 @@ This creates:
 | `entry_invitations` | Learners a super admin assigned the entry certifications to. Nobody else can keep a list or send one in. |
 | `entry_applications` | Lists sent in for approval. The learner and the team can read them. Only `admin_review_entry()` can approve one, and never for the caller's own list. |
 | `entry_stages` | Where each approved learner is in joining Atei Devops. The learner and the team can read it. Only `admin_set_entry_stage()` changes it, and never for the caller themselves. |
+| `learner_emails` | Who wants the weekly reminder, and which emails were sent. Learners can read and change only their own setting. |
 | `admin_activity` | Every change a super admin makes. Only super admins can read it. |
 | `admin_*()` | The changes a super admin can make. Each one checks the caller's role first. |
 
@@ -112,6 +113,15 @@ When a super admin approves someone or changes their stage, `api/stage-email.ts`
 3. Redeploy the latest Production deployment.
 
 Until then, stages still change and learners still see them. Admin shows **Email not sent**, with a button to send the email later.
+
+### Welcome email and weekly reminder
+These use the same `RESEND_API_KEY`, and `SUPABASE_SECRET_KEY`, which the Vercel integration adds by itself. Until both are there, neither email is sent.
+
+- **Welcome** (`api/welcome-email.ts`): sent once, when a new learner opens the site after confirming their address. If it can't be sent within 7 days, it is skipped.
+- **Weekly reminder** (`api/weekly-reminder.ts`): sent on Friday between 9:00 and 10:00 in Nairobi to learners who haven't studied since Monday, at most once a week each. New learners get their first one the week after they join. The days and time are in `vercel.json` (in UTC) and in `claim_weekly_reminders()`, so change both.
+- Learners can turn the reminder off from the email, or under **My profile → Emails**.
+
+Resend's free plan sends 100 emails a day, and sign-up codes count too. Each run therefore sends at most 80 reminders, and Saturday and Sunday pick up anyone left. When more than 240 learners a week need one, move to a paid Resend plan and raise `DAILY_LIMIT` in `api/weekly-reminder.ts`.
 
 ## 5. AI coach (optional)
 The `ai-coach` edge function calls Lovable's AI gateway using `LOVABLE_API_KEY`, which only exists on Lovable Cloud. On your own project, the AI coach needs a different AI provider and that provider's API key. The rest of the app works without it.

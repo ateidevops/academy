@@ -316,6 +316,31 @@ export type Database = {
         }
         Relationships: []
       }
+      learner_emails: {
+        Row: {
+          reminded_week: string | null
+          stop_token: string
+          user_id: string
+          weekly_reminder: boolean
+          welcomed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          reminded_week?: string | null
+          stop_token?: string
+          user_id: string
+          weekly_reminder?: boolean
+          welcomed_at?: string | null
+        }
+        Update: {
+          reminded_week?: string | null
+          stop_token?: string
+          user_id?: string
+          weekly_reminder?: boolean
+          welcomed_at?: string | null
+        }
+        Relationships: []
+      }
       user_state: {
         Row: {
           key: string
@@ -390,6 +415,10 @@ export type Database = {
       claim_certificate: {
         Args: { _catalog_id: string; _name: string }
         Returns: Database["public"]["Tables"]["certificates"]["Row"]
+      }
+      set_weekly_reminder: {
+        Args: { _on: boolean }
+        Returns: undefined
       }
       remove_my_certification: {
         Args: { _certification_id: string }

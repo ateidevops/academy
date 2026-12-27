@@ -1,0 +1,155 @@
+// Used by the functions in api/, which run on Vercel. Relative imports there need the .js ending.
+export const SITE = "https://academy.ateidevops.co.ke";
+
+export interface EmailContent {
+  subject: string;
+  text: string;
+  html: string;
+}
+
+/** One learner in the answer of claim_weekly_reminders(). */
+export interface WeeklyReminder {
+  id: string;
+  to: string;
+  name: string;
+  stop_token: string;
+  weeks_done: number;
+  course: { id: string; title: string } | null;
+}
+
+const PROGRAM_WEEKS = 12;
+const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const greeting = (name: string) => {
+  const first = name.trim().split(/\s+/)[0].slice(0, 40);
+  return first ? `Hey ${first},` : "Hey there,";
+};
+
+const p = (html: string) => `<p style="margin:0 0 16px">${html}</p>`;
+const link = (path: string, label: string) => `<a href="${SITE}${path}" style="color:#4B2BFF">${label}</a>`;
+const list = (items: string[]) => `<ul style="margin:0 0 16px;padding-left:28px">${items.map((i) => `<li style="margin:0 0 6px">${i}</li>`).join("")}</ul>`;
+
+/** A plain letter with one button, then the academy's name and the email settings. */
+function layout({ preview, body, button, footer }: { preview: string; body: string; button: { href: string; label: string }; footer: string }) {
+  return `<!doctype html>
+<html lang="en"><body style="margin:0;background:#ffffff">
+<div style="display:none;max-height:0;overflow:hidden">${preview}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;font-family:'DM Sans',Arial,sans-serif;color:#1B1340">
+  <tr>
+    <td align="center" style="padding:32px 20px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
+        <tr>
+          <td style="font-size:16px;line-height:1.6;color:#1B1340">
+            ${body}
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:20px 0 44px">
+            <a href="${button.href}" style="display:inline-block;padding:13px 28px;background:#4B2BFF;border-radius:8px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">${button.label}</a>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:28px 0 0;border-top:1px solid #C9C5DC;font-size:13px;line-height:1.6;color:#5B5577">
+            <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 6px">
+              <tr>
+                <td style="vertical-align:middle"><img src="${SITE}/favicon.png" width="28" height="28" alt="" style="display:block"></td>
+                <td style="padding-left:8px;font-size:18px;font-weight:700;color:#1B1340">Atei Devops Academy</td>
+              </tr>
+            </table>
+            Nairobi, Kenya<br><br>
+            ${footer}
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body></html>`;
+}
+
+export function buildWelcomeEmail(name: string): EmailContent {
+  const hello = greeting(name);
+  const text = `Welcome to Atei Devops Academy!
+
+${hello}
+
+We're excited that you're learning advertising and marketing, and glad you chose to do it with us.
+
+Your account is open. Come back whenever you have time to learn, or a question about a campaign you're working on.
+
+The academy offers you:
+- A 12-week program with lessons, quizzes and a real project every week
+- Short courses you can take in any order, from marketing basics to technical SEO
+- Certificates for the courses you finish, which anyone can check are genuine
+- Planning, portfolio and career tools to track your progress
+
+We encourage you to spend most of your time making real work. The projects are where you learn the most.
+
+So, let's get started!
+- See the 12-week program: ${SITE}/program
+- Choose a course: ${SITE}/app/courses
+- Add your name to your profile, so it's right on your certificates: ${SITE}/app/profile
+
+Warmly,
+The Atei Devops Academy team
+
+Email preferences: ${SITE}/app/profile#emails`;
+  const html = layout({
+    preview: "Your account is open. Here's where to start.",
+    body: `<h1 style="margin:0 0 20px;font-size:26px;line-height:1.25;font-weight:700">Welcome to Atei Devops Academy!</h1>
+            ${p(escape(hello))}
+            ${p("We're excited that you're learning advertising and marketing, and glad you chose to do it with us.")}
+            ${p("Your account is open. Come back whenever you have time to learn, or a question about a campaign you're working on.")}
+            ${p("The academy offers you:")}
+            ${list([
+              "A 12-week program with lessons, quizzes and a real project every week",
+              "Short courses you can take in any order, from marketing basics to technical SEO",
+              "Certificates for the courses you finish, which anyone can check are genuine",
+              "Planning, portfolio and career tools to track your progress",
+            ])}
+            ${p("We encourage you to spend most of your time making real work. The projects are where you learn the most.")}
+            <h2 style="margin:28px 0 14px;font-size:19px;line-height:1.3;font-weight:700">So, let's get started!</h2>
+            ${list([
+              `See the ${link("/program", "12-week program")}`,
+              `Choose a ${link("/app/courses", "course")}`,
+              `Add your name to ${link("/app/profile", "your profile")}, so it's right on your certificates`,
+            ])}
+            ${p("Warmly,<br>The Atei Devops Academy team")}`,
+    button: { href: `${SITE}/program`, label: "View the program" },
+    footer: link("/app/profile#emails", "Email preferences"),
+  });
+  return { subject: "Welcome to Atei Devops Academy!", text, html };
+}
+
+/** Where the button goes: the course they left unfinished, their program, or the list of courses. */
+function nextStep({ course, weeks_done }: WeeklyReminder) {
+  if (course) return { about: `Next up: ${course.title}, the course you started last.`, path: `/course/${encodeURIComponent(course.id)}`, label: "Continue my course" };
+  if (weeks_done >= PROGRAM_WEEKS) return { about: "You finished the 12-week program. A short course is a good next step.", path: "/app/courses", label: "Choose a course" };
+  if (weeks_done > 0) return { about: `You've finished ${weeks_done} of ${PROGRAM_WEEKS} weeks of the program.`, path: "/program", label: "Continue the program" };
+  return { about: "Not sure where to begin? Week 1 of the 12-week program is a good place.", path: "/program", label: "Start learning" };
+}
+
+export const stopLink = (token: string) => `${SITE}/stop-reminders?t=${token}`;
+
+export function buildWeeklyReminder(learner: WeeklyReminder): EmailContent & { headers: Record<string, string> } {
+  const hello = greeting(learner.name);
+  const { about, path, label } = nextStep(learner);
+  const stop = stopLink(learner.stop_token);
+  const lines = [
+    "Looks like you haven't studied yet this week.",
+    "We encourage every learner to finish at least one lesson a week. It's one of the best ways to stay motivated and see your progress over time.",
+    about,
+    "Finish a lesson by the end of Sunday to make this week count.",
+  ];
+  return {
+    subject: "[Atei Devops Academy] Reminder to do this week's lesson",
+    text: [hello, ...lines, `${label}: ${SITE}${path}`, `Email preferences: ${SITE}/app/profile#emails\nStop weekly reminders: ${stop}`].join("\n\n"),
+    html: layout({
+      preview: "One lesson before Sunday ends keeps you moving.",
+      body: [hello, ...lines].map((line) => p(escape(line))).join("\n            "),
+      button: { href: `${SITE}${path}`, label },
+      footer: `${link("/app/profile#emails", "Email preferences")}<br><br><a href="${stop}" style="font-size:12px;color:#5B5577">Stop weekly reminders</a>`,
+    }),
+    // Gmail and others show their own "unsubscribe" button, which posts to this address.
+    headers: { "List-Unsubscribe": `<${SITE}/api/stop-reminders?t=${learner.stop_token}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+  };
+}
