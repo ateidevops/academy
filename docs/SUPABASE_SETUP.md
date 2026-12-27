@@ -67,7 +67,7 @@ In **Authentication → URL Configuration**:
   - `http://localhost:8080/**` for local development
 
 ### Email verification
-New accounts open only after the learner types the code from their confirmation email. Password resets work the same way. The code appears in the email only after you paste in the templates below. Until then, Supabase sends a link, which still works through `/auth/confirm` and `/reset-password`.
+New accounts open only after the learner types the code from their confirmation email. Password reset emails carry a code and a link to `/reset-password`; using one also uses up the other. The code appears in the email only after you paste in the templates below. Until then, Supabase sends a link, which still works through `/auth/confirm` and `/reset-password`.
 
 1. **Authentication → Sign In / Providers → Email**: turn **Confirm email** on.
 2. Connect Resend, as described below. Supabase's built-in sender only delivers to the email addresses of your Supabase team members and sends very few emails an hour, so students won't receive their codes without this.
