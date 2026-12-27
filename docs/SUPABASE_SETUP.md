@@ -2,6 +2,22 @@
 
 Today the app runs on Lovable Cloud, which is a Supabase project that Lovable manages for you. These steps move it to a Supabase project that you own. Allow about 30 minutes.
 
+## Using a database created through Vercel
+If you create the Supabase database from Vercel's Supabase integration, use this section instead of steps 1 and 3.
+
+1. In **Connect a Project**, choose the `academy` project, keep **Production** and **Preview** selected, and leave both **Supabase Preview Branch** boxes unticked. Connecting doesn't change the live site.
+2. In Vercel, open **Storage**, choose the database, then **Open in Supabase**. Create the tables as described in step 2 below, then set up sign-in and email as described in step 4. This database belongs to the academy alone, so set its **Site URL** too.
+3. In the Vercel project, under **Settings → Environment Variables**, add `ACADEMY_DATABASE` with the value `vercel` for **Preview** only. Redeploy a preview, then sign up and sign in there.
+4. When that works, add the same variable for **Production** and redeploy. This is the step that moves the live site.
+
+Don't turn on **Deploy to production** in Supabase's GitHub integration. The tables were created with `setup.sql`, so Supabase has no record of the files in `supabase/migrations`. It tries to run them again on every merge and stops with `relation "profiles" already exists`.
+
+To go back, delete `ACADEMY_DATABASE` and redeploy. The site then uses the database in `.env` again.
+
+The build passes only the public URL and the publishable key to the browser. The integration also adds secret values, such as the service role key and the Postgres password. Never rename one of those to start with `VITE_`, because that would publish it.
+
+Accounts aren't copied to the new database. Learners who signed up before the move need to sign up again, and their saved progress and certificates stay behind.
+
 ## 1. Create the project
 1. Sign in at [supabase.com](https://supabase.com/dashboard) and click **New project**.
 2. Pick a region close to your learners. For learners in Kenya, a European region such as **Frankfurt (eu-central-1)** is a good choice.
@@ -37,26 +53,49 @@ In **Project Settings → API**, copy the **Project URL**, the **anon / publisha
 - **`supabase/config.toml`**: set `project_id = "<project-ref>"`.
 - **Vercel and Cloudflare**: add the same three variables under each project's environment variables if you set them there, then redeploy.
 
-Optionally set `VITE_SITE_URL=https://<your live domain>` as well. It is the address printed on certificates. Without it, a certificate shows the address the learner was using.
+Also set `VITE_SITE_URL=https://academy.ateidevops.co.ke`. It is the address printed on certificates. Without it, a certificate shows the address the learner was using.
 
 Never put the **service_role** key in the app or in `.env`. It bypasses all security rules.
 
 ## 4. Set up sign-in
 In **Authentication → URL Configuration**:
-- **Site URL**: your live site, for example `https://ateiacademy.com`.
-- **Redirect URLs**: add each domain you use, with these paths:
-  - `https://<domain>/app`
-  - `https://<domain>/auth/confirm`
-  - `https://<domain>/reset-password`
+- **Site URL**: `https://academy.ateidevops.co.ke`. Change this only in a Supabase project that the academy has to itself. In a shared project such as `ateidevopsos`, leave it alone, because the other app relies on it. The academy sends its own return address with every email, so the redirect URLs below are enough.
+- **Redirect URLs**: add these. For a preview site, add the same three paths on its address.
+  - `https://academy.ateidevops.co.ke/app`
+  - `https://academy.ateidevops.co.ke/auth/confirm`
+  - `https://academy.ateidevops.co.ke/reset-password`
   - `http://localhost:8080/**` for local development
 
 ### Email verification
 New accounts open only after the learner clicks the link in their confirmation email. That link lands on `/auth/confirm`, which signs them in and opens the dashboard. If the link has expired, the page lets them send a new one, and so does the sign-in page.
 
 1. **Authentication → Sign In / Providers → Email**: turn **Confirm email** on.
-2. **Authentication → Emails → SMTP Settings**: connect your own email sender (for example Resend, Brevo or Gmail SMTP). Supabase's built-in sender only delivers to the email addresses of your Supabase team members and sends very few emails an hour, so students won't receive their links without this.
-3. **Authentication → Emails → Templates → Confirm signup**: set the subject to `Confirm your email for Atei DevOps Academy` and paste in `supabase/templates/confirm-signup.html` for an email in the academy's look.
-4. **Authentication → Rate Limits**: after connecting SMTP, raise the email limit to suit your sign-ups (for example 30 an hour).
+2. Connect Resend, as described below. Supabase's built-in sender only delivers to the email addresses of your Supabase team members and sends very few emails an hour, so students won't receive their links without this.
+3. **Authentication → Emails → Templates**: paste in the emails in the academy's look.
+
+   | Template | Subject | File |
+   | --- | --- | --- |
+   | Confirm signup | `Confirm your email for Atei DevOps Academy` | `supabase/templates/confirm-signup.html` |
+   | Reset password | `Reset your Atei DevOps Academy password` | `supabase/templates/reset-password.html` |
+
+### Sending email with Resend
+You need a domain you own. A `vercel.app` or `workers.dev` address can't send email.
+
+1. Create an account at [resend.com](https://resend.com). Under **Domains**, add `academy.ateidevops.co.ke` and choose the Ireland (eu-west-1) region.
+2. The domain's DNS is managed in Cloudflare, so records added in the web hosting panel have no effect. In Cloudflare, open **ateidevops.co.ke → DNS → Records**, add the three records Resend shows, then click **Verify DNS Records** in Resend. They will look like this. Copy the values from Resend, because the key is unique to you:
+
+   | Type | Name | Value | Priority |
+   | --- | --- | --- | --- |
+   | MX | `send.academy` | `feedback-smtp.eu-west-1.amazonses.com` | 10 |
+   | TXT | `send.academy` | `v=spf1 include:amazonses.com ~all` | |
+   | TXT | `resend._domainkey.academy` | `p=...` (long key from Resend) | |
+
+   Enter the names exactly as above. Cloudflare adds `.ateidevops.co.ke` itself. These are new names, so they don't replace the records for your website or your normal mailbox.
+3. In Resend, open **Settings → Integrations → Connect to Supabase**. Choose the academy's Supabase project and your domain, add an API key, set the sender to `noreply@academy.ateidevops.co.ke` with the name `Atei DevOps Academy`, and click **Configure SMTP Integration**.
+4. In Supabase, check **Authentication → Rate Limits** and raise the email limit to suit your sign-ups.
+5. Sign up on the site with an address outside your Supabase team, and check that the email arrives. Then try **Forgot password?**.
+
+If you prefer to fill in **SMTP Settings** by hand, use host `smtp.resend.com`, port `465`, username `resend`, and a Resend API key as the password. Enter the key only in Supabase. It doesn't belong in the repo, in `.env` or in a chat.
 
 ## 5. AI coach (optional)
 The `ai-coach` edge function calls Lovable's AI gateway using `LOVABLE_API_KEY`, which only exists on Lovable Cloud. On your own project, the AI coach needs a different AI provider and that provider's API key. The rest of the app works without it.
