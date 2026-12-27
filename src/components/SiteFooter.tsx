@@ -26,7 +26,6 @@ export default function SiteFooter() {
           <p className="font-display text-sm font-bold">Academy</p>
           <ul className="mt-4 space-y-2.5 text-sm">
             <li><Link to="/about" className={linkClass}>About us</Link></li>
-            <li><Link to="/instructors" className={linkClass}>Instructors</Link></li>
             <li><Link to="/contact" className={linkClass}>Contact</Link></li>
             <li><Link to="/#pricing" className={linkClass}>Pricing</Link></li>
             <li><Link to="/program" className={linkClass}>12-week program</Link></li>
