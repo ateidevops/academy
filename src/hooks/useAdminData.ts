@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { fetchActivity, fetchCertificates, fetchPeople } from "@/lib/admin";
+import { fetchActivity, fetchApplications, fetchCertificates, fetchPeople } from "@/lib/admin";
 import { coursesKey } from "@/lib/moduleRegistry";
 
 export const usePeople = () => useQuery({ queryKey: ["admin", "people"], queryFn: fetchPeople });
 export const useCertificates = () => useQuery({ queryKey: ["admin", "certificates"], queryFn: fetchCertificates });
+export const useApplications = () => useQuery({ queryKey: ["admin", "applications"], queryFn: fetchApplications });
 export const useActivity = (limit: number, enabled = true) => useQuery({ queryKey: ["admin", "activity", limit], queryFn: () => fetchActivity(limit), enabled });
 
 /** Runs a change, then reloads what the admin pages show. */

@@ -4,6 +4,7 @@ import { ShieldAlert } from "lucide-react";
 import ActivityView from "@/components/admin/ActivityView";
 import CertificatesView from "@/components/admin/CertificatesView";
 import CoursesView from "@/components/admin/CoursesView";
+import EntryView from "@/components/admin/EntryView";
 import LearnersView from "@/components/admin/LearnersView";
 import OverviewView from "@/components/admin/OverviewView";
 import { Badge, Loading } from "@/components/admin/parts";
@@ -16,6 +17,7 @@ const SECTIONS = [
   { slug: "", label: "Overview", view: OverviewView },
   { slug: "learners", label: "Learners", view: LearnersView },
   { slug: "certificates", label: "Certificates", view: CertificatesView },
+  { slug: "entry", label: "Entry reviews", view: EntryView },
   { slug: "courses", label: "Courses", view: CoursesView, superOnly: true },
   { slug: "team", label: "Team", view: TeamView, superOnly: true },
   { slug: "activity", label: "Activity log", view: ActivityView, superOnly: true },

@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Search, Send } from "lucide-react";
 import { Sparkle } from "@/components/Doodles";
+import RenewalNotice from "@/components/entry/RenewalNotice";
 import { MotifArt, type Motif } from "@/components/learn/CourseArt";
 import { ItemGrid } from "@/components/learn/ItemCard";
 import { pageTitle, textLink } from "@/components/learn/styles";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useEntry } from "@/hooks/useEntry";
 import { useLearnerName } from "@/hooks/useLearnerName";
 import { useLearning } from "@/hooks/useLearning";
 import { askAcademy } from "@/lib/askAcademy";
@@ -20,6 +22,7 @@ const tab =
 
 export default function Home() {
   const { firstName } = useLearnerName();
+  const { held } = useEntry();
   const { program, courses, exercises, programProgress } = useLearning();
 
   useEffect(() => {
@@ -59,6 +62,8 @@ export default function Home() {
             </div>
             <HeroArt />
           </section>
+
+          {held.data && <div className="mt-8 empty:hidden"><RenewalNotice held={held.data} link /></div>}
 
           {inProgress.length > 0 && (
             <section className="pt-12">

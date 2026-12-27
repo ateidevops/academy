@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { BookOpen, ChevronDown, GraduationCap, Home, ShieldCheck, type LucideIcon } from "lucide-react";
+import { BadgeCheck, BookOpen, ChevronDown, GraduationCap, Home, ShieldCheck, type LucideIcon } from "lucide-react";
 import { useCloudState } from "@/hooks/useCloudState";
 import { useRole } from "@/hooks/useRole";
 import { PROGRAM_WEEKS } from "@/lib/program";
@@ -39,6 +39,7 @@ export default function SideMenu({ onNavigate }: { onNavigate?: () => void }) {
         <MenuLink to="/app" end icon={Home} onNavigate={onNavigate}>Home</MenuLink>
         <MenuLink to="/app/courses" icon={BookOpen} onNavigate={onNavigate}>All courses</MenuLink>
         <MenuLink to="/program" icon={GraduationCap} onNavigate={onNavigate}>12-week program</MenuLink>
+        <MenuLink to="/certifications" icon={BadgeCheck} onNavigate={onNavigate}>Certifications</MenuLink>
         <div className="mx-3 my-3 border-t border-white/20" />
         {TOOL_GROUPS.map((group) => {
           const open = !closed.includes(group.label);

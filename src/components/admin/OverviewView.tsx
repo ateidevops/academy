@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ActivityList } from "@/components/admin/ActivityView";
 import { formatDay, LoadError, Loading, td, th } from "@/components/admin/parts";
 import { panel, textLink } from "@/components/learn/styles";
-import { useActivity, useCertificates, usePeople } from "@/hooks/useAdminData";
+import { useActivity, useApplications, useCertificates, usePeople } from "@/hooks/useAdminData";
 import { useRole } from "@/hooks/useRole";
 import { personLabel } from "@/lib/admin";
 import { fetchConversionStats } from "@/lib/analyticsTrack";
@@ -20,6 +20,7 @@ export default function OverviewView() {
   const { modules } = useModules();
   const { data, error, refetch } = usePeople();
   const certificates = useCertificates();
+  const applications = useApplications();
   const visits = useQuery({ queryKey: ["admin", "visits"], queryFn: fetchConversionStats });
   const activity = useActivity(RECENT, isSuperAdmin);
 
@@ -37,6 +38,7 @@ export default function OverviewView() {
 
   const valid = certificates.data?.filter((c) => !c.revoked_at);
   const quiet = people.filter((p) => isQuiet(p)).length;
+  const waiting = applications.data?.filter((a) => a.status === "submitted").length ?? 0;
   const unconfirmed = people.filter((p) => !p.confirmed).length;
   const newest = [...people].sort((a, b) => b.joined.localeCompare(a.joined)).slice(0, RECENT);
   const joinedThisMonth = people.filter((p) => Date.now() - Date.parse(p.joined) < MONTH).length;
@@ -60,10 +62,11 @@ export default function OverviewView() {
         ))}
       </dl>
 
-      {(quiet > 0 || unconfirmed > 0) && (
+      {(waiting > 0 || quiet > 0 || unconfirmed > 0) && (
         <section>
           <h2 className="text-xl font-bold">Worth a look</h2>
           <ul className="mt-3 space-y-2 text-sm">
+            {waiting > 0 && <li><Link to="/app/admin/entry" className={textLink}>{waiting} {waiting === 1 ? "certification list is" : "certification lists are"} waiting for a review</Link></li>}
             {quiet > 0 && <li><Link to="/app/admin/learners?show=quiet" className={textLink}>{quiet} {quiet === 1 ? "learner hasn't" : "learners haven't"} studied for 2 weeks</Link></li>}
             {unconfirmed > 0 && <li><Link to="/app/admin/learners?show=unconfirmed" className={textLink}>{unconfirmed} {unconfirmed === 1 ? "account hasn't" : "accounts haven't"} confirmed their email address</Link></li>}
           </ul>
