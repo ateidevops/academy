@@ -5,10 +5,15 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/atei-mark.png";
 
-/** Landing page for the password reset email: the link signs the learner in, then they choose a new password. */
+/** The reset email's link carries its token here: /reset-password?token_hash=... */
+const readLinkToken = () => new URLSearchParams(window.location.search).get("token_hash") ?? "";
+
+/** Where learners choose a new password, after typing the emailed code or opening the emailed link. */
 export default function ResetPassword() {
   const navigate = useNavigate();
-  const [ready, setReady] = useState(false);
+  // The link works once, so it is spent only when the learner saves. Mail scanners that open it can't use it up.
+  const [linkToken, setLinkToken] = useState(readLinkToken);
+  const [ready, setReady] = useState(!!linkToken);
   const [checked, setChecked] = useState(false);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -34,6 +39,19 @@ export default function ResetPassword() {
     if (password.length < 6) return setError("Use a password with at least 6 characters.");
     if (password !== confirm) return setError("The two passwords don't match.");
     setBusy(true);
+    if (linkToken) {
+      const { error } = await supabase.auth.verifyOtp({ token_hash: linkToken, type: "recovery" });
+      if (error) {
+        setBusy(false);
+        const lower = error.message.toLowerCase();
+        if (!lower.includes("expired") && !lower.includes("invalid")) return setError(error.message);
+        setLinkToken("");
+        setReady(false);
+        setChecked(true);
+        return;
+      }
+      setLinkToken("");
+    }
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (error) return setError(error.message);
@@ -62,7 +80,7 @@ export default function ResetPassword() {
         {!ready && checked ? (
           <div className="mt-4 space-y-5">
             <p className="text-base leading-7 text-muted-foreground">
-              This password reset has expired or was already used. Choose Forgot password? on the sign-in page to get a new code.
+              This password reset has expired or was already used. Choose Forgot password? on the sign-in page to get a new email.
             </p>
             <Link to="/auth" className="inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground pop pop-press">
               Go to sign in

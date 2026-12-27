@@ -112,7 +112,10 @@ export function EmailCodePanel({ purpose, email, justSent, backLabel, onBack, on
       </form>
 
       <p className="mt-6 text-sm leading-6 text-muted-foreground">
-        Nothing there? Check your spam or promotions folder. If your email has a button instead of a code, click the button.
+        Nothing there? Check your spam or promotions folder.{" "}
+        {purpose === "recovery"
+          ? "You can also use the button or link in the email instead of the code."
+          : "If your email has a button instead of a code, click the button."}
       </p>
 
       <div className="mt-5 flex flex-wrap gap-3">

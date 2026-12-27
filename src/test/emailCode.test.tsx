@@ -6,6 +6,7 @@ const auth = vi.hoisted(() => ({
   signUp: vi.fn(),
   verifyOtp: vi.fn(),
   resetPasswordForEmail: vi.fn(),
+  updateUser: vi.fn(),
   getSession: async () => ({ data: { session: null } }),
   notify: (_event: string, _session: unknown) => {},
   onAuthStateChange(callback: (event: string, session: unknown) => void) {
@@ -17,6 +18,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth } }));
 
 import { AuthProvider } from "@/hooks/useAuth";
 import AuthPage from "@/pages/Auth";
+import ResetPassword from "@/pages/ResetPassword";
 
 const show = () =>
   render(
@@ -74,5 +76,40 @@ describe("email codes", () => {
     fireEvent.click(screen.getByRole("button", { name: "Choose a new password" }));
     await screen.findByText("New password page");
     await waitFor(() => expect(auth.verifyOtp).toHaveBeenCalledWith({ email: "ann@example.com", token: "123456", type: "recovery" }));
+  });
+
+  describe("reset link", () => {
+    const openLink = () => {
+      window.history.replaceState({}, "", "/reset-password?token_hash=abc");
+      render(
+        <MemoryRouter initialEntries={["/reset-password"]}>
+          <Routes>
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/app" element={<p>Dashboard</p>} />
+          </Routes>
+        </MemoryRouter>,
+      );
+      type("New password", "secret2");
+      type("Type it again", "secret2");
+      expect(auth.verifyOtp).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("button", { name: "Save new password" }));
+    };
+    afterEach(() => window.history.replaceState({}, "", "/"));
+
+    it("spends the link only when the learner saves the new password", async () => {
+      auth.verifyOtp.mockResolvedValue({ error: null });
+      auth.updateUser.mockResolvedValue({ error: null });
+      openLink();
+      await screen.findByText("Dashboard");
+      expect(auth.verifyOtp).toHaveBeenCalledWith({ token_hash: "abc", type: "recovery" });
+      expect(auth.updateUser).toHaveBeenCalledWith({ password: "secret2" });
+    });
+
+    it("never changes a password when the link has expired", async () => {
+      auth.verifyOtp.mockResolvedValue({ error: { message: "Email link is invalid or has expired" } });
+      openLink();
+      await screen.findByText(/has expired or was already used/);
+      expect(auth.updateUser).not.toHaveBeenCalled();
+    });
   });
 });
