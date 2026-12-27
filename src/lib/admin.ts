@@ -2,9 +2,10 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json } from "@/integrations/supabase/types";
 import type { QuizAttempt } from "@/lib/careerData";
 import type { CertificateRow } from "@/lib/certificates";
-import type { EntryApplication } from "@/lib/entry";
+import type { EntryApplication, EntryStage } from "@/lib/entry";
 import type { CourseProgress } from "@/lib/courseProgress";
 import type { CourseCase, CourseSection } from "@/lib/specializationCourses";
+import { stageLabel, type OfferType, type Stage } from "@/lib/stages";
 
 export type Role = Database["public"]["Enums"]["app_role"];
 export type ActivityRow = Database["public"]["Tables"]["admin_activity"]["Row"];
@@ -44,6 +45,9 @@ const ERRORS: Record<string, string> = {
   UNKNOWN_APPLICATION: "That list no longer exists. Refresh the page.",
   APPLICATION_CHANGED: "This learner sent an updated list after you opened this page. Refresh it and check the new one.",
   OWN_APPLICATION: "You can't review your own list. Ask another super admin.",
+  NOT_APPROVED: "Their certifications are no longer approved. Refresh the page.",
+  STAGE_CHANGED: "Someone else changed this stage after you opened the page. Refresh it and check.",
+  INVALID_OFFER: "Choose whether they join as staff, intern or freelance.",
   INVALID_NOTE: "Write a note of up to 1,000 characters.",
 };
 
@@ -111,6 +115,33 @@ export const setInvited = async (userId: string, invited: boolean) => check((awa
 export const reviewEntry = async (userId: string, version: number, approve: boolean, note?: string) =>
   check((await supabase.rpc("admin_review_entry", { _user_id: userId, _version: version, _approve: approve, _note: note })).error);
 
+export async function fetchStages(): Promise<EntryStage[]> {
+  const all: EntryStage[] = [];
+  for (;;) {
+    const { data, error } = await supabase.from("entry_stages").select("*").order("user_id").range(all.length, all.length + PAGE - 1);
+    check(error);
+    all.push(...(data as EntryStage[]));
+    if (data.length < PAGE) return all;
+  }
+}
+
+/** Fails if someone else changed the stage in the meantime. */
+export const setStage = async (userId: string, version: number, stage: Stage, offerType: OfferType | null, note: string) =>
+  check((await supabase.rpc("admin_set_entry_stage", { _user_id: userId, _version: version, _stage: stage, _offer_type: offerType ?? undefined, _note: note })).error);
+
+/** Emails the learner about the stage they are in now. */
+export async function sendStageEmail(userId: string): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  const response = await fetch("/api/stage-email", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token}` },
+    body: JSON.stringify({ userId }),
+  }).catch(() => null);
+  const result = await response?.json().catch(() => null);
+  if (result?.sent) return;
+  throw new Error(result?.error === "EMAIL_NOT_SET_UP" ? "The email wasn't sent, because email isn't set up for the site yet." : "The email wasn't sent. Try again with Send email.");
+}
+
 /** One sentence for each line of the activity log, without the person who did it. */
 export function describeActivity(a: Pick<ActivityRow, "action" | "subject" | "detail">): string {
   switch (a.action) {
@@ -130,6 +161,7 @@ export function describeActivity(a: Pick<ActivityRow, "action" | "subject" | "de
     case "entry_uninvite": return `took the certifications back from ${a.subject}`;
     case "entry_approve": return `approved the certifications of ${a.subject}`;
     case "entry_pending": return `marked the certifications of ${a.subject} as pending`;
+    case "entry_stage": return a.detail === "closed" ? `closed the application of ${a.subject}` : `moved ${a.subject} to the stage ${stageLabel(a.detail as Stage)}`;
     default: return `${a.action} ${a.subject}`;
   }
 }

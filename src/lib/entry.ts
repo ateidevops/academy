@@ -1,12 +1,14 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import type { HeldCertification } from "@/lib/certifications";
+import type { OfferType, Stage } from "@/lib/stages";
 
 type Row = Database["public"]["Tables"]["entry_applications"]["Row"];
 
 /** submitted: waiting for a review. pending: sent back with a note. */
 export type EntryStatus = "submitted" | "approved" | "pending";
 export type EntryApplication = Omit<Row, "items" | "status"> & { items: HeldCertification[]; status: EntryStatus };
+export type EntryStage = Omit<Database["public"]["Tables"]["entry_stages"]["Row"], "stage" | "offer_type"> & { stage: Stage; offer_type: OfferType | null };
 
 const ERRORS: Record<string, string> = {
   SIGN_IN_REQUIRED: "Sign in again, then try once more.",
@@ -41,6 +43,13 @@ export async function fetchMyApplication(userId: string): Promise<EntryApplicati
   const { data, error } = await supabase.from("entry_applications").select("*").eq("user_id", userId).maybeSingle();
   check(error);
   return data as unknown as EntryApplication | null;
+}
+
+export async function fetchMyStage(userId: string): Promise<EntryStage | null> {
+  // Admins may read everyone's stage, so always filter by owner here.
+  const { data, error } = await supabase.from("entry_stages").select("*").eq("user_id", userId).maybeSingle();
+  check(error);
+  return data as EntryStage | null;
 }
 
 export const saveHeld = async (h: HeldCertification) =>

@@ -191,6 +191,37 @@ export type Database = {
         }
         Relationships: []
       }
+      entry_stages: {
+        Row: {
+          changed_at: string
+          emailed_version: number | null
+          note: string | null
+          offer_type: string | null
+          stage: string
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          changed_at?: string
+          emailed_version?: number | null
+          note?: string | null
+          offer_type?: string | null
+          stage?: string
+          user_id: string
+          version?: number
+        }
+        Update: {
+          changed_at?: string
+          emailed_version?: number | null
+          note?: string | null
+          offer_type?: string | null
+          stage?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
       learner_certifications: {
         Row: {
           certification_id: string
@@ -342,6 +373,10 @@ export type Database = {
       }
       admin_set_entry_invitation: {
         Args: { _invited: boolean; _user_id: string }
+        Returns: undefined
+      }
+      admin_set_entry_stage: {
+        Args: { _note?: string; _offer_type?: string; _stage: string; _user_id: string; _version: number }
         Returns: undefined
       }
       admin_set_role: {

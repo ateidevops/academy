@@ -42,6 +42,7 @@ This creates:
 | `entry_catalog`, `learner_certifications` | The outside certifications that count towards joining Atei Devops, and the ones each learner holds. A learner's list is private until they send it in. |
 | `entry_invitations` | Learners a super admin assigned the entry certifications to. Nobody else can keep a list or send one in. |
 | `entry_applications` | Lists sent in for approval. The learner and the team can read them. Only `admin_review_entry()` can approve one, and never for the caller's own list. |
+| `entry_stages` | Where each approved learner is in joining Atei Devops. The learner and the team can read it. Only `admin_set_entry_stage()` changes it, and never for the caller themselves. |
 | `admin_activity` | Every change a super admin makes. Only super admins can read it. |
 | `admin_*()` | The changes a super admin can make. Each one checks the caller's role first. |
 
@@ -103,8 +104,27 @@ You need a domain you own. A `vercel.app` or `workers.dev` address can't send em
 
 If you prefer to fill in **SMTP Settings** by hand, use host `smtp.resend.com`, port `465`, username `resend`, and a Resend API key as the password. Enter the key only in Supabase. It doesn't belong in the repo, in `.env` or in a chat.
 
+### Emails about joining Atei Devops
+When a super admin approves someone or changes their stage, `api/stage-email.ts` sends the email. It runs on Vercel, so it needs its own Resend key there. Supabase's key can't be reused.
+
+1. In Resend, open **API Keys → Create API Key**. Name it `academy-site`, choose **Sending access** and the domain `academy.ateidevops.co.ke`, then copy the key.
+2. In Vercel, open the `academy` project, then **Settings → Environment Variables**. Add `RESEND_API_KEY` with that key, for **Production** only, and mark it as sensitive.
+3. Redeploy the latest Production deployment.
+
+Until then, stages still change and learners still see them. Admin shows **Email not sent**, with a button to send the email later.
+
 ## 5. AI coach (optional)
-The `ai-coach` edge function calls Lovable's AI gateway using `LOVABLE_API_KEY`, which only exists on Lovable Cloud. On ## 6. Make yourself the super admin
+The `ai-coach` edge function calls Lovable's AI gateway using `LOVABLE_API_KEY`, which only exists on Lovable Cloud. On your own project, the AI coach needs a different AI provider and that provider's API key. The rest of the app works without it.
+
+To deploy the function after switching providers:
+```
+npx supabase login
+npx supabase link --project-ref <project-ref>
+npx supabase functions deploy ai-coach --no-verify-jwt
+npx supabase secrets set <PROVIDER>_API_KEY=...
+```
+
+## 6. Make yourself the super admin
 Sign up on the site and confirm your email address first. Then run this in the SQL editor with your address:
 
 ```sql
@@ -113,17 +133,6 @@ SELECT id, 'super_admin' FROM auth.users WHERE email = 'you@example.com' AND ema
 ```
 
 Reload the site and open **Admin** in the side menu. You only do this once: from then on, add other admins and super admins under **Admin → Team**.
- link --project-ref <project-ref>
-npx supabase functions deploy ai-coach --no-verify-jwt
-npx supabase secrets set <PROVIDER>_API_KEY=...
-```
-
-## 6. Make yourself an admin
-Sign up on the site first, then run this in the SQL editor:
-```sql
-INSERT INTO public.user_roles (user_id, role)
-SELECT id, 'admin' FROM auth.users WHERE email = 'you@example.com';
-```
 
 ## 7. Moving existing learners (optional)
 Learner accounts and progress live in the Lovable Cloud database. Lovable can export them, or you can ask Lovable support for a database dump. Passwords can't be copied between projects, so moved learners will need to use **Forgot password?** once.

@@ -18,6 +18,10 @@ describe("certification curriculum", () => {
     expect(readFileSync("supabase/setup.sql", "utf8")).toContain(readFileSync("supabase/migrations/20261227234500_entry_invitations.sql", "utf8"));
   });
 
+  it("keeps the joining stages in the setup script", () => {
+    expect(readFileSync("supabase/setup.sql", "utf8")).toContain(readFileSync("supabase/migrations/20261227235900_entry_stages.sql", "utf8"));
+  });
+
   it("matches the rows in the database migration and the setup script", () => {
     const rows = CERTIFICATIONS.map((c) => `  ('${c.id}', '${c.name.replace(/'/g, "''")}', '{${c.categories.join(",")}}', ${Boolean(c.core)})`).join(",\n") + ";";
     const migration = readFileSync("supabase/migrations/20261227230000_entry_certifications.sql", "utf8");

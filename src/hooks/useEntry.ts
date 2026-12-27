@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useRole } from "@/hooks/useRole";
-import { fetchHeld, fetchInvited, fetchMyApplication } from "@/lib/entry";
+import { fetchHeld, fetchInvited, fetchMyApplication, fetchMyStage } from "@/lib/entry";
 
 /**
  * Whether to show the entry certifications: only to admins, and to learners a super admin assigned them to.
@@ -21,7 +21,8 @@ export function useEntry() {
   const { user } = useAuth();
   const held = useQuery({ queryKey: ["entry", "held", user?.id], enabled: Boolean(user), queryFn: () => fetchHeld(user!.id) });
   const application = useQuery({ queryKey: ["entry", "application", user?.id], enabled: Boolean(user), queryFn: () => fetchMyApplication(user!.id) });
-  return { held, application };
+  const stage = useQuery({ queryKey: ["entry", "stage", user?.id], enabled: Boolean(application.data?.approved_at), queryFn: () => fetchMyStage(user!.id) });
+  return { held, application, stage };
 }
 
 export function useEntryChange() {

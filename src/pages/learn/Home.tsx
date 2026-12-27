@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Search, Send } from "lucide-react";
 import { Sparkle } from "@/components/Doodles";
 import RenewalNotice from "@/components/entry/RenewalNotice";
+import StageTracker from "@/components/entry/StageTracker";
 import { MotifArt, type Motif } from "@/components/learn/CourseArt";
 import { ItemGrid } from "@/components/learn/ItemCard";
 import { pageTitle, textLink } from "@/components/learn/styles";
@@ -22,7 +23,7 @@ const tab =
 
 export default function Home() {
   const { firstName } = useLearnerName();
-  const { held, application } = useEntry();
+  const { held, application, stage } = useEntry();
   const { isInvited, canOpen } = useEntryAccess();
   const { program, courses, exercises, programProgress } = useLearning();
 
@@ -73,6 +74,7 @@ export default function Home() {
               <Link to="/certifications" className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-ink hover:bg-white/90 focus-visible:outline-white">See the certifications</Link>
             </section>
           )}
+          {application.data?.approved_at && stage.data && <div className="mt-8"><StageTracker stage={stage.data} /></div>}
           {canOpen && held.data && <div className="mt-8 empty:hidden"><RenewalNotice held={held.data} link /></div>}
 
           {inProgress.length > 0 && (
