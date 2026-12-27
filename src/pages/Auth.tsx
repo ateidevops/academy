@@ -112,7 +112,7 @@ export default function AuthPage() {
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-card pop-sm">
             <img src={logo} alt="" className="h-8 w-8 object-contain" />
           </span>
-          <span className="font-display text-lg font-extrabold">Atei DevOps Academy</span>
+          <span className="font-display text-lg font-extrabold">Atei Devops Academy</span>
         </Link>
         <Megaphone className="pointer-events-none absolute right-12 top-28 h-28 w-32 rotate-[-10deg] text-[hsl(var(--pop-yellow))]" />
         <Sparkle className="pointer-events-none absolute right-48 top-24 h-12 w-12 text-white/80" />
@@ -139,7 +139,7 @@ export default function AuthPage() {
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-card pop-sm">
               <img src={logo} alt="" className="h-8 w-8 object-contain" />
             </span>
-            <span className="font-display text-lg font-extrabold">Atei DevOps Academy</span>
+            <span className="font-display text-lg font-extrabold">Atei Devops Academy</span>
           </Link>
 
           {mode !== "forgot" && !verifyEmail && (

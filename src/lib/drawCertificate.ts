@@ -135,7 +135,7 @@ export async function drawCertificate(canvas: HTMLCanvasElement, cert: Certifica
   ctx.drawImage(logo, left + 22, 246, 84, 84);
   ctx.fillStyle = INK;
   ctx.font = `800 52px ${DISPLAY}`;
-  ctx.fillText("Atei DevOps Academy", left + 164, 284);
+  ctx.fillText("Atei Devops Academy", left + 164, 284);
   ctx.fillStyle = MUTED;
   ctx.font = `400 34px ${BODY}`;
   ctx.fillText("School of advertising & marketing", left + 164, 332);
@@ -211,7 +211,7 @@ const fileName = (cert: CertificateDetails, ext: string) =>
 export async function downloadPdf(canvas: HTMLCanvasElement, cert: CertificateDetails) {
   const { default: JsPDF } = await import("jspdf");
   const doc = new JsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-  doc.setProperties({ title: `${cert.title}: certificate of completion`, subject: `Awarded to ${cert.recipient_name}`, author: "Atei DevOps Academy" });
+  doc.setProperties({ title: `${cert.title}: certificate of completion`, subject: `Awarded to ${cert.recipient_name}`, author: "Atei Devops Academy" });
   doc.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 297, 210);
   const mm = 297 / CERT_WIDTH;
   doc.link(250 * mm, 1345 * mm, 1430 * mm, 50 * mm, { url: certificateUrl(cert.code) });

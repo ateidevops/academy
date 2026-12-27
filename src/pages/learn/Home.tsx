@@ -23,7 +23,7 @@ export default function Home() {
   const { program, courses, exercises, programProgress } = useLearning();
 
   useEffect(() => {
-    document.title = "Home | Atei DevOps Academy";
+    document.title = "Home | Atei Devops Academy";
   }, []);
 
   const inProgress = [program, ...courses].filter((i) => i.started && i.pct < 100).slice(0, ROW);
@@ -53,7 +53,7 @@ export default function Home() {
           <section className="grid gap-10 border-b border-border pb-12 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
             <div className="min-w-0">
               <h1 className={pageTitle}>{firstName ? `Hi, ${firstName}!` : "Hi there!"}</h1>
-              <p className="mt-6 max-w-xl leading-7">Welcome to Atei DevOps Academy. Ask a question to get an answer from our lessons and find the course that teaches it.</p>
+              <p className="mt-6 max-w-xl leading-7">Welcome to Atei Devops Academy. Ask a question to get an answer from our lessons and find the course that teaches it.</p>
               <p className="mt-4">What would you like to learn?</p>
               <Finder />
             </div>

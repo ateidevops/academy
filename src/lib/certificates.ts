@@ -8,7 +8,7 @@ export type VerifiedCertificate = Database["public"]["Functions"]["verify_certif
 /** What gets printed on a certificate. Satisfied by both of the types above. */
 export type CertificateDetails = Pick<CertificateRow, "code" | "kind" | "title" | "summary" | "recipient_name" | "issued_at">;
 
-const ISSUER = "Atei DevOps Academy";
+const ISSUER = "Atei Devops Academy";
 
 /** Set VITE_SITE_URL to the live domain so certificates issued from a preview still point to the real site. */
 export const certificateUrl = (code: string) =>

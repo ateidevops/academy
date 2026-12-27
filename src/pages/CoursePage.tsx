@@ -104,7 +104,7 @@ function Course({ course, next }: { course: CourseSection; next?: CourseSection 
   };
 
   useEffect(() => {
-    document.title = `${course.title} | Atei DevOps Academy`;
+    document.title = `${course.title} | Atei Devops Academy`;
   }, [course.title]);
 
   // Opening a course puts it in My learning, and opening a case study counts as reading it.

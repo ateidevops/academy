@@ -23,7 +23,7 @@ export default function Program() {
   const { hash } = useLocation();
 
   useEffect(() => {
-    document.title = "12-week program | Atei DevOps Academy";
+    document.title = "12-week program | Atei Devops Academy";
     if (hash === "#certificate") document.getElementById("certificate")?.scrollIntoView();
     else window.scrollTo({ top: 0, behavior: "instant" });
   }, [hash]);
