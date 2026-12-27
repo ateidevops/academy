@@ -10,7 +10,7 @@ If you create the Supabase database from Vercel's Supabase integration, use this
 3. In the Vercel project, under **Settings → Environment Variables**, add `ACADEMY_DATABASE` with the value `vercel` for **Preview** only. Redeploy a preview, then sign up and sign in there.
 4. When that works, add the same variable for **Production** and redeploy. This is the step that moves the live site.
 
-Don't turn on **Deploy to production** in Supabase's GitHub integration. The tables were created with `setup.sql`, so Supabase has no record of the files in `supabase/migrations`. It tries to run them again on every merge and stops with `relation "profiles" already exists`.
+Create the tables one way only. If Supabase's GitHub integration has **Deploy to production** on, every merge to `main` runs the new files in `supabase/migrations`, and you don't need `setup.sql`. If you ran `setup.sql` yourself, leave **Deploy to production** off, because Supabase would try to create the same tables again and stop with `relation "profiles" already exists`.
 
 To go back, delete `ACADEMY_DATABASE` and redeploy. The site then uses the database in `.env` again.
 
