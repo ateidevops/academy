@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import AssignedLearners from "@/components/admin/AssignedLearners";
+import StagesPanel from "@/components/admin/StagesPanel";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { Badge, ConfirmDialog, Empty, field, formatDay, LoadError, Loading, SearchBox, smallButton, type Confirmation } from "@/components/admin/parts";
 import { panel, primaryButton, secondaryButton, textLink } from "@/components/learn/styles";
@@ -7,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useAdminChange, useApplications, usePeople } from "@/hooks/useAdminData";
 import { useAuth } from "@/hooks/useAuth";
 import { useRole } from "@/hooks/useRole";
-import { reviewEntry } from "@/lib/admin";
+import { reviewEntry, sendStageEmail } from "@/lib/admin";
 import { CATEGORIES, CORE, entryProgress, findCertification, formatDate, renewal } from "@/lib/certifications";
 import type { EntryApplication, EntryStatus } from "@/lib/entry";
 import { isWebLink } from "@/lib/programProgress";
@@ -44,9 +46,17 @@ export default function EntryView() {
   const approve = (a: EntryApplication) =>
     setAsk({
       title: `Approve ${a.applicant_name}?`,
-      body: "They get the Atei Devops Ready badge. Approve only after you've opened the proof links and seen their name on each certificate.",
+      body: a.approved_at ? "They keep the Atei Devops Ready badge and their stage. Approve only after you've opened the proof links and seen their name on each certificate." : "They get the Atei Devops Ready badge and an email. Approve only after you've opened the proof links and seen their name on each certificate.",
       action: "Approve",
-      run: () => change.mutate({ run: () => reviewEntry(a.user_id, a.version, true), done: `${a.applicant_name} is Atei Devops Ready` }),
+      run: () =>
+        change.mutate({
+          run: async () => {
+            await reviewEntry(a.user_id, a.version, true);
+            // This sends nothing if they already had the email about their current stage.
+            await sendStageEmail(a.user_id).catch((error: Error) => toast.warning(error.message));
+          },
+          done: `${a.applicant_name} is Atei Devops Ready`,
+        }),
     });
 
   return (
@@ -124,6 +134,7 @@ export default function EntryView() {
           </DialogContent>
         </Dialog>
       </section>
+      <StagesPanel applications={data} />
     </div>
   );
 }
