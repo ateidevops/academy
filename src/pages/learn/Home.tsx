@@ -7,7 +7,7 @@ import { MotifArt, type Motif } from "@/components/learn/CourseArt";
 import { ItemGrid } from "@/components/learn/ItemCard";
 import { pageTitle, textLink } from "@/components/learn/styles";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useEntry } from "@/hooks/useEntry";
+import { useEntry, useEntryAccess } from "@/hooks/useEntry";
 import { useLearnerName } from "@/hooks/useLearnerName";
 import { useLearning } from "@/hooks/useLearning";
 import { askAcademy } from "@/lib/askAcademy";
@@ -22,7 +22,8 @@ const tab =
 
 export default function Home() {
   const { firstName } = useLearnerName();
-  const { held } = useEntry();
+  const { held, application } = useEntry();
+  const { isInvited, canOpen } = useEntryAccess();
   const { program, courses, exercises, programProgress } = useLearning();
 
   useEffect(() => {
@@ -63,7 +64,16 @@ export default function Home() {
             <HeroArt />
           </section>
 
-          {held.data && <div className="mt-8 empty:hidden"><RenewalNotice held={held.data} link /></div>}
+          {isInvited && application.data === null && (
+            <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-ink p-5 text-white">
+              <div>
+                <h2 className="text-lg font-bold">You've been chosen to apply to Atei Devops</h2>
+                <p className="mt-1 text-sm text-white/85">See the certifications you need, keep track of yours and send them in.</p>
+              </div>
+              <Link to="/certifications" className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-ink hover:bg-white/90 focus-visible:outline-white">See the certifications</Link>
+            </section>
+          )}
+          {canOpen && held.data && <div className="mt-8 empty:hidden"><RenewalNotice held={held.data} link /></div>}
 
           {inProgress.length > 0 && (
             <section className="pt-12">

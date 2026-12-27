@@ -94,6 +94,19 @@ export const resetCourse = async (id: string) => check((await supabase.rpc("admi
 export const setCertificateWithdrawn = async (code: string, withdrawn: boolean) => check((await supabase.rpc("admin_set_certificate_withdrawn", { _code: code, _withdrawn: withdrawn })).error);
 export const renameCertificate = async (code: string, name: string) => check((await supabase.rpc("admin_rename_certificate", { _code: code, _name: name })).error);
 
+export type Invitation = Database["public"]["Tables"]["entry_invitations"]["Row"];
+
+export async function fetchInvitations(): Promise<Invitation[]> {
+  const all: Invitation[] = [];
+  for (;;) {
+    const { data, error } = await supabase.from("entry_invitations").select("*").order("invited_at", { ascending: false }).order("user_id").range(all.length, all.length + PAGE - 1);
+    check(error);
+    all.push(...data);
+    if (data.length < PAGE) return all;
+  }
+}
+export const setInvited = async (userId: string, invited: boolean) => check((await supabase.rpc("admin_set_entry_invitation", { _user_id: userId, _invited: invited })).error);
+
 /** Fails if the learner sent a newer version than the one that was looked at. */
 export const reviewEntry = async (userId: string, version: number, approve: boolean, note?: string) =>
   check((await supabase.rpc("admin_review_entry", { _user_id: userId, _version: version, _approve: approve, _note: note })).error);
@@ -113,6 +126,8 @@ export function describeActivity(a: Pick<ActivityRow, "action" | "subject" | "de
     case "certificate_withdraw": return `withdrew certificate ${a.subject} (${a.detail})`;
     case "certificate_restore": return `restored certificate ${a.subject} (${a.detail})`;
     case "certificate_rename": return `changed the name on certificate ${a.subject}: ${a.detail}`;
+    case "entry_invite": return `assigned the certifications to ${a.subject}`;
+    case "entry_uninvite": return `took the certifications back from ${a.subject}`;
     case "entry_approve": return `approved the certifications of ${a.subject}`;
     case "entry_pending": return `marked the certifications of ${a.subject} as pending`;
     default: return `${a.action} ${a.subject}`;

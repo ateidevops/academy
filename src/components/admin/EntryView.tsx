@@ -1,4 +1,5 @@
 import { useState } from "react";
+import AssignedLearners from "@/components/admin/AssignedLearners";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { Badge, ConfirmDialog, Empty, field, formatDay, LoadError, Loading, SearchBox, smallButton, type Confirmation } from "@/components/admin/parts";
 import { panel, primaryButton, secondaryButton, textLink } from "@/components/learn/styles";
@@ -49,78 +50,81 @@ export default function EntryView() {
     });
 
   return (
-    <section>
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="mr-auto">
-          <h2 className="text-xl font-bold">{waiting === 0 ? "Nothing to review" : `${waiting} to review`}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Learners can send their list only when it meets every entry rule.{!isSuperAdmin && " Only a super admin can approve one."}</p>
+    <div className="space-y-10">
+      <AssignedLearners applications={data} />
+      <section>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="mr-auto">
+            <h2 className="text-xl font-bold">{waiting === 0 ? "No lists to review" : `${waiting} ${waiting === 1 ? "list" : "lists"} to review`}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Learners can send their list only when it meets every entry rule.{!isSuperAdmin && " Only a super admin can approve one."}</p>
+          </div>
+          <SearchBox value={query} onChange={setQuery} label="Search by name or email" />
         </div>
-        <SearchBox value={query} onChange={setQuery} label="Search by name or email" />
-      </div>
-      <div className="mt-5">
-        {shown.length === 0 ? (
-          <Empty>{data.length === 0 ? "Nobody has sent in their certifications yet." : "Nobody matches."}</Empty>
-        ) : (
-          <ul className={cn(panel, "divide-y divide-border")}>
-            {shown.map((a) => {
-              const isOpen = open === a.user_id;
-              const old = a.items.filter((i) => renewal(i.earned_on) === "old").length;
-              return (
-                <li key={a.user_id}>
-                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 text-sm">
-                    <div className="min-w-0 flex-1 basis-64">
-                      <p className="text-base font-semibold">{a.applicant_name} <Badge tone={LABELS[a.status].tone}>{LABELS[a.status].label}</Badge> {a.status === "submitted" && a.approved_at && <Badge tone="blue">Approved before</Badge>} {old > 0 && <Badge tone="red">{old} to renew</Badge>}</p>
-                      <p className="mt-0.5 break-words text-muted-foreground">{emails.get(a.user_id)}</p>
+        <div className="mt-5">
+          {shown.length === 0 ? (
+            <Empty>{data.length === 0 ? "Nobody has sent in their certifications yet." : "Nobody matches."}</Empty>
+          ) : (
+            <ul className={cn(panel, "divide-y divide-border")}>
+              {shown.map((a) => {
+                const isOpen = open === a.user_id;
+                const old = a.items.filter((i) => renewal(i.earned_on) === "old").length;
+                return (
+                  <li key={a.user_id}>
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 text-sm">
+                      <div className="min-w-0 flex-1 basis-64">
+                        <p className="text-base font-semibold">{a.applicant_name} <Badge tone={LABELS[a.status].tone}>{LABELS[a.status].label}</Badge> {a.status === "submitted" && a.approved_at && <Badge tone="blue">Approved before</Badge>} {old > 0 && <Badge tone="red">{old} to renew</Badge>}</p>
+                        <p className="mt-0.5 break-words text-muted-foreground">{emails.get(a.user_id)}</p>
+                      </div>
+                      <p>{a.items.length} certificates, sent {formatDay(a.submitted_at)}</p>
+                      <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : a.user_id)} className={smallButton} aria-label={`Certificates of ${a.applicant_name}`}>
+                        Certificates <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} aria-hidden="true" />
+                      </button>
                     </div>
-                    <p>{a.items.length} certificates, sent {formatDay(a.submitted_at)}</p>
-                    <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : a.user_id)} className={smallButton} aria-label={`Certificates of ${a.applicant_name}`}>
-                      Certificates <ChevronDown className={cn("h-4 w-4 transition-transform", isOpen && "rotate-180")} aria-hidden="true" />
-                    </button>
-                  </div>
-                  {isOpen && (
-                    <div className="border-t border-border bg-secondary/50 px-5 py-5 text-sm">
-                      <Details application={a} />
-                      {isSuperAdmin && a.user_id !== user?.id && (
-                        <div className="mt-5 flex flex-wrap gap-3">
-                          {a.status !== "approved" && <button type="button" disabled={change.isPending} onClick={() => approve(a)} className={primaryButton}>Approve</button>}
-                          <button type="button" disabled={change.isPending} onClick={() => setHolding(a)} className={secondaryButton}>{a.status === "pending" ? "Change the note" : "Mark as pending"}</button>
-                        </div>
-                      )}
-                      {isSuperAdmin && a.user_id === user?.id && <p className="mt-5 font-semibold">This is your own list. Another super admin has to review it.</p>}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-      <ConfirmDialog ask={ask} close={() => setAsk(null)} />
-      <Dialog open={Boolean(holding)} onOpenChange={(o) => !o && setHolding(null)}>
-        <DialogContent>
-          {holding && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const note = String(new FormData(e.currentTarget).get("note")).trim();
-                if (note) change.mutate({ run: () => reviewEntry(holding.user_id, holding.version, false, note), done: "Marked as pending" }, { onSuccess: () => setHolding(null) });
-              }}
-            >
-              <DialogHeader>
-                <DialogTitle>Mark {holding.applicant_name} as pending</DialogTitle>
-                <DialogDescription>They'll see your note on their list and can send it again.{holding.approved_at && " They lose the Atei Devops Ready badge until you approve them again."}</DialogDescription>
-              </DialogHeader>
-              <label htmlFor="entry-note" className="mt-5 block text-sm font-semibold">What needs fixing?</label>
-              <textarea id="entry-note" name="note" rows={4} required maxLength={1000} defaultValue={holding.note ?? ""} placeholder="For example, the GA4 link doesn't show your name." className={cn(field, "mt-1.5")} />
-              <div className="mt-6 flex justify-end gap-3">
-                <button type="button" onClick={() => setHolding(null)} className={secondaryButton}>Cancel</button>
-                <button type="submit" disabled={change.isPending} className={primaryButton}>Mark as pending</button>
-              </div>
-            </form>
+                    {isOpen && (
+                      <div className="border-t border-border bg-secondary/50 px-5 py-5 text-sm">
+                        <Details application={a} />
+                        {isSuperAdmin && a.user_id !== user?.id && (
+                          <div className="mt-5 flex flex-wrap gap-3">
+                            {a.status !== "approved" && <button type="button" disabled={change.isPending} onClick={() => approve(a)} className={primaryButton}>Approve</button>}
+                            <button type="button" disabled={change.isPending} onClick={() => setHolding(a)} className={secondaryButton}>{a.status === "pending" ? "Change the note" : "Mark as pending"}</button>
+                          </div>
+                        )}
+                        {isSuperAdmin && a.user_id === user?.id && <p className="mt-5 font-semibold">This is your own list. Another super admin has to review it.</p>}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           )}
-        </DialogContent>
-      </Dialog>
-    </section>
+        </div>
+        <ConfirmDialog ask={ask} close={() => setAsk(null)} />
+        <Dialog open={Boolean(holding)} onOpenChange={(o) => !o && setHolding(null)}>
+          <DialogContent>
+            {holding && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const note = String(new FormData(e.currentTarget).get("note")).trim();
+                  if (note) change.mutate({ run: () => reviewEntry(holding.user_id, holding.version, false, note), done: "Marked as pending" }, { onSuccess: () => setHolding(null) });
+                }}
+              >
+                <DialogHeader>
+                  <DialogTitle>Mark {holding.applicant_name} as pending</DialogTitle>
+                  <DialogDescription>They'll see your note on their list and can send it again.{holding.approved_at && " They lose the Atei Devops Ready badge until you approve them again."}</DialogDescription>
+                </DialogHeader>
+                <label htmlFor="entry-note" className="mt-5 block text-sm font-semibold">What needs fixing?</label>
+                <textarea id="entry-note" name="note" rows={4} required maxLength={1000} defaultValue={holding.note ?? ""} placeholder="For example, the GA4 link doesn't show your name." className={cn(field, "mt-1.5")} />
+                <div className="mt-6 flex justify-end gap-3">
+                  <button type="button" onClick={() => setHolding(null)} className={secondaryButton}>Cancel</button>
+                  <button type="submit" disabled={change.isPending} className={primaryButton}>Mark as pending</button>
+                </div>
+              </form>
+            )}
+          </DialogContent>
+        </Dialog>
+      </section>
+    </div>
   );
 }
 

@@ -17,7 +17,7 @@ const SECTIONS = [
   { slug: "", label: "Overview", view: OverviewView },
   { slug: "learners", label: "Learners", view: LearnersView },
   { slug: "certificates", label: "Certificates", view: CertificatesView },
-  { slug: "entry", label: "Entry reviews", view: EntryView },
+  { slug: "entry", label: "Joining Atei Devops", view: EntryView },
   { slug: "courses", label: "Courses", view: CoursesView, superOnly: true },
   { slug: "team", label: "Team", view: TeamView, superOnly: true },
   { slug: "activity", label: "Activity log", view: ActivityView, superOnly: true },

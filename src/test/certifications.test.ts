@@ -14,6 +14,10 @@ describe("certification curriculum", () => {
     for (const { id } of CATEGORIES) expect(CERTIFICATIONS.filter((c) => c.categories.includes(id))).toHaveLength(5);
   });
 
+  it("keeps the invitation rules in the setup script", () => {
+    expect(readFileSync("supabase/setup.sql", "utf8")).toContain(readFileSync("supabase/migrations/20261227234500_entry_invitations.sql", "utf8"));
+  });
+
   it("matches the rows in the database migration and the setup script", () => {
     const rows = CERTIFICATIONS.map((c) => `  ('${c.id}', '${c.name.replace(/'/g, "''")}', '{${c.categories.join(",")}}', ${Boolean(c.core)})`).join(",\n") + ";";
     const migration = readFileSync("supabase/migrations/20261227230000_entry_certifications.sql", "utf8");
