@@ -4,10 +4,11 @@ import { ArrowRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { useToast } from "@/hooks/use-toast";
+import { CONTACT_EMAIL, CONTACT_PHONE, WHATSAPP_URL } from "@/lib/contact";
 
 const CHANNELS = [
-  { icon: Mail, title: "Email", value: "hello@ateiacademy.example", note: "Best for course and curriculum questions" },
-  { icon: Phone, title: "Phone / WhatsApp", value: "+254 700 000 000", note: "Weekdays, 9am – 5pm EAT" },
+  { icon: Mail, title: "Email", value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}`, note: "Best for course and curriculum questions" },
+  { icon: Phone, title: "Phone / WhatsApp", value: CONTACT_PHONE, href: WHATSAPP_URL, note: "Weekdays, 9am – 5pm EAT" },
   { icon: MapPin, title: "Location", value: "Nairobi, Kenya", note: "Cohorts run online; meetups announced to members" },
   { icon: Clock, title: "Response time", value: "Within 1 business day", note: "Cohort members get priority support" },
 ];
@@ -20,11 +21,13 @@ export default function Contact() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    // The visitor's own email app sends the message, so the form keeps its text in case no app opens.
+    const body = `${form.message}\n\n${form.name}\n${form.email}`;
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(form.topic)}&body=${encodeURIComponent(body)}`;
     toast({
-      title: "Message noted",
-      description: "This form isn't wired to an inbox yet — once a contact email is set up, messages will be delivered there.",
+      title: "Finish in your email app",
+      description: `Your message is ready there. Press send to reach us. If nothing opened, write to ${CONTACT_EMAIL}.`,
     });
-    setForm({ name: "", email: "", topic: TOPICS[0], message: "" });
   };
 
   const input =
@@ -50,7 +53,13 @@ export default function Contact() {
             <div key={c.title} className="bg-card border border-border rounded-xl p-5">
               <c.icon className="w-5 h-5 text-primary" />
               <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mt-3">{c.title}</p>
-              <p className="font-medium text-sm mt-1">{c.value}</p>
+              <p className="font-medium text-sm mt-1 break-words">
+                {c.href ? (
+                  <a href={c.href} className="underline underline-offset-4 transition-colors hover:text-primary">{c.value}</a>
+                ) : (
+                  c.value
+                )}
+              </p>
               <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">{c.note}</p>
             </div>
           ))}

@@ -1,4 +1,6 @@
 // Used by the functions in api/, which run on Vercel. Relative imports there need the .js ending.
+import { CONTACT_EMAIL, CONTACT_PHONE } from "./contact.js";
+
 export const SITE = "https://academy.ateidevops.co.ke";
 
 export interface EmailContent {
@@ -18,6 +20,7 @@ export interface WeeklyReminder {
 }
 
 const PROGRAM_WEEKS = 12;
+const QUESTIONS = `Questions? ${CONTACT_EMAIL} or call / WhatsApp ${CONTACT_PHONE}`;
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const greeting = (name: string) => {
   const first = name.trim().split(/\s+/)[0].slice(0, 40);
@@ -55,7 +58,8 @@ function layout({ preview, body, button, footer }: { preview: string; body: stri
                 <td style="padding-left:8px;font-size:18px;font-weight:700;color:#1B1340">Atei Devops Academy</td>
               </tr>
             </table>
-            Nairobi, Kenya<br><br>
+            Nairobi, Kenya<br>
+            Questions? <a href="mailto:${CONTACT_EMAIL}" style="color:#4B2BFF">${CONTACT_EMAIL}</a> or call / WhatsApp ${CONTACT_PHONE}<br><br>
             ${footer}
           </td>
         </tr>
@@ -91,6 +95,8 @@ So, let's get started!
 
 Warmly,
 The Atei Devops Academy team
+
+${QUESTIONS}
 
 Email preferences: ${SITE}/app/profile#emails`;
   const html = layout({
@@ -142,7 +148,7 @@ export function buildWeeklyReminder(learner: WeeklyReminder): EmailContent & { h
   ];
   return {
     subject: "[Atei Devops Academy] Reminder to do this week's lesson",
-    text: [hello, ...lines, `${label}: ${SITE}${path}`, `Email preferences: ${SITE}/app/profile#emails\nStop weekly reminders: ${stop}`].join("\n\n"),
+    text: [hello, ...lines, `${label}: ${SITE}${path}`, QUESTIONS, `Email preferences: ${SITE}/app/profile#emails\nStop weekly reminders: ${stop}`].join("\n\n"),
     html: layout({
       preview: "One lesson before Sunday ends keeps you moving.",
       body: [hello, ...lines].map((line) => p(escape(line))).join("\n            "),
