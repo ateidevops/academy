@@ -69,7 +69,7 @@ export default function ResetPassword() {
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-card pop-sm">
             <img src={logo} alt="" className="h-8 w-8 object-contain" />
           </span>
-          <span className="font-display text-lg font-extrabold">Atei DevOps Academy</span>
+          <span className="font-display text-lg font-extrabold">Atei Devops Academy</span>
         </Link>
 
         <span className="mt-8 flex h-12 w-12 items-center justify-center rounded-2xl bg-pop-yellow pop-sm">

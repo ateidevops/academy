@@ -22,7 +22,7 @@ export default function ProgramWeekPage() {
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     else window.scrollTo({ top: 0, behavior: "instant" });
-    if (week) document.title = `Week ${week.week}: ${week.title} | Atei DevOps Academy`;
+    if (week) document.title = `Week ${week.week}: ${week.title} | Atei Devops Academy`;
   }, [week, hash]);
 
   if (!week) {

@@ -23,7 +23,7 @@ export default function CertificatePage() {
   });
 
   useEffect(() => {
-    document.title = cert ? `${cert.recipient_name}: ${cert.title} certificate` : "Check a certificate | Atei DevOps Academy";
+    document.title = cert ? `${cert.recipient_name}: ${cert.title} certificate` : "Check a certificate | Atei Devops Academy";
   }, [cert]);
 
   const copyLink = async () => {
@@ -48,11 +48,11 @@ export default function CertificatePage() {
           </Notice>
         ) : !cert ? (
           <Notice icon={SearchX} title="No certificate has this number">
-            <p>Check that the link or number <strong className="text-foreground">{code}</strong> was copied in full. If it was, Atei DevOps Academy did not issue this certificate.</p>
+            <p>Check that the link or number <strong className="text-foreground">{code}</strong> was copied in full. If it was, Atei Devops Academy did not issue this certificate.</p>
           </Notice>
         ) : cert.revoked ? (
           <Notice icon={ShieldAlert} title="This certificate has been withdrawn">
-            <p>Certificate {cert.code} was issued by Atei DevOps Academy but is no longer valid. <Link to="/contact" className="font-semibold text-primary underline">Contact the academy</Link> with any questions.</p>
+            <p>Certificate {cert.code} was issued by Atei Devops Academy but is no longer valid. <Link to="/contact" className="font-semibold text-primary underline">Contact the academy</Link> with any questions.</p>
           </Notice>
         ) : (
           <>
@@ -63,7 +63,7 @@ export default function CertificatePage() {
                   {cert.is_owner ? "Well done. This one's yours." : "This certificate is genuine"}
                 </h1>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                  Atei DevOps Academy issued it to <strong className="text-foreground">{cert.recipient_name}</strong> on {formatIssued(cert.issued_at)} for completing{" "}
+                  Atei Devops Academy issued it to <strong className="text-foreground">{cert.recipient_name}</strong> on {formatIssued(cert.issued_at)} for completing{" "}
                   <strong className="text-foreground">{cert.title}</strong>.
                 </p>
               </div>

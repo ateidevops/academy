@@ -29,7 +29,7 @@ export default function About() {
             We teach marketing the way it is <span className="text-gradient-gold">actually practised</span>
           </h1>
           <p className="mt-5 text-muted-foreground text-sm sm:text-base leading-relaxed">
-            Atei DevOps Academy exists because most marketing training stops at theory. Ours is built around a career
+            Atei Devops Academy exists because most marketing training stops at theory. Ours is built around a career
             path: you learn a concept, apply it the same week, record the result, and move one step closer to leading a
             marketing team.
           </p>

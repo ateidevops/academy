@@ -1,4 +1,4 @@
-# Atei DevOps Academy: single-page app routing for Apache / LiteSpeed hosting.
+# Atei Devops Academy: single-page app routing for Apache / LiteSpeed hosting.
 # Real files (JS, CSS, images) are served as is; every other path, such as
 # /auth or /certificate/ABC123, loads index.html so the app can open that page.
 Options -MultiViews

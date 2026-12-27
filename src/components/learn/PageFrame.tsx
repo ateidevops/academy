@@ -4,7 +4,7 @@ import { pageTitle } from "@/components/learn/styles";
 /** Heading, one line of help and an optional button, as on every tab of the learner area. */
 export default function PageFrame({ title, intro, action, children }: { title: string; intro?: ReactNode; action?: ReactNode; children: ReactNode }) {
   useEffect(() => {
-    document.title = `${title} | Atei DevOps Academy`;
+    document.title = `${title} | Atei Devops Academy`;
   }, [title]);
 
   return (

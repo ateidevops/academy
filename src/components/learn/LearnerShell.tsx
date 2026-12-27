@@ -94,7 +94,7 @@ export default function LearnerShell({ children }: { children: ReactNode }) {
         <div className="border-b border-border bg-card">
           <div className="mx-auto flex max-w-[1320px] flex-col px-4 sm:px-6 xl:flex-row xl:items-end xl:gap-6">
             <Link to="/app" className="whitespace-nowrap pt-3 font-display text-lg font-extrabold tracking-tight text-primary xl:pb-4 xl:pt-4">
-              Atei DevOps <span className="font-semibold">Academy</span>
+              Atei Devops <span className="font-semibold">Academy</span>
             </Link>
             <nav ref={tabs} aria-label="Academy" className="relative -mx-4 flex overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
               {TABS.map((t) => (

@@ -28,7 +28,7 @@ export default function SiteHeader() {
             <img src={logo} alt="" className="h-8 w-8 object-contain" />
           </span>
           <span className="leading-tight">
-            <span className="block font-display text-base font-extrabold tracking-tight">Atei DevOps Academy</span>
+            <span className="block font-display text-base font-extrabold tracking-tight">Atei Devops Academy</span>
             <span className="block text-[11px] text-muted-foreground">School of advertising &amp; marketing</span>
           </span>
         </Link>

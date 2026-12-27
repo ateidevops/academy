@@ -13,7 +13,7 @@ export default function SiteFooter() {
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-background">
               <img src={logo} alt="" className="h-8 w-8 object-contain" />
             </span>
-            <p className="font-display text-lg font-extrabold">Atei DevOps Academy</p>
+            <p className="font-display text-lg font-extrabold">Atei Devops Academy</p>
           </div>
           <p className="mt-4 max-w-xs text-sm leading-6 text-background/70">
             A school of advertising and marketing. You learn by making real campaigns, and leave with a portfolio and certificates to prove it.
@@ -53,7 +53,7 @@ export default function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-background/15 py-6 text-center text-xs text-background/60">
-        © {new Date().getFullYear()} Atei DevOps Academy
+        © {new Date().getFullYear()} Atei Devops Academy
       </div>
     </footer>
   );

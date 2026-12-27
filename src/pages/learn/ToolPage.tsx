@@ -32,7 +32,7 @@ export default function ToolPage() {
   const current = TOOLS.find((t) => t.slug === tool);
 
   useEffect(() => {
-    if (current) document.title = `${current.label} | Atei DevOps Academy`;
+    if (current) document.title = `${current.label} | Atei Devops Academy`;
   }, [current]);
 
   if (!current) return <Navigate to="/app" replace />;
