@@ -1,8 +1,9 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
+import { courseProblem } from "@/lib/admin";
 import { courseCompletion, emptyProgress } from "@/lib/courseProgress";
 import { CERTIFICATE_CATALOG } from "@/lib/certificateCatalog";
 import { BUILTIN_MODULES } from "@/lib/moduleRegistry";
@@ -17,13 +18,25 @@ const finishedWeek = (quizBest = 4): WeekProgress => ({
 });
 
 describe("certificate catalog", () => {
-  it("matches the rows seeded in the database migration", () => {
-    const sql = readFileSync("supabase/migrations/20261224180000_certificates.sql", "utf8");
+  const migrations = readdirSync("supabase/migrations").sort().map((f) => readFileSync(`supabase/migrations/${f}`, "utf8")).join("\n");
+  const setup = readFileSync("supabase/setup.sql", "utf8");
+
+  it.each([["the database migrations", migrations], ["setup.sql", setup]])("matches the rows seeded in %s", (_, sql) => {
     const quote = (s: string) => `'${s.replace(/'/g, "''")}'`;
     for (const c of CERTIFICATE_CATALOG) {
       expect(sql).toContain(`(${[c.id, c.kind, c.title, c.summary].map(quote).join(", ")}, ${c.terms}, ${c.cases}, ${c.quiz})`);
     }
     expect(sql.match(/^ {2}\('.*', '(course|program)', /gm)).toHaveLength(CERTIFICATE_CATALOG.length);
+  });
+});
+
+describe("built-in courses", () => {
+  it.each(BUILTIN_MODULES.map((m) => [m.id, m] as const))("%s has no gaps the course editor would refuse", (_, course) => {
+    expect(courseProblem(course)).toBeUndefined();
+  });
+
+  it("have different ids", () => {
+    expect(new Set(BUILTIN_MODULES.map((m) => m.id)).size).toBe(BUILTIN_MODULES.length);
   });
 });
 

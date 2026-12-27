@@ -32,7 +32,7 @@ const PLANS = [
     name: "Starter",
     price: "Free",
     note: "forever",
-    features: ["All 7 specialization courses", "Flashcards and self-marked quizzes", "Daily execution plan and streaks", "Progress saved to your account"],
+    features: ["All specialization courses", "Flashcards and self-marked quizzes", "Daily execution plan and streaks", "Progress saved to your account"],
     cta: "Start learning",
     highlight: false,
   },

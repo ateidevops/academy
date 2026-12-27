@@ -109,7 +109,7 @@ Test big differences first: offer, angle and format. Button colours come much la
       { q: "An ad has a strong CTR but almost no one buys. Where should you look first?", options: ["The ad image", "The CPM", "The landing page, price and trust", "The logo"], correct: 2, why: "The ad is doing its job. People lose interest after the click.", lesson: 2 },
       { q: "Which platform best reaches people already searching for a plumber?", options: ["Spotify", "Google Search", "TikTok", "LinkedIn"], correct: 1, why: "Search captures existing demand at the moment it appears.", lesson: 0 },
     ],
-    goDeeper: ["growth-performance", "advanced"],
+    goDeeper: ["ecommerce-retail-ads", "programmatic-advertising", "growth-performance"],
   },
   {
     week: 10,
