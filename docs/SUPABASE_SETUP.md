@@ -67,16 +67,16 @@ In **Authentication → URL Configuration**:
   - `http://localhost:8080/**` for local development
 
 ### Email verification
-New accounts open only after the learner clicks the link in their confirmation email. That link lands on `/auth/confirm`, which signs them in and opens the dashboard. If the link has expired, the page lets them send a new one, and so does the sign-in page.
+New accounts open only after the learner types the code from their confirmation email. Password resets work the same way. The code appears in the email only after you paste in the templates below. Until then, Supabase sends a link, which still works through `/auth/confirm` and `/reset-password`.
 
 1. **Authentication → Sign In / Providers → Email**: turn **Confirm email** on.
-2. Connect Resend, as described below. Supabase's built-in sender only delivers to the email addresses of your Supabase team members and sends very few emails an hour, so students won't receive their links without this.
+2. Connect Resend, as described below. Supabase's built-in sender only delivers to the email addresses of your Supabase team members and sends very few emails an hour, so students won't receive their codes without this.
 3. **Authentication → Emails → Templates**: paste in the emails in the academy's look.
 
    | Template | Subject | File |
    | --- | --- | --- |
-   | Confirm signup | `Confirm your email for Atei DevOps Academy` | `supabase/templates/confirm-signup.html` |
-   | Reset password | `Reset your Atei DevOps Academy password` | `supabase/templates/reset-password.html` |
+   | Confirm signup | `Your Atei DevOps Academy code` | `supabase/templates/confirm-signup.html` |
+   | Reset password | `Your password reset code` | `supabase/templates/reset-password.html` |
 
 ### Sending email with Resend
 You need a domain you own. A `vercel.app` or `workers.dev` address can't send email.

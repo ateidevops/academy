@@ -1,0 +1,78 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const auth = vi.hoisted(() => ({
+  signUp: vi.fn(),
+  verifyOtp: vi.fn(),
+  resetPasswordForEmail: vi.fn(),
+  getSession: async () => ({ data: { session: null } }),
+  notify: (_event: string, _session: unknown) => {},
+  onAuthStateChange(callback: (event: string, session: unknown) => void) {
+    auth.notify = callback;
+    return { data: { subscription: { unsubscribe() {} } } };
+  },
+}));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth } }));
+
+import { AuthProvider } from "@/hooks/useAuth";
+import AuthPage from "@/pages/Auth";
+
+const show = () =>
+  render(
+    <MemoryRouter initialEntries={["/auth"]}>
+      <AuthProvider>
+      <Routes>
+        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/app" element={<p>Dashboard</p>} />
+        <Route path="/reset-password" element={<p>New password page</p>} />
+      </Routes>
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+/** Like Supabase: a correct code signs the learner in before the call returns. */
+const signsIn = async () => {
+  auth.notify("SIGNED_IN", { user: { email: "ann@example.com", email_confirmed_at: "2026-12-27" } });
+  return { error: null };
+};
+
+describe("email codes", () => {
+  beforeEach(() => vi.clearAllMocks());
+  afterEach(cleanup);
+
+  it("confirms a new account with the code, ignoring spaces, and opens the dashboard", async () => {
+    auth.signUp.mockResolvedValue({ data: { user: { identities: [{}] }, session: null }, error: null });
+    auth.verifyOtp.mockResolvedValueOnce({ error: { message: "Token has expired or is invalid" } }).mockImplementation(signsIn);
+    show();
+    fireEvent.click(screen.getByRole("tab", { name: "Create account" }));
+    type("Email", "Ann@example.com");
+    type("Password", "secret1");
+    type("Confirm password", "secret1");
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+
+    await screen.findByLabelText("Your code");
+    type("Your code", "1234 5678");
+    fireEvent.click(screen.getByRole("button", { name: "Open my account" }));
+    await screen.findByText(/wrong or has expired/);
+    expect(auth.verifyOtp).toHaveBeenCalledWith({ email: "ann@example.com", token: "12345678", type: "email" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Open my account" }));
+    await screen.findByText("Dashboard");
+  });
+
+  it("sends a reset code to the new password page, not the dashboard", async () => {
+    auth.resetPasswordForEmail.mockResolvedValue({ error: null });
+    auth.verifyOtp.mockImplementation(signsIn);
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Forgot password?" }));
+    type("Email", "ann@example.com");
+    fireEvent.click(screen.getByRole("button", { name: "Send code" }));
+
+    await screen.findByLabelText("Your code");
+    type("Your code", "123456");
+    fireEvent.click(screen.getByRole("button", { name: "Choose a new password" }));
+    await screen.findByText("New password page");
+    await waitFor(() => expect(auth.verifyOtp).toHaveBeenCalledWith({ email: "ann@example.com", token: "123456", type: "recovery" }));
+  });
+});

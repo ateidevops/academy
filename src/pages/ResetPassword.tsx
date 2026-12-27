@@ -62,7 +62,7 @@ export default function ResetPassword() {
         {!ready && checked ? (
           <div className="mt-4 space-y-5">
             <p className="text-base leading-7 text-muted-foreground">
-              This reset link has expired or was already used. Request a new one from the sign-in page.
+              This password reset has expired or was already used. Choose Forgot password? on the sign-in page to get a new code.
             </p>
             <Link to="/auth" className="inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground pop pop-press">
               Go to sign in
@@ -70,7 +70,7 @@ export default function ResetPassword() {
           </div>
         ) : !ready ? (
           <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Checking your reset link…
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Checking your password reset…
           </p>
         ) : (
           <form onSubmit={submit} className="mt-6 space-y-5">
