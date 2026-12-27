@@ -10,6 +10,8 @@ If you create the Supabase database from Vercel's Supabase integration, use this
 3. In the Vercel project, under **Settings → Environment Variables**, add `ACADEMY_DATABASE` with the value `vercel` for **Preview** only. Redeploy a preview, then sign up and sign in there.
 4. When that works, add the same variable for **Production** and redeploy. This is the step that moves the live site.
 
+Don't turn on **Deploy to production** in Supabase's GitHub integration. The tables were created with `setup.sql`, so Supabase has no record of the files in `supabase/migrations`. It tries to run them again on every merge and stops with `relation "profiles" already exists`.
+
 To go back, delete `ACADEMY_DATABASE` and redeploy. The site then uses the database in `.env` again.
 
 The build passes only the public URL and the publishable key to the browser. The integration also adds secret values, such as the service role key and the Postgres password. Never rename one of those to start with `VITE_`, because that would publish it.
@@ -80,7 +82,7 @@ New accounts open only after the learner clicks the link in their confirmation e
 You need a domain you own. A `vercel.app` or `workers.dev` address can't send email.
 
 1. Create an account at [resend.com](https://resend.com). Under **Domains**, add `academy.ateidevops.co.ke` and choose the Ireland (eu-west-1) region.
-2. Open the DNS settings for `ateidevops.co.ke` at the company its nameservers point to. If they are `ns1.vercel-dns.com` and `ns2.vercel-dns.com`, that is Vercel (**Domains → ateidevops.co.ke → DNS Records**). Otherwise it is usually your web host's **DNS Management** page. Records added anywhere else have no effect. Add the three records Resend shows, then click **Verify DNS Records** in Resend. They will look like this. Copy the values from Resend, because the key is unique to you:
+2. The domain's DNS is managed in Cloudflare, so records added in the web hosting panel have no effect. In Cloudflare, open **ateidevops.co.ke → DNS → Records**, add the three records Resend shows, then click **Verify DNS Records** in Resend. They will look like this. Copy the values from Resend, because the key is unique to you:
 
    | Type | Name | Value | Priority |
    | --- | --- | --- | --- |
@@ -88,7 +90,7 @@ You need a domain you own. A `vercel.app` or `workers.dev` address can't send em
    | TXT | `send.academy` | `v=spf1 include:amazonses.com ~all` | |
    | TXT | `resend._domainkey.academy` | `p=...` (long key from Resend) | |
 
-   If the DNS page asks for full names, add `.ateidevops.co.ke` to the end of each one. These are new names, so they don't replace the records for your website or your normal mailbox.
+   Enter the names exactly as above. Cloudflare adds `.ateidevops.co.ke` itself. These are new names, so they don't replace the records for your website or your normal mailbox.
 3. In Resend, open **Settings → Integrations → Connect to Supabase**. Choose the academy's Supabase project and your domain, add an API key, set the sender to `noreply@academy.ateidevops.co.ke` with the name `Atei DevOps Academy`, and click **Configure SMTP Integration**.
 4. In Supabase, check **Authentication → Rate Limits** and raise the email limit to suit your sign-ups.
 5. Sign up on the site with an address outside your Supabase team, and check that the email arrives. Then try **Forgot password?**.
