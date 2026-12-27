@@ -3,12 +3,13 @@ import { Link } from "react-router-dom";
 import { BookOpen, Brain, ClipboardList, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCloudState } from "@/hooks/useCloudState";
-import { useModules, BUILTIN_IDS } from "@/lib/moduleRegistry";
+import { BUILTIN_MODULES, useModules } from "@/lib/moduleRegistry";
 import { CORE_SECTIONS } from "@/lib/coreSections";
-import { courseCompletion, emptyProgress, type CourseProgress } from "@/lib/courseProgress";
+import { countDone, courseCompletion, emptyProgress, type CourseProgress } from "@/lib/courseProgress";
 
 type Filter = "all" | "core" | "specialization" | "custom";
 
+const BUILTIN_IDS = new Set(BUILTIN_MODULES.map((m) => m.id));
 const CORE_IDS = new Set(CORE_SECTIONS.map((s) => s.id));
 
 export default function ModuleProgressPanel() {
@@ -27,7 +28,7 @@ export default function ModuleProgressPanel() {
           pct: courseCompletion(m, p),
           lessonsDone: p.notesRead ? 1 : 0,
           cards: m.terms.length,
-          cardsDone: Math.min(p.terms.length, m.terms.length),
+          cardsDone: countDone(p.terms, m.terms.length),
           quiz: m.quiz.length,
           quizBest: Math.min(p.quizBest, m.quiz.length),
         };

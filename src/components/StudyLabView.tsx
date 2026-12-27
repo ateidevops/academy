@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useLocalState } from "@/lib/store";
-import { BUILTIN_MODULES as SECTIONS } from "@/lib/moduleRegistry";
+import { useModules } from "@/lib/moduleRegistry";
 import { dueCards, gradeCard, limitedQueue, newCard, DEFAULT_SRS_SETTINGS, type SrsCard, type SrsSettings, type Grade } from "@/lib/srs";
 import { computeWeakAreas, type QuizAttempt, type PomodoroSession, type Certification } from "@/lib/careerData";
 import {
@@ -58,6 +58,7 @@ export default function StudyLabView() {
 /* -------------------- Spaced Repetition -------------------- */
 
 function SrsPanel() {
+  const { modules } = useModules();
   const [deck, setDeck] = useLocalState<SrsCard[]>("cmo-srs-deck", []);
   const [settings, setSettings] = useLocalState<SrsSettings>("cmo-srs-settings", DEFAULT_SRS_SETTINGS);
   const [introducedLog, setIntroducedLog] = useLocalState<{ date: string; ids: string[] }>(
@@ -75,19 +76,22 @@ function SrsPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Sync: ensure every knowledge flashcard exists in the deck
+  // Sync: ensure every knowledge flashcard exists in the deck, with the wording the course has now
   useEffect(() => {
-    const existing = new Set(deck.map((c) => c.id));
-    const additions: SrsCard[] = [];
-    SECTIONS.forEach((s) => {
+    const byId = new Map(deck.map((c) => [c.id, c]));
+    let changed = false;
+    modules.forEach((s) => {
       s.terms.forEach((t, i) => {
         const id = `${s.id}::${i}`;
-        if (!existing.has(id)) additions.push(newCard(id, s.id, t.question, t.answer));
+        const card = byId.get(id);
+        if (card && card.question === t.question && card.answer === t.answer) return;
+        byId.set(id, card ? { ...card, question: t.question, answer: t.answer } : newCard(id, s.id, t.question, t.answer));
+        changed = true;
       });
     });
-    if (additions.length > 0) setDeck([...deck, ...additions]);
+    if (changed) setDeck([...byId.values()]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [modules]);
 
   // Reset introduced-today log on new day
   const today = new Date().toISOString().split("T")[0];
@@ -138,7 +142,7 @@ function SrsPanel() {
         >
           All sections
         </button>
-        {SECTIONS.map((s) => (
+        {modules.map((s) => (
           <button
             key={s.id}
             onClick={() => setSelectedSection(s.id)}
@@ -170,7 +174,7 @@ function SrsPanel() {
         <div className="bg-card border border-border rounded-xl p-6 space-y-4">
           <div className="flex justify-between text-xs text-muted-foreground">
             <span>
-              {SECTIONS.find((s) => s.id === current.sectionId)?.title} • Reps {current.reps} • Ease {current.ease.toFixed(2)}
+              {modules.find((s) => s.id === current.sectionId)?.title} • Reps {current.reps} • Ease {current.ease.toFixed(2)}
             </span>
             <span className={cn(current.reps === 0 ? "text-primary" : "text-muted-foreground")}>
               {current.reps === 0 ? "NEW" : "REVIEW"} • {queueInfo.reviewCount} rev / {queueInfo.newCount} new queued

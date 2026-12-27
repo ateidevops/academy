@@ -14,6 +14,65 @@ export type Database = {
   }
   public: {
     Tables: {
+      academy_courses: {
+        Row: {
+          content: Json | null
+          hidden: boolean
+          id: string
+          is_custom: boolean
+          original: Json | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          content?: Json | null
+          hidden?: boolean
+          id: string
+          is_custom: boolean
+          original?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          content?: Json | null
+          hidden?: boolean
+          id?: string
+          is_custom?: boolean
+          original?: Json | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      admin_activity: {
+        Row: {
+          action: string
+          actor_email: string
+          actor_id: string | null
+          created_at: string
+          detail: string | null
+          id: number
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_email: string
+          actor_id?: string | null
+          created_at?: string
+          detail?: string | null
+          id?: never
+          subject: string
+        }
+        Update: {
+          action?: string
+          actor_email?: string
+          actor_id?: string | null
+          created_at?: string
+          detail?: string | null
+          id?: never
+          subject?: string
+        }
+        Relationships: []
+      }
       certificates: {
         Row: {
           code: string
@@ -150,6 +209,38 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_people: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      admin_rename_certificate: {
+        Args: { _code: string; _name: string }
+        Returns: undefined
+      }
+      admin_reset_course: {
+        Args: { _id: string }
+        Returns: undefined
+      }
+      admin_save_course: {
+        Args: { _content: Json; _id: string }
+        Returns: undefined
+      }
+      admin_set_certificate_withdrawn: {
+        Args: { _code: string; _withdrawn: boolean }
+        Returns: undefined
+      }
+      admin_set_course_hidden: {
+        Args: { _hidden: boolean; _id: string }
+        Returns: undefined
+      }
+      admin_set_role: {
+        Args: { _role: Database["public"]["Enums"]["app_role"]; _user_id: string }
+        Returns: undefined
+      }
+      admin_set_suspended: {
+        Args: { _suspended: boolean; _user_id: string }
+        Returns: undefined
+      }
       claim_certificate: {
         Args: { _catalog_id: string; _name: string }
         Returns: Database["public"]["Tables"]["certificates"]["Row"]
@@ -184,7 +275,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "student"
+      app_role: "admin" | "student" | "super_admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -312,7 +403,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "student"],
+      app_role: ["admin", "student", "super_admin"],
     },
   },
 } as const

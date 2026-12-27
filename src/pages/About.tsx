@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Compass, HeartHandshake, Layers, Target } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import { BUILTIN_MODULES } from "@/lib/moduleRegistry";
+import { useModules } from "@/lib/moduleRegistry";
 
 const VALUES = [
   { icon: Target, title: "Outcomes, not certificates", desc: "Every module ends in something you can show an employer or a client — a plan, a campaign teardown, a portfolio entry." },
@@ -19,6 +19,7 @@ const TIMELINE = [
 ];
 
 export default function About() {
+  const { modules } = useModules();
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <SiteHeader />
@@ -38,7 +39,7 @@ export default function About() {
         <section className="border-t border-border">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { k: `${BUILTIN_MODULES.length}`, v: "Modules in the academy" },
+              { k: `${modules.length}`, v: "Modules in the academy" },
               { k: "6", v: "Career phases" },
               { k: "20+", v: "Brand case studies" },
               { k: "100%", v: "Progress saved to your account" },

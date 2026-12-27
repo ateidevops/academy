@@ -14,10 +14,11 @@ import {
   Users,
 } from "lucide-react";
 import type { CourseSection } from "@/lib/specializationCourses";
-import { BUILTIN_MODULES } from "@/lib/moduleRegistry";
-import { SPECIALIZATION_SECTIONS } from "@/lib/specializationCourses";
+import { useModules } from "@/lib/moduleRegistry";
+import { CORE_SECTIONS } from "@/lib/coreSections";
 
-const SPECIALIZATION_IDS = new Set(SPECIALIZATION_SECTIONS.map((section) => section.id));
+// New courses count as specializations, as in the learner area.
+const CORE_IDS = new Set(CORE_SECTIONS.map((section) => section.id));
 const ARTWORK = [BookOpen, Target, Megaphone, TrendingUp, Compass, PenTool, BarChart3, Users, Lightbulb, Search];
 
 const PREVIEW_COUNT = 9;
@@ -29,6 +30,7 @@ const TRACK_FILTERS = [
 ] as const;
 
 export default function LearningCatalog() {
+  const { modules } = useModules();
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get("q") ?? "";
   const activeTrack = TRACK_FILTERS.some((filter) => filter.id === searchParams.get("track"))
@@ -37,13 +39,13 @@ export default function LearningCatalog() {
 
   const courses = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-    return BUILTIN_MODULES.filter((course) => {
-      const isSpecialization = SPECIALIZATION_IDS.has(course.id);
+    return modules.filter((course) => {
+      const isSpecialization = !CORE_IDS.has(course.id);
       const matchesTrack = activeTrack === "all" || (activeTrack === "specialization" ? isSpecialization : !isSpecialization);
       const matchesQuery = !normalizedQuery || `${course.title} ${course.description}`.toLowerCase().includes(normalizedQuery);
       return matchesTrack && matchesQuery;
     });
-  }, [activeTrack, query]);
+  }, [modules, activeTrack, query]);
 
   const updateParam = (key: string, value: string) => {
     setSearchParams((previous) => {
@@ -59,9 +61,9 @@ export default function LearningCatalog() {
   const visible = showAll || isFiltered ? courses : courses.slice(0, PREVIEW_COUNT);
 
   const counts = {
-    all: BUILTIN_MODULES.length,
-    core: BUILTIN_MODULES.length - SPECIALIZATION_IDS.size,
-    specialization: SPECIALIZATION_IDS.size,
+    all: modules.length,
+    core: modules.filter((m) => CORE_IDS.has(m.id)).length,
+    specialization: modules.filter((m) => !CORE_IDS.has(m.id)).length,
   };
 
   return (
@@ -148,7 +150,7 @@ const CARD_TONES = ["bg-pop-blue text-white", "bg-pop-yellow text-ink", "bg-pop-
 
 function CatalogCard({ course, index }: { course: CourseSection; index: number }) {
   const ArtworkIcon = ARTWORK[index % ARTWORK.length];
-  const isSpecialization = SPECIALIZATION_IDS.has(course.id);
+  const isSpecialization = !CORE_IDS.has(course.id);
   const tone = CARD_TONES[index % CARD_TONES.length];
 
   return (

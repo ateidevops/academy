@@ -8,7 +8,7 @@ import { panel, primaryButton, secondaryButton, textLink } from "@/components/le
 import { useAuth } from "@/hooks/useAuth";
 import { useCloudState } from "@/hooks/useCloudState";
 import type { QuizAttempt } from "@/lib/careerData";
-import { COURSE_STATE_KEY, courseCompletion, emptyProgress, type CourseProgress } from "@/lib/courseProgress";
+import { COURSE_STATE_KEY, countDone, courseCompletion, emptyProgress, type CourseProgress } from "@/lib/courseProgress";
 import { cardMinutes, CASE_MINUTES, courseMinutes, formatMinutes, lessonMinutes } from "@/lib/learningItems";
 import { useModules } from "@/lib/moduleRegistry";
 import { passScore } from "@/lib/passMark";
@@ -33,9 +33,9 @@ function stepsFor(course: CourseSection, p: CourseProgress): Step[] {
     steps.push({
       id: "flashcards",
       label: "Flashcards",
-      detail: `${Math.min(p.terms.length, course.terms.length)} of ${course.terms.length} turned, ${cardMinutes(course.terms.length)} minutes`,
+      detail: `${countDone(p.terms, course.terms.length)} of ${course.terms.length} turned, ${cardMinutes(course.terms.length)} minutes`,
       icon: Layers,
-      done: p.terms.length >= course.terms.length,
+      done: countDone(p.terms, course.terms.length) >= course.terms.length,
     });
   }
   course.caseStudies.forEach((c, i) => steps.push({ id: `case-${i + 1}`, label: c.title, detail: `Case study, ${CASE_MINUTES} minutes`, icon: FileText, done: p.cases.includes(i) }));
@@ -48,8 +48,11 @@ function stepsFor(course: CourseSection, p: CourseProgress): Step[] {
 
 export default function CoursePage() {
   const { courseId } = useParams<{ courseId: string }>();
-  const { modules } = useModules();
+  const { modules, isLoading } = useModules();
   const course = modules.find((m) => m.id === courseId);
+
+  // The saved version may differ from the built-in one, and new courses exist only there.
+  if (isLoading) return <p className="flex min-h-[60vh] items-center justify-center text-sm text-muted-foreground">Loading…</p>;
 
   if (!course) {
     return (

@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import AcademyFrame from "@/components/learn/AcademyFrame";
+import Admin from "./pages/learn/Admin.tsx";
 import AllCourses from "./pages/learn/AllCourses.tsx";
 import Home from "./pages/learn/Home.tsx";
 import MyLearning from "./pages/learn/MyLearning.tsx";
@@ -49,6 +50,8 @@ const App = () => (
               <Route path="/app/playlists" element={<Playlists />} />
               <Route path="/app/playlists/:id" element={<PlaylistPage />} />
               <Route path="/app/profile" element={<Profile />} />
+              <Route path="/app/admin/:section?" element={<Admin />} />
+              <Route path="/app/tools/admin" element={<Navigate to="/app/admin" replace />} />
               <Route path="/app/tools/:tool" element={<ToolPage />} />
               <Route path="/course/:courseId" element={<CoursePage />} />
               <Route path="/program" element={<Program />} />
