@@ -76,7 +76,7 @@ export default function DashboardView({ dailyChecks, roadmap, kpis, portfolio }:
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-display font-bold text-gradient-gold">Command Center</h2>
+          <h2 className="text-2xl font-display font-bold text-gradient-gold">Overview</h2>
           <p className="text-muted-foreground text-sm mt-1">Your daily marketing HQ</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
-import { courseCompletion, emptyProgress } from "@/components/KnowledgeCenterView";
+import { courseCompletion, emptyProgress } from "@/lib/courseProgress";
 import { CERTIFICATE_CATALOG } from "@/lib/certificateCatalog";
 import { BUILTIN_MODULES } from "@/lib/moduleRegistry";
 import { passScore } from "@/lib/passMark";

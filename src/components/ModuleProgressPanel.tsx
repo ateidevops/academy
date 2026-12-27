@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { useCloudState } from "@/hooks/useCloudState";
 import { useModules, BUILTIN_IDS } from "@/lib/moduleRegistry";
 import { CORE_SECTIONS } from "@/lib/coreSections";
-import { courseCompletion, emptyProgress, type CourseProgress } from "@/components/KnowledgeCenterView";
+import { courseCompletion, emptyProgress, type CourseProgress } from "@/lib/courseProgress";
 
 type Filter = "all" | "core" | "specialization" | "custom";
 

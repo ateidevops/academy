@@ -171,3 +171,32 @@
     to { transform: translateX(-50%); }
   }
 }
+
+/*
+ * Learner area: the same palette with the volume turned down. Hairline borders and soft shadows
+ * replace the sticker outlines, including inside the shared cards and the planning tools.
+ */
+@layer utilities {
+  .learner {
+    --background: 250 20% 95%;
+    --muted: 250 22% 94%;
+    --border: 250 14% 84%;
+    --input: 250 12% 70%;
+  }
+  .learner .pop,
+  .learner .pop-sm,
+  .learner .pop-lg,
+  .learner .glow-gold,
+  .learner .glow-gold-strong {
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 1px 3px hsl(var(--ink) / 0.1);
+  }
+  .learner .pop-press:hover {
+    transform: none;
+    box-shadow: 0 2px 8px hsl(var(--ink) / 0.18);
+  }
+  .learner .border-2 { border-width: 1px; }
+  .learner .border-b-2 { border-bottom-width: 1px; }
+  .learner .border-ink { border-color: hsl(var(--border)); }
+  .learner .rounded-3xl { border-radius: 1rem; }
+}

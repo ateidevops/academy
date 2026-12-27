@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useModules } from "@/lib/moduleRegistry";
 import type { QuizAttempt } from "@/lib/careerData";
-import { courseCompletion, type CourseProgress } from "@/components/KnowledgeCenterView";
+import { courseCompletion, type CourseProgress } from "@/lib/courseProgress";
 
 interface StudentRecord {
   id: string;

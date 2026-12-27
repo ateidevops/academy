@@ -4,6 +4,7 @@ import ReactMarkdown from "react-markdown";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { useLocalState, ROADMAP_DATA } from "@/lib/store";
+import { useCloudState } from "@/hooks/useCloudState";
 import type { RoadmapItem, PortfolioEntry } from "@/lib/store";
 import type { Certification, Endorsement, PublicProfile } from "@/lib/careerData";
 import { DEFAULT_PROFILE } from "@/lib/careerData";
@@ -29,7 +30,7 @@ export default function CareerKitView() {
   const [portfolio] = useLocalState<PortfolioEntry[]>("cmo-portfolio", []);
   const [certs] = useLocalState<Certification[]>("cmo-certs", []);
   const [endorsements, setEndorsements] = useLocalState<Endorsement[]>("cmo-endorsements", []);
-  const [profile, setProfile] = useLocalState<PublicProfile>("cmo-profile", DEFAULT_PROFILE);
+  const [profile, setProfile] = useCloudState<PublicProfile>("cmo-profile", DEFAULT_PROFILE);
 
   return (
     <div className="space-y-6">

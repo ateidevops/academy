@@ -1,340 +1,312 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Eye, EyeOff, XCircle } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { useLocalState } from "@/lib/store";
-import { useModules } from "@/lib/moduleRegistry";
-import { useCloudState } from "@/hooks/useCloudState";
-import ClaimCertificate from "@/components/ClaimCertificate";
-import { catalogEntry } from "@/lib/certificateCatalog";
-import { passScore } from "@/lib/passMark";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { Award, BookOpen, Check, ChevronDown, Eye, EyeOff, FileText, Layers, ListChecks, type LucideIcon } from "lucide-react";
+import CourseQuiz from "@/components/learn/CourseQuiz";
+import CourseResult from "@/components/learn/CourseResult";
+import ItemMenu from "@/components/learn/ItemMenu";
+import { panel, primaryButton, secondaryButton, textLink } from "@/components/learn/styles";
 import { useAuth } from "@/hooks/useAuth";
+import { useCloudState } from "@/hooks/useCloudState";
 import type { QuizAttempt } from "@/lib/careerData";
-import { emptyProgress, courseCompletion, type CourseProgress } from "@/components/KnowledgeCenterView";
-import logo from "@/assets/atei-mark.png";
+import { COURSE_STATE_KEY, courseCompletion, emptyProgress, type CourseProgress } from "@/lib/courseProgress";
+import { cardMinutes, CASE_MINUTES, courseMinutes, formatMinutes, lessonMinutes } from "@/lib/learningItems";
+import { useModules } from "@/lib/moduleRegistry";
+import { passScore } from "@/lib/passMark";
+import type { CourseSection } from "@/lib/specializationCourses";
+import { useLocalState } from "@/lib/store";
+import { cn } from "@/lib/utils";
 
-function Notes({ notes }: { notes: string }) {
-  return (
-    <div className="prose prose-sm prose-invert max-w-none">
-      {notes.split("\n\n").map((paragraph, i) => (
-        <div key={i} className="mb-4">
-          {paragraph.split("\n").map((line, j) => {
-            if (line.startsWith("**") && line.endsWith("**")) {
-              return <h3 key={j} className="text-primary font-display font-bold mt-4 mb-2">{line.replace(/\*\*/g, "")}</h3>;
-            }
-            if (line.startsWith("• **")) {
-              const parts = line.replace("• **", "").split("**");
-              return (
-                <div key={j} className="flex gap-2 mb-2 ml-2">
-                  <span className="text-primary mt-1">•</span>
-                  <p className="text-sm">
-                    <strong className="text-foreground">{parts[0]}</strong>
-                    <span className="text-muted-foreground">{parts.slice(1).join("")}</span>
-                  </p>
-                </div>
-              );
-            }
-            return <p key={j} className="text-sm text-muted-foreground leading-relaxed">{line}</p>;
-          })}
-        </div>
-      ))}
-    </div>
-  );
+const STUDY_TICK_SECONDS = 10;
+
+interface Step {
+  id: string;
+  label: string;
+  detail: string;
+  icon: LucideIcon;
+  done: boolean;
+}
+
+function stepsFor(course: CourseSection, p: CourseProgress): Step[] {
+  const complete = courseCompletion(course, p) === 100;
+  const steps: Step[] = [{ id: "lesson", label: "Lesson", detail: `Reading, ${lessonMinutes(course.notes)} minutes`, icon: BookOpen, done: p.notesRead }];
+  if (course.terms.length > 0) {
+    steps.push({
+      id: "flashcards",
+      label: "Flashcards",
+      detail: `${Math.min(p.terms.length, course.terms.length)} of ${course.terms.length} turned, ${cardMinutes(course.terms.length)} minutes`,
+      icon: Layers,
+      done: p.terms.length >= course.terms.length,
+    });
+  }
+  course.caseStudies.forEach((c, i) => steps.push({ id: `case-${i + 1}`, label: c.title, detail: `Case study, ${CASE_MINUTES} minutes`, icon: FileText, done: p.cases.includes(i) }));
+  if (course.quiz.length > 0) {
+    steps.push({ id: "quiz", label: "Quiz", detail: `${course.quiz.length} questions, ${passScore(course.quiz.length)} to pass`, icon: ListChecks, done: p.quizBest >= passScore(course.quiz.length) });
+  }
+  steps.push({ id: "result", label: "Certificate", detail: complete ? "Ready" : "When every step is done", icon: Award, done: complete });
+  return steps;
 }
 
 export default function CoursePage() {
   const { courseId } = useParams<{ courseId: string }>();
-  const navigate = useNavigate();
-  const { user } = useAuth();
-  const { hash } = useLocation();
-  const { modules: SECTIONS } = useModules();
-  const section = SECTIONS.find((s) => s.id === courseId);
+  const { modules } = useModules();
+  const course = modules.find((m) => m.id === courseId);
 
-  const [progress, setProgress, synced] = useCloudState<Record<string, CourseProgress>>("cmo-kc-progress", {});
-  const [quizHistory, setQuizHistory] = useCloudState<QuizAttempt[]>("cmo-quiz-history", []);
-  const [quizAnswers, setQuizAnswers] = useLocalState<Record<string, number | null>>("cmo-kc-answers", {});
-  const [revealedTerms, setRevealedTerms] = useLocalState<Record<string, boolean>>("cmo-kc-revealed", {});
-  const [openCase, setOpenCase] = useState(0);
-  const loggedRef = useRef<Set<string>>(new Set());
-
-  const id = section?.id ?? "";
-  const sectionProgress = progress[id] ?? emptyProgress();
-  const pct = section ? courseCompletion(section, sectionProgress) : 0;
-
-  const updateProgress = (fn: (p: CourseProgress) => CourseProgress) => {
-    if (!section) return;
-    setProgress((prev) => {
-      const current = prev[id] ?? emptyProgress();
-      const next = fn({ ...current, terms: [...current.terms], cases: [...current.cases] });
-      if (!next.startedAt) next.startedAt = new Date().toISOString();
-      const done = courseCompletion(section, next) >= 100;
-      next.completedAt = done ? next.completedAt ?? new Date().toISOString() : undefined;
-      return { ...prev, [id]: next };
-    });
-  };
-
-  // Runs again once the saved progress has loaded, so that loading cannot undo it.
-  // Opening the page counts as reading the lesson, and the open case study as viewed
-  useEffect(() => {
-    if (!section) return;
-    updateProgress((p) => ({
-      ...p,
-      notesRead: true,
-      cases: p.cases.includes(openCase) ? p.cases : [...p.cases, openCase],
-    }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, openCase, synced]);
-
-  // Links to #certificate arrive before the certificate section exists.
-  useEffect(() => {
-    if (hash === "#certificate" && pct === 100) document.getElementById("certificate")?.scrollIntoView();
-  }, [hash, pct]);
-
-  const quizScore = useMemo(
-    () => (section ? section.quiz.reduce((acc, q, i) => acc + (quizAnswers[`${id}-${i}`] === q.correct ? 1 : 0), 0) : 0),
-    [section, quizAnswers, id],
-  );
-  const quizAttempted = section
-    ? section.quiz.filter((_, i) => quizAnswers[`${id}-${i}`] !== undefined && quizAnswers[`${id}-${i}`] !== null).length
-    : 0;
-
-  useEffect(() => {
-    if (!section || section.quiz.length === 0 || quizAttempted !== section.quiz.length) return;
-    const answerKey = section.quiz.map((_, i) => quizAnswers[`${id}-${i}`]).join("|");
-    const logKey = `${id}::${answerKey}`;
-    if (loggedRef.current.has(logKey)) return;
-    loggedRef.current.add(logKey);
-    const wrongIdx = section.quiz.map((q, i) => (quizAnswers[`${id}-${i}`] === q.correct ? -1 : i)).filter((i) => i >= 0);
-    setQuizHistory([
-      ...quizHistory,
-      { id: crypto.randomUUID(), sectionId: id, sectionTitle: section.title, score: quizScore, total: section.quiz.length, wrongIdx, at: new Date().toISOString() },
-    ]);
-    updateProgress((p) => ({ ...p, quizBest: Math.max(p.quizBest, quizScore), quizTotal: section.quiz.length }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quizAttempted, id]);
-
-  const retakeQuiz = () => {
-    setQuizAnswers((prev) => {
-      const next = { ...prev };
-      section?.quiz.forEach((_, i) => delete next[`${id}-${i}`]);
-      return next;
-    });
-  };
-
-  if (!section) {
+  if (!course) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 text-center px-6">
-        <p className="text-muted-foreground text-sm">That course doesn't exist.</p>
-        <Link to="/" className="text-primary text-sm font-medium">Back to the academy</Link>
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 text-center">
+        <p className="text-sm text-muted-foreground">That course doesn't exist.</p>
+        <Link to="/#courses" className={`text-sm ${textLink}`}>See all courses</Link>
       </div>
     );
   }
+  return <Course key={course.id} course={course} next={modules[modules.indexOf(course) + 1]} />;
+}
 
-  const idx = SECTIONS.findIndex((s) => s.id === id);
-  const next = SECTIONS[idx + 1];
+function Course({ course, next }: { course: CourseSection; next?: CourseSection }) {
+  const { id } = course;
+  const { user } = useAuth();
+  const { hash } = useLocation();
+  const [params, setParams] = useSearchParams();
+  const [progress, setProgress] = useCloudState<Record<string, CourseProgress>>(COURSE_STATE_KEY, {});
+  const [, setTimeSpent] = useCloudState<Record<string, number>>("cmo-kc-time", {});
+  const [quizHistory, setQuizHistory] = useCloudState<QuizAttempt[]>("cmo-quiz-history", []);
+  const [contentOpen, setContentOpen] = useState(false);
+
+  const mine = progress[id] ?? emptyProgress();
+  const pct = courseCompletion(course, mine);
+  const steps = stepsFor(course, mine);
+  const resumeAt = () => (hash === "#certificate" ? "result" : (steps.find((s) => !s.done) ?? steps[steps.length - 1]).id);
+  // Without a step in the address, open the first one that isn't done, and stay there while the learner works on it.
+  const [resumed] = useState(resumeAt);
+  const wanted = params.get("step") ?? resumed;
+  const index = Math.max(0, steps.findIndex((s) => s.id === wanted));
+  const step = steps[index];
+  const following = steps[index + 1];
+
+  const update = (fn: (p: CourseProgress) => CourseProgress) =>
+    setProgress((prev) => {
+      const nextProgress = fn(prev[id] ?? emptyProgress());
+      const done = courseCompletion(course, nextProgress) >= 100;
+      return {
+        ...prev,
+        [id]: {
+          ...nextProgress,
+          startedAt: nextProgress.startedAt ?? new Date().toISOString(),
+          completedAt: done ? nextProgress.completedAt ?? new Date().toISOString() : undefined,
+        },
+      };
+    });
+
+  const goTo = (stepId: string) => {
+    setParams({ step: stepId });
+    setContentOpen(false);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  useEffect(() => {
+    document.title = `${course.title} | Atei DevOps Academy`;
+  }, [course.title]);
+
+  // Opening a course puts it in My learning, and opening a case study counts as reading it.
+  useEffect(() => {
+    const caseIndex = step.id.startsWith("case-") ? Number(step.id.slice(5)) - 1 : -1;
+    update((p) => (caseIndex >= 0 && !p.cases.includes(caseIndex) ? { ...p, cases: [...p.cases, caseIndex] } : p));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step.id]);
+
+  // Study time shown in Course insights. It pauses while the tab is hidden.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setTimeSpent((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + STUDY_TICK_SECONDS }));
+    }, STUDY_TICK_SECONDS * 1000);
+    return () => window.clearInterval(timer);
+  }, [id, setTimeSpent]);
+
+  const finishQuiz = (score: number, wrongIdx: number[]) => {
+    const total = course.quiz.length;
+    setQuizHistory((prev) => [...prev, { id: crypto.randomUUID(), sectionId: id, sectionTitle: course.title, score, total, wrongIdx, at: new Date().toISOString() }]);
+    update((p) => ({ ...p, quizBest: Math.max(p.quizBest, score), quizTotal: total }));
+  };
+
+  const passed = quizHistory.filter((a) => a.sectionId === id && a.score >= passScore(a.total)).sort((a, b) => b.score - a.score || a.at.localeCompare(b.at))[0];
+  const left = steps.filter((s) => s.id !== "result" && !s.done);
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border sticky top-0 z-30 bg-background/90 backdrop-blur">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3">
-          <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-lg hover:bg-secondary transition-colors" aria-label="Go back">
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <Link to="/" className="flex items-center gap-2 min-w-0">
-            <img src={logo} alt="Atei DevOps Academy logo" className="w-7 h-7 object-contain" />
-            <span className="font-display font-bold text-sm truncate">Atei DevOps Academy</span>
-          </Link>
-          <Link
-            to={user ? "/app" : "/auth"}
-            className="ml-auto px-3 py-1.5 rounded-lg gradient-gold text-primary-foreground text-xs font-medium hover:opacity-90 transition-opacity whitespace-nowrap"
-          >
-            {user ? "Dashboard" : "Sign in to save"}
-          </Link>
-        </div>
-        <div className="h-1 bg-secondary">
-          <div className="h-full gradient-gold transition-all" style={{ width: `${pct}%` }} />
-        </div>
-      </header>
-
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-        <section>
-          <div className="flex items-center gap-2 text-primary">
-            <BookOpen className="w-5 h-5" />
-            <span className="text-xs uppercase tracking-widest">Specialization course</span>
+    <div className="mx-auto max-w-[1320px] px-3 py-6 sm:px-6">
+      <div className="rounded-2xl border border-border bg-card p-3 shadow-sm sm:p-6">
+        <header className={cn(panel, "flex items-center gap-4 px-4 py-4 shadow-none sm:px-6")}>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl font-semibold sm:text-2xl">{course.title}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Certification, {formatMinutes(courseMinutes(course))}</p>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold mt-2">{section.title}</h1>
-          <p className="text-muted-foreground text-sm mt-2">{section.description}</p>
-
-          <div className="mt-5 bg-card border border-border rounded-xl p-4 sm:p-5">
-            <div className="flex items-center justify-between text-sm">
-              <span className={cn("font-medium", pct === 100 ? "text-green-700" : "text-primary")}>
-                {pct === 100 ? "Completed" : pct > 0 ? "In progress" : "Not started"}
-              </span>
-              <span className="font-display font-bold text-primary">{pct}%</span>
+          <div className="hidden w-40 sm:block">
+            <p className="text-right text-xs font-semibold">{pct}% done</p>
+            <div role="progressbar" aria-label="Course progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-success transition-all" style={{ width: `${pct}%` }} />
             </div>
-            <div className="mt-3 h-2 bg-secondary rounded-full overflow-hidden">
-              <div className="h-full gradient-gold transition-all" style={{ width: `${pct}%` }} />
-            </div>
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
-              <span>{sectionProgress.notesRead ? "✓" : "○"} Lesson</span>
-              <span>{sectionProgress.terms.length}/{section.terms.length} flashcards</span>
-              <span>{sectionProgress.cases.length}/{section.caseStudies.length} case studies</span>
-              <span>Best quiz: {sectionProgress.quizBest}/{section.quiz.length}</span>
-            </div>
-            {!user && (
-              <p className="mt-3 text-[11px] text-muted-foreground">
-                <Link to="/auth" className="text-primary underline">Sign in</Link> to save this progress to your account.
-              </p>
-            )}
           </div>
-        </section>
+          {user && <ItemMenu id={id} title={course.title} className="shrink-0" />}
+        </header>
 
-        <section id="lesson" className="bg-card border border-border rounded-xl p-5 sm:p-6">
-          <h2 className="font-display font-bold text-lg mb-4">📝 Lessons</h2>
-          <Notes notes={section.notes} />
-        </section>
-
-        <section id="flashcards" className="bg-card border border-border rounded-xl p-5 sm:p-6">
-          <h2 className="font-display font-bold text-lg">📖 Flashcards</h2>
-          <p className="text-xs text-muted-foreground mt-1 mb-4">Tap a card to reveal the answer — revealed cards count toward your progress.</p>
-          <div className="space-y-2">
-            {section.terms.map((term, i) => {
-              const key = `${id}-term-${i}`;
-              const revealed = revealedTerms[key];
-              return (
-                <button
-                  key={i}
-                  onClick={() => {
-                    setRevealedTerms((prev) => ({ ...prev, [key]: !prev[key] }));
-                    updateProgress((p) => ({ ...p, terms: p.terms.includes(i) ? p.terms : [...p.terms, i] }));
-                  }}
-                  className="w-full text-left bg-secondary/50 hover:bg-secondary rounded-lg p-4 transition-all"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-sm font-medium">{term.question}</span>
-                    {revealed ? <EyeOff className="w-4 h-4 text-muted-foreground shrink-0" /> : <Eye className="w-4 h-4 text-muted-foreground shrink-0" />}
-                  </div>
-                  {revealed && <p className="text-sm text-primary mt-2 pt-2 border-t border-border">{term.answer}</p>}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        <section id="cases" className="bg-card border border-border rounded-xl p-5 sm:p-6">
-          <h2 className="font-display font-bold text-lg mb-4">📊 Case studies</h2>
-          <div className="flex gap-2 overflow-x-auto pb-2">
-            {section.caseStudies.map((cs, i) => (
-              <button
-                key={i}
-                onClick={() => setOpenCase(i)}
-                className={cn(
-                  "px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all",
-                  openCase === i ? "gradient-gold text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {cs.brand}
-              </button>
-            ))}
-          </div>
-          {(() => {
-            const cs = section.caseStudies[openCase] || section.caseStudies[0];
-            if (!cs) return null;
-            return (
-              <div className="mt-4 space-y-4">
-                <div>
-                  <h3 className="font-display font-bold text-base text-gradient-gold">{cs.title}</h3>
-                  <span className="text-xs text-muted-foreground">Brand: {cs.brand}</span>
-                </div>
-                {[
-                  { label: "🎯 Challenge", content: cs.challenge },
-                  { label: "📋 Strategy", content: cs.strategy },
-                  { label: "📈 Results", content: cs.results },
-                  { label: "💡 Key takeaway", content: cs.takeaway },
-                ].map((b) => (
-                  <div key={b.label} className="bg-secondary/30 rounded-lg p-4">
-                    <p className="text-xs font-medium text-primary mb-1">{b.label}</p>
-                    <p className="text-sm leading-relaxed">{b.content}</p>
+        <div className="mt-4 grid items-start gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <section aria-label={step.label} className={cn(panel, "order-2 flex min-h-[420px] flex-col shadow-none lg:order-1 lg:min-h-[520px]")}>
+            <div className={cn("flex-1 p-5 sm:p-8", step.id === "result" && "flex flex-col justify-center")}>
+              {step.id === "lesson" && <Lesson notes={course.notes} />}
+              {step.id === "flashcards" && (
+                <Flashcards course={course} onTurn={(i) => update((p) => (p.terms.includes(i) ? p : { ...p, terms: [...p.terms, i] }))} />
+              )}
+              {step.id.startsWith("case-") && <CaseStudy study={course.caseStudies[Number(step.id.slice(5)) - 1]} />}
+              {step.id === "quiz" && <CourseQuiz course={course} onFinish={finishQuiz} />}
+              {step.id === "result" &&
+                (pct === 100 ? (
+                  <CourseResult course={course} attempt={passed} progress={progress} onReview={() => goTo("quiz")} />
+                ) : (
+                  <div className="mx-auto max-w-md py-10 text-center">
+                    <h2 className="text-xl font-bold">Almost there</h2>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">Finish these steps to earn your certificate for {course.title}.</p>
+                    <ul className="mt-5 space-y-2 text-left">
+                      {left.map((s) => (
+                        <li key={s.id}>
+                          <button type="button" onClick={() => goTo(s.id)} className="flex w-full items-center gap-3 rounded-lg border border-border px-4 py-3 text-left text-sm font-semibold hover:bg-secondary">
+                            <s.icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" /> {s.label}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 ))}
-              </div>
-            );
-          })()}
-        </section>
+            </div>
+            <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-border p-3 sm:px-6">
+              {!user && <p className="mr-auto text-sm"><Link to="/auth" className={textLink}>Sign in</Link> to save your progress.</p>}
+              {step.id === "result" ? (
+                <>
+                  <Link to={user ? "/app" : "/"} className={secondaryButton}>Back to academy home</Link>
+                  {next && <Link to={`/course/${next.id}`} className={primaryButton}>Next: {next.title}</Link>}
+                </>
+              ) : (
+                <>
+                  {index > 0 && <button type="button" onClick={() => goTo(steps[index - 1].id)} className={secondaryButton}>Back</button>}
+                  <button
+                    type="button"
+                    className={primaryButton}
+                    onClick={() => {
+                      if (step.id === "lesson") update((p) => ({ ...p, notesRead: true }));
+                      goTo(following.id);
+                    }}
+                  >
+                    {step.id === "lesson" && !step.done ? "Mark as read and continue" : "Continue"}
+                  </button>
+                </>
+              )}
+            </footer>
+          </section>
 
-        <section id="quiz" className="bg-card border border-border rounded-xl p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display font-bold text-lg">🧠 Quiz</h2>
-            {quizAttempted === section.quiz.length && section.quiz.length > 0 && (
-              <span className={cn(
-                "px-3 py-1 rounded-full text-sm font-bold",
-                quizScore === section.quiz.length ? "bg-green-500/20 text-green-700" : quizScore >= passScore(section.quiz.length) ? "bg-yellow-500/20 text-yellow-700" : "bg-red-500/20 text-red-700",
-              )}>
-                {quizScore}/{section.quiz.length} correct
-              </span>
-            )}
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">Get {passScore(section.quiz.length)} of {section.quiz.length} right to pass. You can retake it as often as you like.</p>
-          <div className="mt-5 space-y-6">
-            {section.quiz.map((q, qIdx) => {
-              const key = `${id}-${qIdx}`;
-              const answered = quizAnswers[key] !== undefined && quizAnswers[key] !== null;
-              const selected = quizAnswers[key];
-              return (
-                <div key={qIdx} className="space-y-2">
-                  <p className="text-sm font-medium"><span className="text-primary mr-2">Q{qIdx + 1}.</span>{q.q}</p>
-                  <div className="grid gap-1.5 ml-2">
-                    {q.options.map((opt, optIdx) => {
-                      const isCorrect = optIdx === q.correct;
-                      const isSelected = selected === optIdx;
-                      return (
-                        <button
-                          key={optIdx}
-                          onClick={() => {
-                            if (answered) return;
-                            setQuizAnswers((prev) => ({ ...prev, [key]: optIdx }));
-                          }}
-                          className={cn(
-                            "flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-left transition-all",
-                            !answered && "bg-secondary/30 hover:bg-secondary",
-                            answered && isCorrect && "bg-green-500/10 text-green-700",
-                            answered && isSelected && !isCorrect && "bg-red-500/10 text-red-700",
-                          )}
-                        >
-                          {answered && isCorrect && <CheckCircle2 className="w-4 h-4 shrink-0" />}
-                          {answered && isSelected && !isCorrect && <XCircle className="w-4 h-4 shrink-0" />}
-                          {!answered && <div className="w-4 h-4 rounded-full border border-muted-foreground/40 shrink-0" />}
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-            {quizAttempted === section.quiz.length && quizScore < section.quiz.length && (
-              <button type="button" onClick={retakeQuiz} className="rounded-full bg-card px-5 py-2.5 text-sm font-semibold pop-sm pop-press">
-                Retake quiz
-              </button>
-            )}
-          </div>
-        </section>
-
-        {pct === 100 && catalogEntry(id) && (
-          <div id="certificate" className="scroll-mt-24">
-            <ClaimCertificate catalogId={id} title={section.title} stateKey="cmo-kc-progress" state={progress} />
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-6">
-          <Link to="/#courses" className="text-sm text-muted-foreground hover:text-foreground transition-colors">← All courses</Link>
-          {next && (
-            <Link to={`/course/${next.id}`} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg gradient-gold text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity">
-              Next: {next.title} <ArrowRight className="w-4 h-4" />
-            </Link>
-          )}
+          <nav aria-label="Course content" className={cn(panel, "order-1 overflow-hidden shadow-none lg:order-2 lg:sticky lg:top-[68px]")}>
+            <h2 className="hidden border-b border-border px-5 py-4 text-lg font-bold lg:block">Content</h2>
+            <button type="button" aria-expanded={contentOpen} onClick={() => setContentOpen((o) => !o)} className="flex w-full items-center gap-3 px-5 py-4 text-left font-bold lg:hidden">
+              Content <span className="text-sm font-normal text-muted-foreground">{steps.length - 1 - left.length} of {steps.length - 1} done</span>
+              <ChevronDown className={cn("ml-auto h-4 w-4 transition-transform", contentOpen && "rotate-180")} aria-hidden="true" />
+            </button>
+            <ol className={cn("max-h-[calc(100vh-150px)] overflow-y-auto border-t border-border lg:block lg:border-0", !contentOpen && "hidden")}>
+              {steps.map((s) => (
+                <li key={s.id} className="border-b border-border last:border-0">
+                  <button
+                    type="button"
+                    aria-current={s.id === step.id ? "step" : undefined}
+                    onClick={() => goTo(s.id)}
+                    className={cn("flex w-full gap-3 border-l-4 px-4 py-4 text-left outline-offset-[-3px] hover:bg-secondary", s.id === step.id ? "border-primary bg-secondary" : "border-transparent")}
+                  >
+                    <span className={cn("mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border", s.done ? "border-success bg-success text-white" : "border-muted-foreground/50")}>
+                      {s.done && <Check className="h-3 w-3" strokeWidth={3} aria-label="Done" />}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[15px] font-semibold leading-snug">{s.label}</span>
+                      <span className="mt-1 block text-xs text-muted-foreground">{s.detail}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
         </div>
-      </main>
+      </div>
     </div>
+  );
+}
+
+const plain = (text: string) => text.replace(/\*\*/g, "").replace(/\*(\S[^*]*)\*/g, "$1");
+
+function Lesson({ notes }: { notes: string }) {
+  return (
+    <div className="max-w-[70ch]">
+      <h2 className="text-2xl font-bold">Lesson</h2>
+      {notes.split("\n").map((line, i) => {
+        if (!line.trim()) return null;
+        if (line.startsWith("**") && line.endsWith("**")) return <h3 key={i} className="mt-8 text-lg font-bold">{plain(line)}</h3>;
+        const point = line.match(/^• \*\*(.+?)\*\*(.*)$/);
+        if (point) {
+          return (
+            <p key={i} className="mt-3 border-l-2 border-primary/40 pl-4 text-[15px] leading-7">
+              <strong>{point[1]}</strong>
+              {plain(point[2])}
+            </p>
+          );
+        }
+        return <p key={i} className="mt-4 text-[15px] leading-7">{plain(line)}</p>;
+      })}
+    </div>
+  );
+}
+
+function Flashcards({ course, onTurn }: { course: CourseSection; onTurn: (index: number) => void }) {
+  const [turned, setTurned] = useLocalState<Record<string, boolean>>("cmo-kc-revealed", {});
+  return (
+    <div>
+      <h2 className="text-2xl font-bold">Flashcards</h2>
+      <p className="mt-2 text-sm text-muted-foreground">Say the answer to yourself, then turn the card to check.</p>
+      <div className="mt-6 grid items-start gap-3 xl:grid-cols-2">
+        {course.terms.map((t, i) => {
+          const key = `${course.id}-term-${i}`;
+          const open = Boolean(turned[key]);
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-expanded={open}
+              onClick={() => {
+                setTurned((prev) => ({ ...prev, [key]: !prev[key] }));
+                onTurn(i);
+              }}
+              className={cn("rounded-xl border p-4 text-left text-sm transition-colors", open ? "border-primary/50 bg-secondary" : "border-border bg-card hover:bg-secondary")}
+            >
+              <span className="flex items-center justify-between gap-3 font-semibold">
+                {t.question}
+                {open ? <EyeOff className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" /> : <Eye className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
+              </span>
+              {open && <span className="mt-2 block leading-6">{t.answer}</span>}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function CaseStudy({ study }: { study: CourseSection["caseStudies"][number] }) {
+  return (
+    <article className="max-w-[70ch]">
+      <p className="text-sm text-muted-foreground">Case study: {study.brand}</p>
+      <h2 className="mt-1 text-2xl font-bold">{study.title}</h2>
+      {([["Challenge", study.challenge], ["Strategy", study.strategy], ["Results", study.results]] as const).map(([label, text]) => (
+        <div key={label} className="mt-6">
+          <h3 className="font-bold">{label}</h3>
+          <p className="mt-1.5 text-[15px] leading-7">{text}</p>
+        </div>
+      ))}
+      <div className="mt-6 rounded-xl bg-accent/50 p-5">
+        <h3 className="font-bold">What to take from it</h3>
+        <p className="mt-1.5 text-[15px] leading-7">{study.takeaway}</p>
+      </div>
+    </article>
   );
 }
