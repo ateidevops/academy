@@ -4,6 +4,7 @@ import { Award, CalendarDays, Linkedin, Loader2, Pencil } from "lucide-react";
 import ReadyBadge from "@/components/entry/ReadyBadge";
 import { certificateLink } from "@/components/learn/ItemCard";
 import { panel, primaryButton, secondaryButton, textLink } from "@/components/learn/styles";
+import EmailSettings from "@/components/learn/EmailSettings";
 import PageFrame from "@/components/learn/PageFrame";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
@@ -122,6 +123,8 @@ export default function Profile() {
           </p>
         )}
       </section>
+
+      <EmailSettings />
 
       <Dialog open={editing} onOpenChange={setEditing}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">

@@ -26,6 +26,7 @@ import Program from "./pages/Program.tsx";
 import ProgramWeekPage from "./pages/ProgramWeekPage.tsx";
 import Certifications from "./pages/Certifications.tsx";
 import CertificatePage from "./pages/CertificatePage.tsx";
+import StopReminders from "./pages/StopReminders.tsx";
 import ConfirmEmail from "./pages/ConfirmEmail.tsx";
 
 const queryClient = new QueryClient();
@@ -61,6 +62,7 @@ const App = () => (
               <Route path="/certificate/:code" element={<CertificatePage />} />
             </Route>
             <Route path="/u/:slug" element={<PublicProfile />} />
+            <Route path="/stop-reminders" element={<StopReminders />} />
             <Route path="/about" element={<About />} />
             <Route path="/instructors" element={<Instructors />} />
             <Route path="/contact" element={<Contact />} />
