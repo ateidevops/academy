@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Award, Eye, EyeOff, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { EmailCodePanel } from "@/components/EmailCodePanel";
 import { Megaphone, Sparkle, Squiggle } from "@/components/Doodles";
 import { confirmRedirectUrl, sendCode } from "@/lib/emailVerification";
+import { rememberReturnPage, returnPage } from "@/lib/joinLink";
 import logo from "@/assets/atei-mark.png";
 
 type Mode = "signin" | "signup" | "forgot";
@@ -29,7 +30,11 @@ function explain(error: unknown): string {
 }
 
 export default function AuthPage() {
-  const [mode, setMode] = useState<Mode>("signin");
+  const [params] = useSearchParams();
+  // Set when a visitor tried to open a course or a program week.
+  const wanted = returnPage(params.get("next"));
+  const opensAt = wanted ?? "/app";
+  const [mode, setMode] = useState<Mode>(params.has("join") ? "signup" : "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -49,9 +54,12 @@ export default function AuthPage() {
   useEffect(() => {
     // A correct reset code signs the learner in, but they still have to choose a new password.
     if (loading || !user || sentTo) return;
-    if (user.email_confirmed_at) navigate("/app", { replace: true });
+    if (user.email_confirmed_at) {
+      rememberReturnPage(null);
+      navigate(opensAt, { replace: true });
+    }
     else setVerifyEmail(user.email ?? "");
-  }, [user, loading, sentTo, navigate]);
+  }, [user, loading, sentTo, navigate, opensAt]);
 
   const switchMode = (next: Mode) => {
     setMode(next);
@@ -74,9 +82,10 @@ export default function AuthPage() {
           return;
         }
         if (error) throw error;
-        navigate("/app", { replace: true });
+        navigate(opensAt, { replace: true });
       } else if (mode === "signup") {
         if (password !== confirmPassword) throw new Error("The two passwords don't match.");
+        rememberReturnPage(wanted);
         const { data, error } = await supabase.auth.signUp({
           email: cleanEmail,
           password,
@@ -85,7 +94,7 @@ export default function AuthPage() {
         if (error) throw error;
         // Supabase returns a user with no identities when the email is already registered.
         if (data.user && data.user.identities?.length === 0) throw new Error("already registered");
-        if (data.session && data.user?.email_confirmed_at) navigate("/app", { replace: true });
+        if (data.session && data.user?.email_confirmed_at) navigate(opensAt, { replace: true });
         else {
           setJustSent(true);
           setVerifyEmail(cleanEmail);
@@ -102,7 +111,10 @@ export default function AuthPage() {
     }
   };
 
-  const copy = COPY[mode];
+  const copy =
+    mode === "signup" && wanted
+      ? { ...COPY.signup, title: "Join the academy to study", lead: "Lessons, videos and quizzes are for members. Create a free account and we'll take you to the page you picked. Already a member? Choose Sign in." }
+      : COPY[mode];
 
   return (
     <div className="grid min-h-screen bg-background lg:grid-cols-[0.9fr_1.1fr]">

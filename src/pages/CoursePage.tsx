@@ -5,7 +5,6 @@ import CourseQuiz from "@/components/learn/CourseQuiz";
 import CourseResult from "@/components/learn/CourseResult";
 import ItemMenu from "@/components/learn/ItemMenu";
 import { panel, primaryButton, secondaryButton, textLink } from "@/components/learn/styles";
-import { useAuth } from "@/hooks/useAuth";
 import { useCloudState } from "@/hooks/useCloudState";
 import type { QuizAttempt } from "@/lib/careerData";
 import { COURSE_STATE_KEY, countDone, courseCompletion, emptyProgress, type CourseProgress } from "@/lib/courseProgress";
@@ -59,7 +58,7 @@ export default function CoursePage() {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-6 text-center">
         <p className="text-sm text-muted-foreground">That course doesn't exist.</p>
-        <Link to="/#courses" className={`text-sm ${textLink}`}>See all courses</Link>
+        <Link to="/app/courses" className={`text-sm ${textLink}`}>See all courses</Link>
       </div>
     );
   }
@@ -68,7 +67,6 @@ export default function CoursePage() {
 
 function Course({ course, next }: { course: CourseSection; next?: CourseSection }) {
   const { id } = course;
-  const { user } = useAuth();
   const { hash } = useLocation();
   const [params, setParams] = useSearchParams();
   const [progress, setProgress] = useCloudState<Record<string, CourseProgress>>(COURSE_STATE_KEY, {});
@@ -149,7 +147,7 @@ function Course({ course, next }: { course: CourseSection; next?: CourseSection 
               <div className="h-full rounded-full bg-success transition-all" style={{ width: `${pct}%` }} />
             </div>
           </div>
-          {user && <ItemMenu id={id} title={course.title} className="shrink-0" />}
+          <ItemMenu id={id} title={course.title} className="shrink-0" />
         </header>
 
         <div className="mt-4 grid items-start gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -181,10 +179,9 @@ function Course({ course, next }: { course: CourseSection; next?: CourseSection 
                 ))}
             </div>
             <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-border p-3 sm:px-6">
-              {!user && <p className="mr-auto text-sm"><Link to="/auth" className={textLink}>Sign in</Link> to save your progress.</p>}
               {step.id === "result" ? (
                 <>
-                  <Link to={user ? "/app" : "/"} className={secondaryButton}>Back to academy home</Link>
+                  <Link to="/app" className={secondaryButton}>Back to academy home</Link>
                   {next && <Link to={`/course/${next.id}`} className={primaryButton}>Next: {next.title}</Link>}
                 </>
               ) : (

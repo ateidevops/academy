@@ -3,13 +3,16 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Award, BarChart3, Brain, Check, ClipboardCheck, GraduationCap, Map, Sparkles, Trophy, UserCircle2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { trackPageView } from "@/lib/analyticsTrack";
+import { joinLink } from "@/lib/joinLink";
 import { useModules } from "@/lib/moduleRegistry";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import LearningCatalog from "@/components/LearningCatalog";
+import CoursePeek from "@/components/CoursePeek";
 import FlagshipJourney from "@/components/FlagshipJourney";
 import CertificateStack from "@/components/CertificateStack";
 import { Bulb, DoodleStar, LoopArrow, Megaphone, Sparkle, Squiggle, Zigzag } from "@/components/Doodles";
+
+const TICKER = ["Short lessons", "Hand-drawn videos", "Flashcards", "Brand case studies", "Quizzes", "Weekly projects", "Certificates", "Free to join"];
 
 const FEATURES = [
   { icon: Map, title: "Career roadmap", desc: "Six phases from specialist to CMO, with skills you tick off as you master them.", tone: "bg-pop-yellow" },
@@ -57,10 +60,9 @@ const PLANS = [
 export default function Landing() {
   const { user } = useAuth();
   const { modules } = useModules();
-  const appLink = user ? "/app" : "/auth";
+  const appLink = user ? "/app" : joinLink();
   const flashcards = modules.reduce((total, course) => total + course.terms.length, 0);
   const caseStudies = modules.reduce((total, course) => total + course.caseStudies.length, 0);
-  const ticker = modules.map((m) => m.title);
 
   useEffect(() => {
     trackPageView("/");
@@ -90,14 +92,14 @@ export default function Landing() {
               </p>
               <div className="relative mt-9 flex flex-col gap-3 sm:flex-row">
                 <div className="pointer-events-none absolute -top-12 left-[25rem] hidden flex-col items-start xl:flex" aria-hidden="true">
-                  <span className="ml-8 rotate-[-6deg] font-hand text-2xl font-semibold leading-none text-primary">pick any course</span>
+                  <span className="ml-8 rotate-[-6deg] font-hand text-2xl font-semibold leading-none text-primary">look inside</span>
                   <LoopArrow className="mt-1 h-14 w-16 -scale-x-100 text-ink" />
                 </div>
                 <Link to={appLink} className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground pop pop-press">
-                  {user ? "Continue learning" : "Start learning free"} <ArrowRight className="h-4 w-4" />
+                  {user ? "Continue learning" : "Join the academy free"} <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link to="/#courses" className="inline-flex items-center justify-center rounded-full bg-card px-6 py-3.5 text-sm font-semibold pop pop-press">
-                  Browse {modules.length} courses
+                  Take a sneak peek
                 </Link>
               </div>
               <p className="mt-7 text-sm text-muted-foreground">
@@ -117,7 +119,7 @@ export default function Landing() {
         {/* Ticker: the one ambient motion on the page */}
         <div className="overflow-hidden border-y-2 border-ink bg-pop-yellow py-3" aria-hidden="true">
           <div className="marquee-track flex w-max gap-8 whitespace-nowrap font-display text-lg font-bold">
-            {[...ticker, ...ticker].map((title, i) => (
+            {[...TICKER, ...TICKER, ...TICKER, ...TICKER].map((title, i) => (
               <span key={i} className="flex items-center gap-8">
                 {title}
                 <span className="text-xl">✺</span>
@@ -126,7 +128,7 @@ export default function Landing() {
           </div>
         </div>
 
-        <LearningCatalog />
+        <CoursePeek />
         <FlagshipJourney />
 
         {/* Certificates */}
@@ -163,7 +165,7 @@ export default function Landing() {
                 Sign in and everything you need to keep going is on one dashboard: what to study today, what you have shipped, and what comes next.
               </p>
               <Link to={appLink} className="mt-8 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-background pop-press" style={{ boxShadow: "4px 4px 0 hsl(var(--pop-pink))" }}>
-                Open the dashboard <ArrowRight className="h-4 w-4" />
+                {user ? "Open the dashboard" : "Join to open yours"} <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
             <ul className="grid gap-x-8 gap-y-9 sm:grid-cols-2">
