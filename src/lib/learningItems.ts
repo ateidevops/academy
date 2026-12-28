@@ -1,3 +1,4 @@
+import { lessonVideo } from "@/lib/lessonVideos";
 import type { CertificateRow } from "@/lib/certificates";
 import { PROGRAM_CERTIFICATE_ID } from "@/lib/certificateCatalog";
 import { CORE_SECTIONS } from "@/lib/coreSections";
@@ -30,10 +31,14 @@ const WORDS_PER_MINUTE = 180;
 export const lessonMinutes = (notes: string) => Math.max(1, Math.round(notes.split(/\s+/).length / WORDS_PER_MINUTE));
 export const cardMinutes = (count: number) => Math.ceil(count / 2);
 export const CASE_MINUTES = 3;
+const VIDEO_MINUTES = 2;
 
-/** Reading time for the lesson, half a minute a flashcard, three minutes a case study and a minute a question. */
+/** The lesson step: its video, where there is one, and the reading. */
+export const lessonStepMinutes = (c: CourseSection) => (lessonVideo(c.id) ? VIDEO_MINUTES : 0) + lessonMinutes(c.notes);
+
+/** The lesson step, half a minute a flashcard, three minutes a case study and a minute a question. */
 export const courseMinutes = (c: CourseSection) =>
-  lessonMinutes(c.notes) + cardMinutes(c.terms.length) + c.caseStudies.length * CASE_MINUTES + c.quiz.length;
+  lessonStepMinutes(c) + cardMinutes(c.terms.length) + c.caseStudies.length * CASE_MINUTES + c.quiz.length;
 
 const weekMinutes = (w: ProgramWeek) => w.lessons.reduce((a, l) => a + l.minutes, 0) + w.quiz.length;
 

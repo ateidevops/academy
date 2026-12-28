@@ -1,0 +1,124 @@
+WEBVTT
+
+00:01.991 --> 00:04.575
+Imagine you own a shop. But you're never there.
+
+00:04.575 --> 00:05.950
+You only have a notebook,
+
+00:05.950 --> 00:07.929
+and a helper who writes things down.
+
+00:08.249 --> 00:11.774
+Somebody came in. Somebody looked at the shoes. Somebody paid.
+
+00:12.094 --> 00:14.049
+That helper is Google Analytics.
+
+00:15.999 --> 00:20.006
+In Google Analytics four, every line in the notebook is called an event.
+
+00:20.326 --> 00:22.659
+Somebody opened a page. That's an event.
+
+00:22.979 --> 00:26.494
+Somebody scrolled down. An event. Somebody bought. An event.
+
+00:27.864 --> 00:31.067
+Each event can carry details. They're called parameters.
+
+00:31.387 --> 00:33.116
+Not just: somebody bought. But:
+
+00:33.116 --> 00:35.738
+they bought shoes, for four thousand shillings.
+
+00:36.058 --> 00:39.477
+The event tells you what happened. The details tell you what kind.
+
+00:40.847 --> 00:43.491
+But a full notebook isn't the same as an answer.
+
+00:44.818 --> 00:47.685
+So before you track anything, write down one question.
+
+00:49.055 --> 00:53.087
+Say you run a clinic. Your question is: which channel brings us bookings?
+
+00:53.407 --> 00:56.448
+What action shows that? Someone sends the booking form.
+
+00:56.768 --> 00:59.075
+That becomes your event. Generate lead.
+
+00:59.395 --> 01:03.418
+And the decision? Next month, more money for the channel that works best.
+
+01:03.738 --> 01:06.163
+If it doesn't lead to a decision, don't track it.
+
+01:07.533 --> 01:09.703
+Some events matter more than others.
+
+01:09.703 --> 01:12.235
+A scroll is nice. A booking pays the rent.
+
+01:12.555 --> 01:15.040
+So you put a star next to the important ones.
+
+01:15.040 --> 01:16.640
+Google calls them key events.
+
+01:16.960 --> 01:20.398
+Choose two or three. If everything has a star, nothing does.
+
+01:21.768 --> 01:23.053
+Now you can compare.
+
+01:23.053 --> 01:25.301
+Instagram sent a thousand visitors,
+
+01:25.301 --> 01:26.458
+and five bookings.
+
+01:26.778 --> 01:30.071
+Google search sent two hundred visitors, and twenty bookings.
+
+01:30.391 --> 01:31.470
+Without key events,
+
+01:31.470 --> 01:33.911
+Instagram looks like the winner. With them,
+
+01:33.911 --> 01:34.933
+you see the truth.
+
+01:36.303 --> 01:38.450
+One last habit. Test it yourself.
+
+01:38.770 --> 01:40.596
+Open your site, send the form,
+
+01:40.596 --> 01:43.640
+and watch the event arrive in the realtime report.
+
+01:43.960 --> 01:47.396
+If it doesn't show up, fix it now. Not after you've spent the money.
+
+01:48.766 --> 01:50.506
+So, before you open a report.
+
+01:50.826 --> 01:51.970
+Write one question.
+
+01:52.290 --> 01:53.962
+Track the action that answers it.
+
+01:54.282 --> 01:55.993
+And star two or three key events.
+
+01:56.313 --> 01:58.669
+Don't collect data. Collect answers.
+
+02:00.219 --> 02:01.624
+See you in the next lesson.

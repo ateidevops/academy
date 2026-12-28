@@ -9,7 +9,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCloudState } from "@/hooks/useCloudState";
 import type { QuizAttempt } from "@/lib/careerData";
 import { COURSE_STATE_KEY, countDone, courseCompletion, emptyProgress, type CourseProgress } from "@/lib/courseProgress";
-import { cardMinutes, CASE_MINUTES, courseMinutes, formatMinutes, lessonMinutes } from "@/lib/learningItems";
+import { cardMinutes, CASE_MINUTES, courseMinutes, formatMinutes, lessonStepMinutes } from "@/lib/learningItems";
+import { lessonVideo } from "@/lib/lessonVideos";
 import { useModules } from "@/lib/moduleRegistry";
 import { passScore } from "@/lib/passMark";
 import type { CourseSection } from "@/lib/specializationCourses";
@@ -28,7 +29,7 @@ interface Step {
 
 function stepsFor(course: CourseSection, p: CourseProgress): Step[] {
   const complete = courseCompletion(course, p) === 100;
-  const steps: Step[] = [{ id: "lesson", label: "Lesson", detail: `Reading, ${lessonMinutes(course.notes)} minutes`, icon: BookOpen, done: p.notesRead }];
+  const steps: Step[] = [{ id: "lesson", label: "Lesson", detail: `${lessonVideo(course.id) ? "Video and reading" : "Reading"}, ${lessonStepMinutes(course)} minutes`, icon: BookOpen, done: p.notesRead }];
   if (course.terms.length > 0) {
     steps.push({
       id: "flashcards",
@@ -154,7 +155,7 @@ function Course({ course, next }: { course: CourseSection; next?: CourseSection 
         <div className="mt-4 grid items-start gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <section aria-label={step.label} className={cn(panel, "order-2 flex min-h-[420px] flex-col shadow-none lg:order-1 lg:min-h-[520px]")}>
             <div className={cn("flex-1 p-5 sm:p-8", step.id === "result" && "flex flex-col justify-center")}>
-              {step.id === "lesson" && <Lesson notes={course.notes} />}
+              {step.id === "lesson" && <Lesson courseId={id} notes={course.notes} />}
               {step.id === "flashcards" && (
                 <Flashcards course={course} onTurn={(i) => update((p) => (p.terms.includes(i) ? p : { ...p, terms: [...p.terms, i] }))} />
               )}
@@ -239,10 +240,21 @@ function Course({ course, next }: { course: CourseSection; next?: CourseSection 
 
 const plain = (text: string) => text.replace(/\*\*/g, "").replace(/\*(\S[^*]*)\*/g, "$1");
 
-function Lesson({ notes }: { notes: string }) {
+function Lesson({ courseId, notes }: { courseId: string; notes: string }) {
+  const video = lessonVideo(courseId);
   return (
     <div className="max-w-[70ch]">
       <h2 className="text-2xl font-bold">Lesson</h2>
+      {video && (
+        <figure className="mt-5">
+          {/* Nothing downloads until the learner presses play, to save mobile data. */}
+          <video controls playsInline preload="none" poster={video.poster} aria-label={video.title} className="aspect-video w-full rounded-xl border border-border bg-muted">
+            <source src={video.src} type="video/mp4" />
+            <track kind="captions" src={video.captions} srcLang="en" label="English" />
+          </video>
+          <figcaption className="mt-2 text-sm text-muted-foreground">Watch first: {video.title}</figcaption>
+        </figure>
+      )}
       {notes.split("\n").map((line, i) => {
         if (!line.trim()) return null;
         if (line.startsWith("**") && line.endsWith("**")) return <h3 key={i} className="mt-8 text-lg font-bold">{plain(line)}</h3>;
