@@ -35,6 +35,7 @@ const CLAIM_ERRORS: Record<string, string> = {
   UNKNOWN_COURSE: "This course doesn't have a certificate yet.",
   INVALID_NAME: "Enter a name between 2 and 80 characters long.",
   NOT_FINISHED: "Some steps in this course aren't saved as finished yet. Reload the page, check what's left and try again.",
+  NOT_REVIEWED: "Some of your projects aren't approved yet. Reload the page to see which ones.",
 };
 
 /** Saves the latest progress first, because the database checks the saved copy before it issues anything. */

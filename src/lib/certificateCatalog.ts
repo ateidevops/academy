@@ -23,7 +23,7 @@ export const CERTIFICATE_CATALOG: CatalogEntry[] = [
     id: PROGRAM_CERTIFICATE_ID,
     kind: "program",
     title: "Digital Marketing and Advertising Program",
-    summary: `${PROGRAM_WEEKS.length} weeks, ${PROGRAM_WEEKS.reduce((a, w) => a + w.lessons.length, 0)} lessons and ${PROGRAM_WEEKS.length} practical projects`,
+    summary: `${PROGRAM_WEEKS.length} weeks, ${PROGRAM_WEEKS.reduce((a, w) => a + w.lessons.length, 0)} lessons and ${PROGRAM_WEEKS.length} projects reviewed by the academy`,
     terms: 0,
     cases: 0,
     quiz: PROGRAM_WEEKS[0].quiz.length,

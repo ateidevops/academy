@@ -23,6 +23,8 @@ export interface LearningItem {
   week?: number;
   completedAt?: string;
   certificate?: CertificateRow;
+  /** The program is finished, but the academy still has to approve some of its projects. */
+  awaitingReview?: boolean;
 }
 
 const CORE_IDS = new Set(CORE_SECTIONS.map((s) => s.id));
@@ -56,6 +58,7 @@ export function buildItems(args: {
   courseProgress: Record<string, CourseProgress>;
   programProgress: ProgramProgress;
   certificates: CertificateRow[];
+  projectsApproved: boolean;
 }) {
   const { modules, weeks, courseProgress, programProgress } = args;
   const certificateFor = (id: string) => args.certificates.find((c) => c.catalog_id === id && !c.revoked_at);
@@ -95,6 +98,7 @@ export function buildItems(args: {
   });
 
   const { pct } = programCompletion(weeks, programProgress);
+  const programCertificate = certificateFor(PROGRAM_CERTIFICATE_ID);
   const program: LearningItem = {
     id: PROGRAM_CERTIFICATE_ID,
     kind: "program",
@@ -105,7 +109,8 @@ export function buildItems(args: {
     pct,
     started: pct > 0,
     tag: "12-week program",
-    certificate: certificateFor(PROGRAM_CERTIFICATE_ID),
+    certificate: programCertificate,
+    awaitingReview: pct >= 100 && !programCertificate && !args.projectsApproved,
   };
 
   return { courses, exercises, program, all: [program, ...courses, ...exercises] };

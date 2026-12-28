@@ -159,3 +159,46 @@ export function buildWeeklyReminder(learner: WeeklyReminder): EmailContent & { h
     headers: { "List-Unsubscribe": `<${SITE}/api/stop-reminders?t=${learner.stop_token}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
   };
 }
+
+/** The answer of admin_project_review_email(). */
+export interface ReviewEmail {
+  to: string;
+  name: string;
+  week: number;
+  approved: boolean;
+  feedback: string | null;
+  version: number;
+  /** How many of the learner's projects are approved, this one included. */
+  approved_count: number;
+}
+
+export function buildReviewEmail({ name, week, approved, feedback, approved_count }: ReviewEmail): EmailContent {
+  const hello = greeting(name);
+  const all = approved && approved_count >= PROGRAM_WEEKS;
+  const about = approved
+    ? `Your week ${week} project is approved. Well done!`
+    : `We looked at your week ${week} project. It needs some changes before we can approve it.`;
+  const next = all
+    ? `All ${PROGRAM_WEEKS} of your projects are approved. Once every lesson and quiz is done too, you can collect your certificate.`
+    : approved
+      ? `${approved_count} of ${PROGRAM_WEEKS} projects are approved so far. You need all ${PROGRAM_WEEKS} for the certificate.`
+      : "Improve your work, then open the project page and send it again. You can do this as many times as you need.";
+  const path = all ? "/program#certificate" : approved ? "/program" : `/program/week/${week}#project`;
+  const label = all ? "Go to my certificate" : approved ? "Continue the program" : "Open my project";
+  return {
+    subject: approved ? `Your week ${week} project is approved` : `Feedback on your week ${week} project`,
+    text: [hello, about, feedback && `Feedback from the academy:\n${feedback}`, next, `${label}: ${SITE}${path}`, QUESTIONS].filter(Boolean).join("\n\n"),
+    html: layout({
+      preview: about,
+      body: [
+        p(escape(hello)),
+        p(about),
+        feedback && `<p style="margin:0 0 6px;font-weight:700">Feedback from the academy</p>
+            <p style="margin:0 0 16px;padding:16px;background:#F5F4FF;border-radius:12px;overflow-wrap:anywhere">${escape(feedback).replace(/\r?\n/g, "<br>")}</p>`,
+        p(next),
+      ].filter(Boolean).join("\n            "),
+      button: { href: `${SITE}${path}`, label },
+      footer: "You get this email because you sent in a project.",
+    }),
+  };
+}
