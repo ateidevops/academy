@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import jsPDF from "jspdf";
@@ -6,7 +7,7 @@ import autoTable from "jspdf-autotable";
 import { useLocalState, ROADMAP_DATA } from "@/lib/store";
 import { useCloudState } from "@/hooks/useCloudState";
 import type { RoadmapItem, PortfolioEntry } from "@/lib/store";
-import type { Certification, Endorsement, PublicProfile } from "@/lib/careerData";
+import type { Certification, Endorsement, ProfileDetails } from "@/lib/careerData";
 import { DEFAULT_PROFILE } from "@/lib/careerData";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -21,7 +22,7 @@ const TABS: { id: Sub; label: string; icon: React.ElementType }[] = [
   { id: "linkedin", label: "LinkedIn Posts", icon: Linkedin },
   { id: "interview", label: "Interview Prep", icon: MessagesSquare },
   { id: "endorse", label: "Endorsements", icon: ThumbsUp },
-  { id: "profile", label: "Public Profile", icon: User },
+  { id: "profile", label: "Your Details", icon: User },
 ];
 
 export default function CareerKitView() {
@@ -30,14 +31,14 @@ export default function CareerKitView() {
   const [portfolio] = useLocalState<PortfolioEntry[]>("cmo-portfolio", []);
   const [certs] = useLocalState<Certification[]>("cmo-certs", []);
   const [endorsements, setEndorsements] = useLocalState<Endorsement[]>("cmo-endorsements", []);
-  const [profile, setProfile] = useCloudState<PublicProfile>("cmo-profile", DEFAULT_PROFILE);
+  const [profile, setProfile] = useCloudState<ProfileDetails>("cmo-profile", DEFAULT_PROFILE);
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-display font-bold text-gradient-gold">Career Kit</h2>
         <p className="text-muted-foreground text-sm mt-1">
-          CV builder, AI-powered post writing, mock interviews, and a shareable profile.
+          CV builder, AI-powered post writing and mock interviews.
         </p>
       </div>
 
@@ -71,7 +72,7 @@ export default function CareerKitView() {
 
 function CvBuilder({
   roadmap, portfolio, certs, profile,
-}: { roadmap: RoadmapItem[]; portfolio: PortfolioEntry[]; certs: Certification[]; profile: PublicProfile }) {
+}: { roadmap: RoadmapItem[]; portfolio: PortfolioEntry[]; certs: Certification[]; profile: ProfileDetails }) {
   const completedSkills = roadmap.flatMap((p) => p.skills.filter((s) => s.completed).map((s) => ({ phase: p.title, name: s.name })));
   const passedCerts = certs.filter((c) => c.status === "passed");
 
@@ -208,7 +209,7 @@ function CvBuilder({
         <Download className="w-4 h-4" /> Download CV as PDF
       </button>
       <p className="text-xs text-muted-foreground text-center">
-        CV pulls your public profile (Career Kit → Public Profile), completed roadmap skills, passed certifications and portfolio entries.
+        CV pulls what you wrote under Your Details, completed roadmap skills, passed certifications and portfolio entries.
       </p>
     </div>
   );
@@ -508,7 +509,7 @@ function EndorsementsPanel({
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Tap the ✅ to mark a skill you'd feel confident being tested on right now. These show up on your public profile as "self-endorsed".
+        Tap the ✅ to mark a skill you'd feel confident being tested on right now.
       </p>
 
       {roadmap.map((phase) => (
@@ -539,61 +540,20 @@ function EndorsementsPanel({
 
 function ProfileEditor({
   profile, setProfile,
-}: { profile: PublicProfile; setProfile: (v: PublicProfile | ((p: PublicProfile) => PublicProfile)) => void }) {
-  const url = profile.slug ? `${window.location.origin}/u/${profile.slug}` : "";
+}: { profile: ProfileDetails; setProfile: (v: ProfileDetails | ((p: ProfileDetails) => ProfileDetails)) => void }) {
+  const set = (key: keyof ProfileDetails) => (e: { target: { value: string } }) => setProfile((prev) => ({ ...prev, [key]: e.target.value }));
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-2">
-        <label className="text-xs text-muted-foreground">Public URL slug</label>
-        <input
-          value={profile.slug}
-          onChange={(e) => setProfile({ ...profile, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-") })}
-          placeholder="yourname"
-          className="input-field"
-        />
-        {url && (
-          <div className="text-xs text-primary flex items-center gap-1">
-            <a href={url} target="_blank" rel="noreferrer" className="hover:underline flex items-center gap-1">
-              {url} <ExternalLink className="w-3 h-3" />
-            </a>
-            <button onClick={() => { navigator.clipboard.writeText(url); toast({ title: "Link copied" }); }} className="ml-2 text-muted-foreground hover:text-primary">
-              <Copy className="w-3 h-3" />
-            </button>
-          </div>
-        )}
-      </div>
-
       <div className="grid sm:grid-cols-2 gap-2">
-        <input className="input-field" placeholder="Display name" value={profile.displayName} onChange={(e) => setProfile({ ...profile, displayName: e.target.value })} />
-        <input className="input-field" placeholder="Headline" value={profile.headline} onChange={(e) => setProfile({ ...profile, headline: e.target.value })} />
-        <input className="input-field" placeholder="Email (optional)" value={profile.email || ""} onChange={(e) => setProfile({ ...profile, email: e.target.value })} />
-        <input className="input-field" placeholder="LinkedIn URL (optional)" value={profile.linkedin || ""} onChange={(e) => setProfile({ ...profile, linkedin: e.target.value })} />
-        <input className="input-field sm:col-span-2" placeholder="Avatar URL (optional)" value={profile.avatarUrl || ""} onChange={(e) => setProfile({ ...profile, avatarUrl: e.target.value })} />
+        <input className="input-field" aria-label="Name" placeholder="Name" value={profile.displayName} onChange={set("displayName")} />
+        <input className="input-field" aria-label="Headline" placeholder="Headline" value={profile.headline} onChange={set("headline")} />
+        <input className="input-field" aria-label="Email for your CV" placeholder="Email for your CV (optional)" value={profile.email || ""} onChange={set("email")} />
+        <input className="input-field" aria-label="LinkedIn address" placeholder="LinkedIn address (optional)" value={profile.linkedin || ""} onChange={set("linkedin")} />
       </div>
-
-      <textarea
-        className="input-field w-full min-h-[100px]"
-        placeholder="Short bio"
-        value={profile.bio}
-        onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-      />
-
-      <div className="bg-card border border-border rounded-lg p-3 space-y-2">
-        <div className="text-sm font-medium">Sections to show publicly</div>
-        {(["showPortfolio", "showRoadmap", "showCerts", "showEndorsements"] as const).map((k) => (
-          <label key={k} className="flex items-center gap-2 text-xs">
-            <input type="checkbox" checked={profile[k]} onChange={(e) => setProfile({ ...profile, [k]: e.target.checked })} />
-            {k === "showPortfolio" && "Portfolio campaigns"}
-            {k === "showRoadmap" && "Roadmap progress"}
-            {k === "showCerts" && "Certifications"}
-            {k === "showEndorsements" && "Self-endorsed skills"}
-          </label>
-        ))}
-      </div>
-
-      <p className="text-[11px] text-muted-foreground">
-        Public profile pulls data from this browser only (data is local). Recruiters visiting your link on another device will see it live only when this browser has synced — a good reason to add cloud sync later.
+      <textarea className="input-field w-full min-h-[100px]" aria-label="About you" placeholder="About you" value={profile.bio} onChange={set("bio")} />
+      <p className="text-sm">
+        Want one link with your certificates and projects? <Link to="/app/profile#share" className="font-semibold text-primary hover:underline">Share your profile</Link>
       </p>
     </div>
   );

@@ -6,6 +6,7 @@ import { certificateLink } from "@/components/learn/ItemCard";
 import { panel, primaryButton, secondaryButton, textLink } from "@/components/learn/styles";
 import EmailSettings from "@/components/learn/EmailSettings";
 import PageFrame from "@/components/learn/PageFrame";
+import ShareProfile from "@/components/learn/ShareProfile";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -13,7 +14,7 @@ import { useCloudState } from "@/hooks/useCloudState";
 import { useEntry } from "@/hooks/useEntry";
 import { useLearnerName } from "@/hooks/useLearnerName";
 import { useLearning } from "@/hooks/useLearning";
-import { DEFAULT_PROFILE, type PublicProfile } from "@/lib/careerData";
+import { DEFAULT_PROFILE, ownText, type ProfileDetails } from "@/lib/careerData";
 import { certificateUrl, formatIssued } from "@/lib/certificates";
 import { isWebLink } from "@/lib/programProgress";
 
@@ -33,7 +34,7 @@ export default function Profile() {
   const { fullName } = useLearnerName();
   const { application } = useEntry();
   const { all, find, certificates } = useLearning();
-  const [profile, setProfile] = useCloudState<PublicProfile>("cmo-profile", DEFAULT_PROFILE);
+  const [profile, setProfile] = useCloudState<ProfileDetails>("cmo-profile", DEFAULT_PROFILE);
   const [editing, setEditing] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
@@ -41,9 +42,7 @@ export default function Profile() {
   const revoked = new Set(certificates.list.filter((c) => c.revoked_at).map((c) => c.catalog_id));
   const ready = all.filter((i) => i.kind !== "week" && i.pct >= 100 && !i.certificate && !revoked.has(i.id));
   const known = !certificates.isLoading && !certificates.error;
-  // The starting text is a placeholder, not something the learner wrote.
-  const headline = profile.headline === DEFAULT_PROFILE.headline ? "" : profile.headline;
-  const bio = profile.bio === DEFAULT_PROFILE.bio ? "" : profile.bio;
+  const { headline, bio } = ownText(profile);
 
   return (
     <PageFrame title="My profile">
@@ -124,6 +123,8 @@ export default function Profile() {
         )}
       </section>
 
+      <ShareProfile />
+
       <EmailSettings />
 
       <Dialog open={editing} onOpenChange={setEditing}>
@@ -170,7 +171,7 @@ function EditProfile({ start, onSave }: { start: Fields; onSave: (fields: Fields
     >
       <DialogHeader>
         <DialogTitle>Edit profile</DialogTitle>
-        <DialogDescription>Your CV in the career kit uses these details too. Certificates you already have keep the name they were issued with.</DialogDescription>
+        <DialogDescription>Your CV in the career kit uses these details too, and so does your public page while you share it. Certificates you already have keep the name they were issued with.</DialogDescription>
       </DialogHeader>
       <div className="mt-5 space-y-4 text-sm font-semibold">
         <div><label htmlFor={`${id}-name`}>Name</label><input id={`${id}-name`} required maxLength={80} autoComplete="name" value={fields.displayName} onChange={set("displayName")} className={input} /></div>

@@ -37,30 +37,26 @@ export interface Endorsement {
   at: string;
 }
 
-export interface PublicProfile {
-  slug: string;              // /u/:slug
+/** The details a learner writes about themselves. Email is for their CV only and never goes on their public page. */
+export interface ProfileDetails {
   displayName: string;
   headline: string;
   bio: string;
-  avatarUrl?: string;
   email?: string;
   linkedin?: string;
-  showPortfolio: boolean;
-  showRoadmap: boolean;
-  showCerts: boolean;
-  showEndorsements: boolean;
 }
 
-export const DEFAULT_PROFILE: PublicProfile = {
-  slug: "",
+export const DEFAULT_PROFILE: ProfileDetails = {
   displayName: "",
   headline: "Digital Marketing Specialist → CMO",
   bio: "Building a portfolio and mastering marketing skills, one campaign at a time.",
-  showPortfolio: true,
-  showRoadmap: true,
-  showCerts: true,
-  showEndorsements: true,
 };
+
+/** Without the starting text, which is a placeholder and not something the learner wrote. */
+export const ownText = ({ headline, bio }: { headline: string; bio: string }) => ({
+  headline: headline === DEFAULT_PROFILE.headline ? "" : headline,
+  bio: bio === DEFAULT_PROFILE.bio ? "" : bio,
+});
 
 // Aggregate weak topics from quiz history
 export function computeWeakAreas(history: QuizAttempt[]): { sectionId: string; sectionTitle: string; attempts: number; avgPct: number; missed: number }[] {

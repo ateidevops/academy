@@ -6,7 +6,7 @@ import { panel, primaryButton, textLink } from "@/components/learn/styles";
 import { useCloudState } from "@/hooks/useCloudState";
 import { useEntryChange } from "@/hooks/useEntry";
 import { useLearnerName } from "@/hooks/useLearnerName";
-import { DEFAULT_PROFILE, type PublicProfile } from "@/lib/careerData";
+import { DEFAULT_PROFILE, type ProfileDetails } from "@/lib/careerData";
 import { entryProgress, findCertification, formatDate, renewal, REQUIRED, type Certification, type HeldCertification } from "@/lib/certifications";
 import { removeHeld, sameList, submitApplication, type EntryApplication } from "@/lib/entry";
 import { isWebLink } from "@/lib/programProgress";
@@ -87,7 +87,7 @@ function Status({ held, application }: { held: HeldCertification[]; application:
 function Submit({ held, application }: { held: HeldCertification[]; application: EntryApplication | null }) {
   const id = useId();
   const { fullName } = useLearnerName();
-  const [profile] = useCloudState<PublicProfile>("cmo-profile", DEFAULT_PROFILE);
+  const [profile] = useCloudState<ProfileDetails>("cmo-profile", DEFAULT_PROFILE);
   const change = useEntryChange();
   const [typedName, setName] = useState<string>();
   const [typedLinkedin, setLinkedin] = useState<string>();

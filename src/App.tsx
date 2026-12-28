@@ -60,8 +60,8 @@ const App = () => (
               <Route path="/program/week/:week" element={<ProgramWeekPage />} />
               <Route path="/certifications/:view?" element={<Certifications />} />
               <Route path="/certificate/:code" element={<CertificatePage />} />
+              <Route path="/u/:slug" element={<PublicProfile />} />
             </Route>
-            <Route path="/u/:slug" element={<PublicProfile />} />
             <Route path="/stop-reminders" element={<StopReminders />} />
             <Route path="/about" element={<About />} />
             <Route path="/instructors" element={<Instructors />} />
