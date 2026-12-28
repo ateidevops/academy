@@ -35,6 +35,7 @@ describe("learning items", () => {
     courseProgress: { fundamentals: { notesRead: true, terms: [], cases: [], quizBest: 0, quizTotal: 0, startedAt: "2026-12-01" } },
     programProgress: {},
     certificates: [],
+    projectsApproved: false,
   });
 
   it("lists the program, every course and every week once", () => {

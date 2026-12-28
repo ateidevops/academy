@@ -146,7 +146,7 @@ export default function ProgramWeekPage() {
               {previous ? <Link to={`/program/week/${previous.week}`} className="text-sm font-semibold text-primary">Week {previous.week}</Link> : <span />}
               {weeksDone === PROGRAM_WEEKS.length ? (
                 <Link to="/program#certificate" className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground pop-sm pop-press">
-                  Get your certificate <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  Certificate and reviews <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               ) : next ? (
                 <Link to={`/program/week/${next.week}`} className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground pop-sm pop-press">

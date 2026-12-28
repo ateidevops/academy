@@ -222,6 +222,46 @@ export type Database = {
         }
         Relationships: []
       }
+      project_reviews: {
+        Row: {
+          emailed_version: number | null
+          feedback: string | null
+          link: string
+          notes: string
+          reviewed_at: string | null
+          status: string
+          submitted_at: string
+          user_id: string
+          version: number
+          week: number
+        }
+        ComputedFields: never
+        Insert: {
+          emailed_version?: number | null
+          feedback?: string | null
+          link: string
+          notes?: string
+          reviewed_at?: string | null
+          status?: string
+          submitted_at?: string
+          user_id: string
+          version?: number
+          week: number
+        }
+        Update: {
+          emailed_version?: number | null
+          feedback?: string | null
+          link?: string
+          notes?: string
+          reviewed_at?: string | null
+          status?: string
+          submitted_at?: string
+          user_id?: string
+          version?: number
+          week?: number
+        }
+        Relationships: []
+      }
       learner_certifications: {
         Row: {
           certification_id: string
@@ -410,6 +450,22 @@ export type Database = {
       }
       admin_set_suspended: {
         Args: { _suspended: boolean; _user_id: string }
+        Returns: undefined
+      }
+      admin_project_review_email: {
+        Args: { _user_id: string; _week: number }
+        Returns: Json
+      }
+      admin_project_review_emailed: {
+        Args: { _user_id: string; _version: number; _week: number }
+        Returns: undefined
+      }
+      admin_review_project: {
+        Args: { _approve: boolean; _feedback?: string; _user_id: string; _version: number; _week: number }
+        Returns: undefined
+      }
+      submit_project: {
+        Args: { _link: string; _notes?: string; _week: number }
         Returns: undefined
       }
       claim_certificate: {

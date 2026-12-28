@@ -39,7 +39,7 @@ export default function Profile() {
 
   const earned = certificates.list.filter((c) => !c.revoked_at);
   const revoked = new Set(certificates.list.filter((c) => c.revoked_at).map((c) => c.catalog_id));
-  const ready = all.filter((i) => i.kind !== "week" && i.pct >= 100 && !i.certificate && !revoked.has(i.id));
+  const ready = all.filter((i) => i.kind !== "week" && i.pct >= 100 && !i.certificate && !i.awaitingReview && !revoked.has(i.id));
   const known = !certificates.isLoading && !certificates.error;
   // The starting text is a placeholder, not something the learner wrote.
   const headline = profile.headline === DEFAULT_PROFILE.headline ? "" : profile.headline;

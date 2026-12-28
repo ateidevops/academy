@@ -1,9 +1,10 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
-import ClaimCertificate from "@/components/ClaimCertificate";
+import ProgramCertificate from "@/components/ProgramCertificate";
+import ReviewStatusBadge from "@/components/ReviewStatusBadge";
 import { useCloudState } from "@/hooks/useCloudState";
-import { PROGRAM_CERTIFICATE_ID } from "@/lib/certificateCatalog";
+import { useProjectReviews } from "@/hooks/useProjectReviews";
 import { CURRICULUM_PHASES } from "@/lib/flagshipCurriculum";
 import { PROGRAM_WEEKS } from "@/lib/program";
 import { programCompletion, PROGRAM_STATE_KEY, weekCompletion, type ProgramProgress } from "@/lib/programProgress";
@@ -20,6 +21,7 @@ export default function Program() {
   const [progress] = useCloudState<ProgramProgress>(PROGRAM_STATE_KEY, {});
   const { weeksDone, pct, next } = programCompletion(PROGRAM_WEEKS, progress);
 
+  const { data: reviews = [] } = useProjectReviews();
   const { hash } = useLocation();
 
   useEffect(() => {
@@ -55,12 +57,12 @@ export default function Program() {
         <div className="mx-auto max-w-6xl space-y-14 px-4 py-14 sm:px-6">
           <section id="certificate" className="scroll-mt-24">
             {weeksDone === PROGRAM_WEEKS.length ? (
-              <ClaimCertificate catalogId={PROGRAM_CERTIFICATE_ID} title="the 12-week program" stateKey={PROGRAM_STATE_KEY} state={progress} />
+              <ProgramCertificate progress={progress} />
             ) : (
               <div className="rounded-3xl border-2 border-dashed border-ink bg-card p-6 sm:p-8">
                 <h2 className="font-display text-xl font-bold">How to earn the certificate</h2>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-                  In each week, finish all three lessons, submit the project and score at least 4 out of 5 in the quiz. After week 12 you can download your certificate, add it to LinkedIn, and share a link that employers can check.
+                  In each week, finish all three lessons, submit the project and score at least 4 out of 5 in the quiz. The academy looks at every project and sends you feedback. When all 12 are approved you can download your certificate, add it to LinkedIn, and share a link that employers can check.
                 </p>
               </div>
             )}
@@ -78,6 +80,7 @@ export default function Program() {
                 <ul className="mt-6 grid gap-5 md:grid-cols-2">
                   {PROGRAM_WEEKS.filter((w) => w.week >= from && w.week <= to).map((w) => {
                     const done = weekCompletion(w, progress[w.week]);
+                    const review = reviews.find((r) => r.week === w.week);
                     return (
                       <li key={w.week}>
                         <Link to={`/program/week/${w.week}`} className="flex h-full gap-4 rounded-3xl bg-card p-5 pop-sm pop-press">
@@ -89,6 +92,7 @@ export default function Program() {
                             <span className="mt-1 block text-sm leading-6 text-muted-foreground">{w.lessons.map((l) => l.title).join(". ")}.</span>
                             <span className="mt-3 block text-sm leading-6"><span className="font-semibold">You make: </span>{w.project.title}</span>
                             {done > 0 && done < 100 && <span className="mt-2 block text-xs font-bold text-primary">{done}% done</span>}
+                            {review && <span className="mt-2 block"><ReviewStatusBadge status={review.status} /></span>}
                           </span>
                         </Link>
                       </li>

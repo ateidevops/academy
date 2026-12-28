@@ -9,6 +9,7 @@ import { formatMinutes, timeLeft, type LearningItem } from "@/lib/learningItems"
 export function certificateLink(item: LearningItem) {
   if (item.kind === "week") return null;
   if (item.certificate) return { to: `/certificate/${item.certificate.code}`, label: "Show certificate" };
+  if (item.awaitingReview) return { to: "/program#certificate", label: "See project reviews" };
   return { to: item.kind === "program" ? "/program#certificate" : `${item.href}?step=result`, label: "Get certificate" };
 }
 

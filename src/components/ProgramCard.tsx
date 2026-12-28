@@ -27,7 +27,7 @@ export default function ProgramCard() {
           to={next && pct > 0 ? `/program/week/${next.week}` : "/program"}
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-card px-5 py-2.5 text-sm font-semibold text-ink pop-sm pop-press"
         >
-          {!next ? "Your certificate" : pct > 0 ? "Continue" : "See the program"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          {!next ? "Certificate and reviews" : pct > 0 ? "Continue" : "See the program"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
     </section>

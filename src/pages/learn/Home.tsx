@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Search, Send } from "lucide-react";
+import ProjectChangesNotice from "@/components/ProjectChangesNotice";
 import { Sparkle } from "@/components/Doodles";
 import RenewalNotice from "@/components/entry/RenewalNotice";
 import StageTracker from "@/components/entry/StageTracker";
@@ -76,6 +77,8 @@ export default function Home() {
           )}
           {application.data?.approved_at && stage.data && <div className="mt-8"><StageTracker stage={stage.data} /></div>}
           {canOpen && held.data && <div className="mt-8 empty:hidden"><RenewalNotice held={held.data} link /></div>}
+
+          <div className="mt-8 empty:hidden"><ProjectChangesNotice /></div>
 
           {inProgress.length > 0 && (
             <section className="pt-12">
