@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import logo from "@/assets/atei-mark.png";
 import { useAuth } from "@/hooks/useAuth";
+import { joinLink } from "@/lib/joinLink";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -17,7 +18,6 @@ export default function SiteHeader() {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  const appLink = user ? "/app" : "/auth";
 
   return (
     <header className="sticky top-0 z-30 border-b-2 border-ink bg-background/95 backdrop-blur">
@@ -45,8 +45,9 @@ export default function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          <Link to={appLink} className="ml-2 rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground pop-sm pop-press">
-            {user ? "Open dashboard" : "Sign in"}
+          {!user && <Link to="/auth" className="rounded-full px-3 py-1.5 font-semibold text-primary hover:bg-secondary">Sign in</Link>}
+          <Link to={user ? "/app" : joinLink()} className="ml-2 rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground pop-sm pop-press">
+            {user ? "Open dashboard" : "Join free"}
           </Link>
         </nav>
 
@@ -68,12 +69,13 @@ export default function SiteHeader() {
               {l.label}
             </Link>
           ))}
+          {!user && <Link to="/auth" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-primary hover:bg-secondary">Sign in</Link>}
           <Link
-            to={appLink}
+            to={user ? "/app" : joinLink()}
             onClick={() => setOpen(false)}
             className="mt-2 rounded-full bg-primary px-4 py-3 text-center text-sm font-semibold text-primary-foreground pop-sm"
           >
-            {user ? "Open dashboard" : "Sign in"}
+            {user ? "Open dashboard" : "Join free"}
           </Link>
         </div>
       )}

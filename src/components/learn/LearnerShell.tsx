@@ -26,6 +26,12 @@ export default function LearnerShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const tabs = useRef<HTMLElement>(null);
 
+  // Go home first, or signing out on a course would open the sign-up form.
+  const leave = () => {
+    navigate("/");
+    signOut();
+  };
+
   // On phones the tabs scroll sideways, so bring the current one into view.
   useEffect(() => {
     const current = tabs.current?.querySelector<HTMLElement>("[aria-current]");
@@ -85,7 +91,7 @@ export default function LearnerShell({ children }: { children: ReactNode }) {
           <DropdownMenuContent align="end" className="w-60">
             <p className="truncate px-2 py-1.5 text-xs text-muted-foreground">{user?.email}</p>
             <DropdownMenuItem onSelect={() => navigate("/app/profile")}><UserRound className="mr-2 h-4 w-4" aria-hidden="true" /> My profile</DropdownMenuItem>
-            <DropdownMenuItem onSelect={signOut}><LogOut className="mr-2 h-4 w-4" aria-hidden="true" /> Sign out</DropdownMenuItem>
+            <DropdownMenuItem onSelect={leave}><LogOut className="mr-2 h-4 w-4" aria-hidden="true" /> Sign out</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

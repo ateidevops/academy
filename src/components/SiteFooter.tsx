@@ -1,14 +1,12 @@
 import { Link } from "react-router-dom";
 import logo from "@/assets/atei-mark.png";
-import { useModules } from "@/lib/moduleRegistry";
+import { joinLink } from "@/lib/joinLink";
 
 export default function SiteFooter() {
-  const { modules } = useModules();
-  const featured = modules.slice(-6);
   const linkClass = "text-background/70 transition-colors hover:text-[hsl(var(--pop-yellow))]";
   return (
     <footer className="bg-ink text-background">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-[2fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-background">
@@ -33,22 +31,11 @@ export default function SiteFooter() {
         </div>
 
         <div>
-          <p className="font-display text-sm font-bold">Popular courses</p>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            {featured.map((m) => (
-              <li key={m.id}>
-                <Link to={`/course/${m.id}`} className={linkClass}>{m.title}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
           <p className="font-display text-sm font-bold">Get started</p>
           <ul className="mt-4 space-y-2.5 text-sm">
-            <li><Link to="/auth" className={linkClass}>Create an account</Link></li>
+            <li><Link to={joinLink()} className={linkClass}>Join the academy</Link></li>
             <li><Link to="/app" className={linkClass}>Your dashboard</Link></li>
-            <li><Link to="/#courses" className={linkClass}>Browse courses</Link></li>
+            <li><Link to="/#courses" className={linkClass}>Course sneak peek</Link></li>
           </ul>
         </div>
       </div>

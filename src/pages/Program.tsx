@@ -3,9 +3,11 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 import ProgramCertificate from "@/components/ProgramCertificate";
 import ReviewStatusBadge from "@/components/ReviewStatusBadge";
+import { useAuth } from "@/hooks/useAuth";
 import { useCloudState } from "@/hooks/useCloudState";
 import { useProjectReviews } from "@/hooks/useProjectReviews";
 import { CURRICULUM_PHASES } from "@/lib/flagshipCurriculum";
+import { joinLink } from "@/lib/joinLink";
 import { PROGRAM_WEEKS } from "@/lib/program";
 import { programCompletion, PROGRAM_STATE_KEY, weekCompletion, type ProgramProgress } from "@/lib/programProgress";
 import { cn } from "@/lib/utils";
@@ -18,6 +20,7 @@ const lessonCount = PROGRAM_WEEKS.reduce((a, w) => a + w.lessons.length, 0);
 
 /** The full 12-week curriculum with the learner's progress and, at the end, the certificate. */
 export default function Program() {
+  const { user } = useAuth();
   const [progress] = useCloudState<ProgramProgress>(PROGRAM_STATE_KEY, {});
   const { weeksDone, pct, next } = programCompletion(PROGRAM_WEEKS, progress);
 
@@ -38,19 +41,28 @@ export default function Program() {
             <p className="mt-5 max-w-2xl text-base leading-7 text-foreground/75">
               Take one practice brand through {PROGRAM_WEEKS.length} weeks of research, content, campaigns and reporting. There are {lessonCount} lessons, and you finish every week with a piece of work for your portfolio.
             </p>
-            <div className="mt-8 max-w-xl rounded-3xl bg-card p-5 pop">
-              <div className="flex items-center gap-3">
-                <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-ink bg-secondary" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Program progress">
-                  <div className="h-full bg-pop-mint" style={{ width: `${pct}%` }} />
-                </div>
-                <span className="text-sm font-bold">{weeksDone} of {PROGRAM_WEEKS.length} weeks</span>
-              </div>
-              {next && (
-                <Link to={`/program/week/${next.week}`} className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground pop-sm pop-press">
-                  {pct > 0 ? `Continue week ${next.week}` : "Start week 1"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            {!user ? (
+              <div className="mt-8 max-w-xl rounded-3xl bg-card p-5 pop">
+                <p className="text-sm leading-6">This is the plan for all {PROGRAM_WEEKS.length} weeks. Join the academy with a free account to open the lessons, projects and quizzes.</p>
+                <Link to={joinLink("/program/week/1")} className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground pop-sm pop-press">
+                  Join the academy free <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-              )}
-            </div>
+              </div>
+            ) : (
+              <div className="mt-8 max-w-xl rounded-3xl bg-card p-5 pop">
+                <div className="flex items-center gap-3">
+                  <div className="h-3 flex-1 overflow-hidden rounded-full border-2 border-ink bg-secondary" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Program progress">
+                    <div className="h-full bg-pop-mint" style={{ width: `${pct}%` }} />
+                  </div>
+                  <span className="text-sm font-bold">{weeksDone} of {PROGRAM_WEEKS.length} weeks</span>
+                </div>
+                {next && (
+                  <Link to={`/program/week/${next.week}`} className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground pop-sm pop-press">
+                    {pct > 0 ? `Continue week ${next.week}` : "Start week 1"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
         </section>
 

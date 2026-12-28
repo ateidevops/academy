@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import AcademyFrame from "@/components/learn/AcademyFrame";
+import MembersOnly from "@/components/learn/MembersOnly";
 import Admin from "./pages/learn/Admin.tsx";
 import AllCourses from "./pages/learn/AllCourses.tsx";
 import Home from "./pages/learn/Home.tsx";
@@ -55,9 +56,11 @@ const App = () => (
               <Route path="/app/admin/:section?" element={<Admin />} />
               <Route path="/app/tools/admin" element={<Navigate to="/app/admin" replace />} />
               <Route path="/app/tools/:tool" element={<ToolPage />} />
-              <Route path="/course/:courseId" element={<CoursePage />} />
+              <Route element={<MembersOnly />}>
+                <Route path="/course/:courseId" element={<CoursePage />} />
+                <Route path="/program/week/:week" element={<ProgramWeekPage />} />
+              </Route>
               <Route path="/program" element={<Program />} />
-              <Route path="/program/week/:week" element={<ProgramWeekPage />} />
               <Route path="/certifications/:view?" element={<Certifications />} />
               <Route path="/certificate/:code" element={<CertificatePage />} />
               <Route path="/u/:slug" element={<PublicProfile />} />

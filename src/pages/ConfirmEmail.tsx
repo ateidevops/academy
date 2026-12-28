@@ -4,6 +4,7 @@ import { CheckCircle2, Loader2, MailWarning } from "lucide-react";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { sendCode } from "@/lib/emailVerification";
+import { rememberedReturnPage, rememberReturnPage } from "@/lib/joinLink";
 import logo from "@/assets/atei-mark.png";
 
 type State = "checking" | "confirmed" | "failed";
@@ -28,6 +29,9 @@ export default function ConfirmEmail() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const started = useRef(false);
+  // The course the learner wanted when they joined, if there was one.
+  const [wanted] = useState(rememberedReturnPage);
+  const opensAt = wanted ?? "/app";
 
   useEffect(() => {
     if (started.current) return;
@@ -59,8 +63,9 @@ export default function ConfirmEmail() {
       for (let i = 0; i < 10; i++) {
         const { data } = await supabase.auth.getSession();
         if (data.session?.user.email_confirmed_at) {
+          rememberReturnPage(null);
           setState("confirmed");
-          window.setTimeout(() => navigate("/app", { replace: true }), 2500);
+          window.setTimeout(() => navigate(opensAt, { replace: true }), 2500);
           return;
         }
         await new Promise((r) => setTimeout(r, 300));
@@ -68,7 +73,7 @@ export default function ConfirmEmail() {
       fail("We couldn't confirm your email from this link.");
     };
     finish();
-  }, [navigate]);
+  }, [navigate, opensAt]);
 
   const resend = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,13 +108,13 @@ export default function ConfirmEmail() {
               <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
             </span>
             <h1 className="mt-6 font-display text-4xl font-extrabold tracking-[-0.03em]">Email confirmed</h1>
-            <p className="mt-3 text-base leading-7 text-muted-foreground">You're signed in. Opening your dashboard now.</p>
+            <p className="mt-3 text-base leading-7 text-muted-foreground">You're signed in. Opening your {wanted ? "lesson" : "dashboard"} now.</p>
             <button
               type="button"
-              onClick={() => navigate("/app", { replace: true })}
+              onClick={() => navigate(opensAt, { replace: true })}
               className="mt-8 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground pop pop-press"
             >
-              Go to my dashboard
+              {wanted ? "Go to my lesson" : "Go to my dashboard"}
             </button>
           </div>
         )}

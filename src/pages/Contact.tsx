@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Clock, Mail, MapPin, Phone } from "lucide-react";
+import { joinLink } from "@/lib/joinLink";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { useToast } from "@/hooks/use-toast";
@@ -130,7 +131,7 @@ export default function Contact() {
             <h2 className="text-2xl font-display font-bold">Rather just start learning?</h2>
             <p className="text-sm text-muted-foreground mt-3">The free tier gives you the full dashboard and core modules.</p>
             <Link
-              to="/auth"
+              to={joinLink()}
               className="mt-7 inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-primary text-primary font-medium hover:bg-primary/10 transition-colors"
             >
               Create a free account <ArrowRight className="w-4 h-4" />

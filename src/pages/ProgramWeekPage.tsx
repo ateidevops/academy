@@ -4,7 +4,6 @@ import { ArrowLeft, ArrowRight, Check, Clock } from "lucide-react";
 import LessonBody from "@/components/LessonBody";
 import WeekProject from "@/components/WeekProject";
 import WeekQuiz from "@/components/WeekQuiz";
-import { useAuth } from "@/hooks/useAuth";
 import { useCloudState } from "@/hooks/useCloudState";
 import { useModules } from "@/lib/moduleRegistry";
 import { PROGRAM_WEEKS } from "@/lib/program";
@@ -13,7 +12,6 @@ import { cn } from "@/lib/utils";
 
 export default function ProgramWeekPage() {
   const { week: param } = useParams<{ week: string }>();
-  const { user } = useAuth();
   const { hash } = useLocation();
   const { modules } = useModules();
   const [progress, setProgress] = useCloudState<ProgramProgress>(PROGRAM_STATE_KEY, {});
@@ -82,11 +80,6 @@ export default function ProgramWeekPage() {
                   </li>
                 ))}
               </ol>
-              {!user && (
-                <p className="mt-4 border-t-2 border-dashed border-border pt-4 text-xs leading-5 text-muted-foreground">
-                  <Link to="/auth" className="font-semibold text-primary underline">Sign in</Link> to save your progress and earn the certificate.
-                </p>
-              )}
             </nav>
           </aside>
 

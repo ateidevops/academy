@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Compass, HeartHandshake, Layers, Target } from "lucide-react";
+import { joinLink } from "@/lib/joinLink";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { useModules } from "@/lib/moduleRegistry";
@@ -95,7 +96,7 @@ export default function About() {
             <h2 className="text-2xl sm:text-3xl font-display font-bold">Ready to start the path?</h2>
             <p className="text-sm text-muted-foreground mt-3">Create a free account and your progress follows you everywhere.</p>
             <Link
-              to="/auth"
+              to={joinLink()}
               className="mt-7 inline-flex items-center gap-2 px-6 py-3 rounded-lg gradient-gold text-primary-foreground font-medium hover:opacity-90 transition-opacity"
             >
               Create your account <ArrowRight className="w-4 h-4" />
