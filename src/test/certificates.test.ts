@@ -24,6 +24,11 @@ describe("certificate catalog", () => {
   it.each([["the database migrations", migrations], ["setup.sql", setup]])("matches the rows seeded in %s", (_, sql) => {
     const quote = (s: string) => `'${s.replace(/'/g, "''")}'`;
     for (const c of CERTIFICATE_CATALOG) {
+      if (c.kind === "program") {
+        // project_reviews.sql changed the line that is printed on the program certificate.
+        expect(sql).toContain(`UPDATE public.certificate_catalog SET summary = ${quote(c.summary)} WHERE id = ${quote(c.id)};`);
+        continue;
+      }
       expect(sql).toContain(`(${[c.id, c.kind, c.title, c.summary].map(quote).join(", ")}, ${c.terms}, ${c.cases}, ${c.quiz})`);
     }
     expect(sql.match(/^ {2}\('.*', '(course|program)', /gm)).toHaveLength(CERTIFICATE_CATALOG.length);

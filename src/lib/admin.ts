@@ -4,6 +4,7 @@ import type { QuizAttempt } from "@/lib/careerData";
 import type { CertificateRow } from "@/lib/certificates";
 import type { EntryApplication, EntryStage } from "@/lib/entry";
 import type { CourseProgress } from "@/lib/courseProgress";
+import type { ProjectReview } from "@/lib/projectReviews";
 import type { CourseCase, CourseSection } from "@/lib/specializationCourses";
 import { stageLabel, type OfferType, type Stage } from "@/lib/stages";
 
@@ -47,6 +48,10 @@ const ERRORS: Record<string, string> = {
   OWN_APPLICATION: "You can't review your own list. Ask another super admin.",
   NOT_APPROVED: "Their certifications are no longer approved. Refresh the page.",
   STAGE_CHANGED: "Someone else changed this stage after you opened the page. Refresh it and check.",
+  OWN_PROJECT: "You can't review your own project. Ask another super admin.",
+  UNKNOWN_PROJECT: "That project no longer exists. Refresh the page.",
+  PROJECT_CHANGED: "This project changed after you opened the page. Refresh it and look at the new version.",
+  INVALID_FEEDBACK: "Write feedback of up to 2,000 characters.",
   INVALID_OFFER: "Choose whether they join as staff, intern or freelance.",
   INVALID_NOTE: "Write a note of up to 1,000 characters.",
 };
@@ -129,13 +134,31 @@ export async function fetchStages(): Promise<EntryStage[]> {
 export const setStage = async (userId: string, version: number, stage: Stage, offerType: OfferType | null, note: string) =>
   check((await supabase.rpc("admin_set_entry_stage", { _user_id: userId, _version: version, _stage: stage, _offer_type: offerType ?? undefined, _note: note })).error);
 
+export async function fetchProjects(): Promise<ProjectReview[]> {
+  const all: ProjectReview[] = [];
+  for (;;) {
+    const { data, error } = await supabase.from("project_reviews").select("*").order("user_id").order("week").range(all.length, all.length + PAGE - 1);
+    check(error);
+    all.push(...(data as ProjectReview[]));
+    if (data.length < PAGE) return all;
+  }
+}
+
+/** Fails if the learner sent a newer version than the one that was looked at. */
+export const reviewProject = async (userId: string, week: number, version: number, approve: boolean, feedback: string) =>
+  check((await supabase.rpc("admin_review_project", { _user_id: userId, _week: week, _version: version, _approve: approve, _feedback: feedback })).error);
+
 /** Emails the learner about the stage they are in now. */
-export async function sendStageEmail(userId: string): Promise<void> {
+export const sendStageEmail = (userId: string) => sendEmail("/api/stage-email", { userId });
+/** Emails the learner the decision and feedback on one project. */
+export const sendReviewEmail = (userId: string, week: number) => sendEmail("/api/review-email", { userId, week });
+
+async function sendEmail(path: string, body: object): Promise<void> {
   const { data } = await supabase.auth.getSession();
-  const response = await fetch("/api/stage-email", {
+  const response = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token}` },
-    body: JSON.stringify({ userId }),
+    body: JSON.stringify(body),
   }).catch(() => null);
   const result = await response?.json().catch(() => null);
   if (result?.sent) return;
@@ -162,6 +185,8 @@ export function describeActivity(a: Pick<ActivityRow, "action" | "subject" | "de
     case "entry_approve": return `approved the certifications of ${a.subject}`;
     case "entry_pending": return `marked the certifications of ${a.subject} as pending`;
     case "entry_stage": return a.detail === "closed" ? `closed the application of ${a.subject}` : `moved ${a.subject} to the stage ${stageLabel(a.detail as Stage)}`;
+    case "project_approve": return `approved the week ${a.detail} project of ${a.subject}`;
+    case "project_changes": return `asked ${a.subject} for changes to the week ${a.detail} project`;
     default: return `${a.action} ${a.subject}`;
   }
 }
