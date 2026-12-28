@@ -381,6 +381,28 @@ export type Database = {
         }
         Relationships: []
       }
+      public_profiles: {
+        Row: {
+          projects: number[]
+          shared: boolean
+          slug: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          projects?: number[]
+          shared?: boolean
+          slug: string
+          user_id: string
+        }
+        Update: {
+          projects?: number[]
+          shared?: boolean
+          slug?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_state: {
         Row: {
           key: string
@@ -471,6 +493,14 @@ export type Database = {
       claim_certificate: {
         Args: { _catalog_id: string; _name: string }
         Returns: Database["public"]["Tables"]["certificates"]["Row"]
+      }
+      public_profile: {
+        Args: { _slug: string }
+        Returns: Json
+      }
+      save_public_profile: {
+        Args: { _projects: number[]; _shared: boolean; _slug: string }
+        Returns: undefined
       }
       set_weekly_reminder: {
         Args: { _on: boolean }

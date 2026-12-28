@@ -45,6 +45,7 @@ This creates:
 | `entry_stages` | Where each approved learner is in joining Atei Devops. The learner and the team can read it. Only `admin_set_entry_stage()` changes it, and never for the caller themselves. |
 | `project_reviews` | The 12-week projects learners sent in, with the decision and feedback on each. The learner and the team can read them. Only `admin_review_project()` decides, and never for the caller's own project. The program certificate needs all 12 approved. |
 | `learner_emails` | Who wants the weekly reminder, and which emails were sent. Learners can read and change only their own setting. |
+| `public_profiles` | Which learners share a public page, its address and the projects on it. `public_profile()` is the only way visitors read one, and it never returns an email address. |
 | `admin_activity` | Every change a super admin makes. Only super admins can read it. |
 | `admin_*()` | The changes a super admin can make. Each one checks the caller's role first. |
 

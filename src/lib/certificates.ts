@@ -68,7 +68,7 @@ export function linkedInUrl(cert: CertificateDetails): string {
   return `https://www.linkedin.com/profile/add?${params}`;
 }
 
-/** The learner's certification tracker feeds their public profile and CV, so academy certificates are listed there too. */
+/** The learner's certification tracker feeds their CV, so academy certificates are listed there too. */
 export function addToTracker(certs: CertificateRow[]) {
   try {
     const current = JSON.parse(localStorage.getItem("cmo-certs") ?? "[]") as Certification[];
