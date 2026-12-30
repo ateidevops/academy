@@ -28,3 +28,19 @@ export async function sendEmails(emails: Email[], idempotencyKey: string): Promi
     return "unknown";
   }
 }
+
+/** Sends one email with a file. The batch address above doesn't take files. */
+export async function sendWithFile(email: Omit<Email, "to"> & { to: string[] }, file: { filename: string; content: string }): Promise<boolean> {
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY?.trim()}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: FROM, ...email, attachments: [file] }),
+    });
+    if (!response.ok) console.error("Resend refused the file:", response.status, await response.text());
+    return response.ok;
+  } catch (error) {
+    console.error("Couldn't reach Resend:", error);
+    return false;
+  }
+}

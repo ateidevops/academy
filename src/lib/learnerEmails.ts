@@ -190,6 +190,25 @@ export function buildConfirmReminder(name: string, email: string): EmailContent 
   };
 }
 
+/** For the super admins, with the weekly backup attached. */
+export function buildBackupEmail(accounts: number): EmailContent {
+  const lines = [
+    `This week's copy of the academy's data is attached. It holds ${accounts} ${accounts === 1 ? "account" : "accounts"}, with everyone's progress, projects and certificates.`,
+    "You don't need to do anything. Keep this email, so the academy can be put back if its database is ever lost. The steps are at the top of the file.",
+    "It holds learners' names and email addresses, so please don't forward it. It holds no passwords.",
+  ];
+  return {
+    subject: "[Atei Devops Academy] Weekly backup",
+    text: [...lines, `Open Admin: ${SITE}/app/admin`].join("\n\n"),
+    html: layout({
+      preview: "A copy of the academy's data is attached.",
+      body: lines.map((line) => p(escape(line))).join("\n            "),
+      button: { href: `${SITE}/app/admin`, label: "Open Admin" },
+      footer: "You get this email because you're a super admin.",
+    }),
+  };
+}
+
 /** The answer of admin_project_review_email(). */
 export interface ReviewEmail {
   to: string;

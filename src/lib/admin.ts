@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Database, Json } from "@/integrations/supabase/types";
+import type { BackupData } from "@/lib/backup";
 import type { QuizAttempt } from "@/lib/careerData";
 import type { CertificateRow } from "@/lib/certificates";
 import type { EntryApplication, EntryStage } from "@/lib/entry";
@@ -97,6 +98,19 @@ export async function fetchActivity(limit: number): Promise<ActivityRow[]> {
   return data;
 }
 
+export async function fetchBackup(): Promise<BackupData> {
+  const { data, error } = await supabase.rpc("admin_backup");
+  check(error);
+  return data as unknown as BackupData;
+}
+
+/** When a backup was last emailed. Null when that never happened. */
+export async function fetchLastBackup(): Promise<string | null> {
+  const { data, error } = await supabase.from("academy_backups").select("sent_at").not("sent_at", "is", null).order("week", { ascending: false }).limit(1);
+  check(error);
+  return data[0]?.sent_at ?? null;
+}
+
 export const setRole = async (userId: string, role: Role) => check((await supabase.rpc("admin_set_role", { _user_id: userId, _role: role })).error);
 export const setSuspended = async (userId: string, suspended: boolean) => check((await supabase.rpc("admin_set_suspended", { _user_id: userId, _suspended: suspended })).error);
 export const saveCourse = async (course: CourseSection) => check((await supabase.rpc("admin_save_course", { _id: course.id, _content: course as unknown as Json })).error);
@@ -172,6 +186,7 @@ export function describeActivity(a: Pick<ActivityRow, "action" | "subject" | "de
   switch (a.action) {
     case "role":
       return a.detail === "student" ? `removed ${a.subject} from the team` : `made ${a.subject} ${a.detail === "super_admin" ? "a super admin" : "an admin"}`;
+    case "backup": return `downloaded a backup of the ${a.subject}`;
     case "suspend": return `suspended ${a.subject}`;
     case "unsuspend": return `restored the account of ${a.subject}`;
     case "course_create": return `added the course ${a.subject}`;

@@ -42,6 +42,25 @@ export type Database = {
         }
         Relationships: []
       }
+      academy_backups: {
+        Row: {
+          sent_at: string | null
+          started_at: string
+          week: string
+        }
+        ComputedFields: never
+        Insert: {
+          sent_at?: string | null
+          started_at?: string
+          week: string
+        }
+        Update: {
+          sent_at?: string | null
+          started_at?: string
+          week?: string
+        }
+        Relationships: []
+      }
       admin_activity: {
         Row: {
           action: string
@@ -431,6 +450,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_backup: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_list_people: {
         Args: Record<PropertyKey, never>
         Returns: Json
