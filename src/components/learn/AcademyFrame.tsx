@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import LearnerShell from "@/components/learn/LearnerShell";
+import PageLoader from "@/components/PageLoader";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
@@ -24,12 +25,12 @@ export default function AcademyFrame() {
     return <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">Loading…</div>;
   }
   // Accounts open only after the email address is confirmed.
-  if (user?.email_confirmed_at) return <LearnerShell><Outlet /></LearnerShell>;
+  if (user?.email_confirmed_at) return <LearnerShell><PageLoader><Outlet /></PageLoader></LearnerShell>;
   if (pathname === "/app" || pathname.startsWith("/app/")) return <Navigate to="/auth" replace />;
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader />
-      <main className="flex-1"><Outlet /></main>
+      <main className="flex-1"><PageLoader><Outlet /></PageLoader></main>
       <SiteFooter />
     </div>
   );
