@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { googleIsOn, inAppBrowser, startGoogle } from "@/lib/googleSignIn";
+import { googleIsOn, googleAddress, inAppBrowser } from "@/lib/googleSignIn";
 
 /** Shown only while Google sign-in is switched on in Supabase. */
 export function GoogleButton({ opensAt, onProblem }: { opensAt: string; onProblem: (message: string) => void }) {
@@ -28,9 +28,12 @@ export function GoogleButton({ opensAt, onProblem }: { opensAt: string; onProble
         onClick={async () => {
           onProblem("");
           setBusy(true);
-          if (await startGoogle(opensAt)) return;
-          setBusy(false);
-          onProblem("Google sign-in didn't work. Try again, or use your email and password.");
+          try {
+            window.location.assign(await googleAddress(opensAt));
+          } catch {
+            setBusy(false);
+            onProblem("Google sign-in didn't work. Try again, or use your email and password.");
+          }
         }}
         className="flex w-full items-center justify-center gap-3 rounded-full bg-card py-3.5 text-sm font-semibold pop pop-press disabled:opacity-60"
       >
