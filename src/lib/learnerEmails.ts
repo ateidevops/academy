@@ -19,12 +19,19 @@ export interface WeeklyReminder {
   course: { id: string; title: string } | null;
 }
 
+/** One person in the answer of claim_confirm_reminders(). */
+export interface ConfirmReminder {
+  id: string;
+  to: string;
+  name: string;
+}
+
 const PROGRAM_WEEKS = 12;
 const QUESTIONS = `Questions? ${CONTACT_EMAIL} or call / WhatsApp ${CONTACT_PHONE}`;
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const greeting = (name: string) => {
+const greeting = (name: string, hello = "Hey") => {
   const first = name.trim().split(/\s+/)[0].slice(0, 40);
-  return first ? `Hey ${first},` : "Hey there,";
+  return `${hello} ${first || "there"},`;
 };
 
 const p = (html: string) => `<p style="margin:0 0 16px">${html}</p>`;
@@ -157,6 +164,26 @@ export function buildWeeklyReminder(learner: WeeklyReminder): EmailContent & { h
     }),
     // Gmail and others show their own "unsubscribe" button, which posts to this address.
     headers: { "List-Unsubscribe": `<${SITE}/api/stop-reminders?t=${learner.stop_token}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+  };
+}
+
+/** For someone who signed up but never typed their code. Codes last a day at most, so by now they need a new one. */
+export function buildConfirmReminder(name: string): EmailContent {
+  const hello = greeting(name, "Hi");
+  const lines = [
+    "You joined Atei Devops Academy, but your email isn't confirmed yet, so your lessons are still closed.",
+    "Sign in with the email and password you chose, and we'll ask for a code. The first one has expired, so press \"Send a new code\" on that page. If you don't see the email, check your spam folder.",
+    "If you didn't sign up, ignore this email. We won't remind you again.",
+  ];
+  return {
+    subject: "Your academy account is almost ready",
+    text: [hello, ...lines, `Finish joining: ${SITE}/auth`, QUESTIONS].join("\n\n"),
+    html: layout({
+      preview: "Confirm your email to open your lessons.",
+      body: [hello, ...lines].map((line) => p(escape(line))).join("\n            "),
+      button: { href: `${SITE}/auth`, label: "Finish joining" },
+      footer: "You get this email once, because this address was used to sign up.",
+    }),
   };
 }
 
