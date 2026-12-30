@@ -27,6 +27,7 @@ import Program from "./pages/Program.tsx";
 import ProgramWeekPage from "./pages/ProgramWeekPage.tsx";
 import Certifications from "./pages/Certifications.tsx";
 import CertificatePage from "./pages/CertificatePage.tsx";
+import Start from "./pages/Start.tsx";
 import StopReminders from "./pages/StopReminders.tsx";
 import ConfirmEmail from "./pages/ConfirmEmail.tsx";
 
@@ -41,6 +42,7 @@ const App = () => (
         <AuthProvider>
           <Routes>
             <Route path="/" element={<Landing />} />
+            <Route path="/start" element={<Start />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/auth/confirm" element={<ConfirmEmail />} />
             <Route path="/reset-password" element={<ResetPassword />} />

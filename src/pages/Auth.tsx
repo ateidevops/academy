@@ -7,6 +7,7 @@ import { EmailCodePanel } from "@/components/EmailCodePanel";
 import { Megaphone, Sparkle, Squiggle } from "@/components/Doodles";
 import { confirmRedirectUrl, sendCode } from "@/lib/emailVerification";
 import { rememberReturnPage, returnPage } from "@/lib/joinLink";
+import { hasAnswers, readTrial } from "@/lib/trial";
 import logo from "@/assets/atei-mark.png";
 
 type Mode = "signin" | "signup" | "forgot";
@@ -34,6 +35,11 @@ export default function AuthPage() {
   // Set when a visitor tried to open a course or a program week.
   const wanted = returnPage(params.get("next"));
   const opensAt = wanted ?? "/app";
+  // What the visitor did before joining. It goes with the sign-up, in case they confirm their email address on another device.
+  const [trial] = useState(() => {
+    const saved = readTrial();
+    return hasAnswers(saved) ? saved : null;
+  });
   const [mode, setMode] = useState<Mode>(params.has("join") ? "signup" : "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -89,7 +95,7 @@ export default function AuthPage() {
         const { data, error } = await supabase.auth.signUp({
           email: cleanEmail,
           password,
-          options: { emailRedirectTo: confirmRedirectUrl(), data: { full_name: fullName.trim() } },
+          options: { emailRedirectTo: confirmRedirectUrl(), data: { full_name: fullName.trim(), ...(trial && { first_lesson: trial }) } },
         });
         if (error) throw error;
         // Supabase returns a user with no identities when the email is already registered.
@@ -114,7 +120,9 @@ export default function AuthPage() {
   const copy =
     mode === "signup" && wanted
       ? { ...COPY.signup, title: "Join the academy to study", lead: "Lessons, videos and quizzes are for members. Create a free account and we'll take you to the page you picked. Already a member? Choose Sign in." }
-      : COPY[mode];
+      : mode === "signup" && trial
+        ? { ...COPY.signup, title: trial.finishedAt ? "Save your progress" : "Save your plan", lead: `Create a free account to keep your ${trial.finishedAt ? "first lesson" : "answers"} and open every course. Already a member? Choose Sign in.` }
+        : COPY[mode];
 
   return (
     <div className="grid min-h-screen bg-background lg:grid-cols-[0.9fr_1.1fr]">

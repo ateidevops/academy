@@ -95,14 +95,15 @@ export default function Landing() {
                   <span className="ml-8 rotate-[-6deg] font-hand text-2xl font-semibold leading-none text-primary">look inside</span>
                   <LoopArrow className="mt-1 h-14 w-16 -scale-x-100 text-ink" />
                 </div>
-                <Link to={appLink} className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground pop pop-press">
-                  {user ? "Continue learning" : "Join the academy free"} <ArrowRight className="h-4 w-4" />
+                <Link to={user ? "/app" : "/start"} className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground pop pop-press">
+                  {user ? "Continue learning" : "Try a free lesson"} <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link to="/#courses" className="inline-flex items-center justify-center rounded-full bg-card px-6 py-3.5 text-sm font-semibold pop pop-press">
                   Take a sneak peek
                 </Link>
               </div>
               <p className="mt-7 text-sm text-muted-foreground">
+                {!user && <>Four quick questions, then your first lesson. No account needed.<br /></>}
                 {flashcards} flashcards and {caseStudies} real brand case studies inside, free to start.
               </p>
             </div>
@@ -232,10 +233,10 @@ export default function Landing() {
           <div className="mx-auto max-w-5xl rounded-[2rem] bg-pop-pink px-6 py-14 text-center pop-lg sm:px-12">
             <h2 className="mx-auto max-w-2xl font-display text-4xl font-extrabold leading-[1.02] sm:text-6xl">Your first campaign starts this week.</h2>
             <p className="mx-auto mt-5 max-w-lg text-base leading-7 text-ink/80">
-              Sign up with your email and a password. Your course progress, portfolio and certificates stay tied to your own account.
+              Try a lesson first, then sign up with your email and a password. Your course progress, portfolio and certificates stay tied to your own account.
             </p>
-            <Link to={appLink} className="mt-9 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-4 text-sm font-semibold text-background pop-press">
-              {user ? "Continue learning" : "Create your free account"} <ArrowRight className="h-4 w-4" />
+            <Link to={user ? "/app" : "/start"} className="mt-9 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-4 text-sm font-semibold text-background pop-press">
+              {user ? "Continue learning" : "Start with a free lesson"} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </section>

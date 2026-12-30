@@ -535,6 +535,14 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"]; _user_id: string }
         Returns: boolean
       }
+      get_trial_funnel: {
+        Args: Record<PropertyKey, never>
+        Returns: { step: string; people: number }[]
+      }
+      record_trial_step: {
+        Args: { _step: string; _visit: string }
+        Returns: undefined
+      }
       get_conversion_stats: {
         Args: Record<PropertyKey, never>
         Returns: {

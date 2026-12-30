@@ -22,6 +22,7 @@ export default function CoursePeek() {
           <h2 className="font-display text-4xl font-extrabold leading-[1.02] sm:text-5xl">A sneak peek inside.</h2>
           <p className="mt-4 text-base leading-7 text-muted-foreground">
             Here are {peek.length} of our {modules.length} courses. To study, join the academy with a free account. Then every lesson, video and quiz opens for you.
+            {!user && <> Not ready yet? <Link to="/start" className="font-semibold text-primary underline underline-offset-4">Try one lesson first</Link>.</>}
           </p>
         </div>
 

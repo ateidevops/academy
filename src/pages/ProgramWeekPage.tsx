@@ -5,6 +5,7 @@ import LessonBody from "@/components/LessonBody";
 import WeekProject from "@/components/WeekProject";
 import WeekQuiz from "@/components/WeekQuiz";
 import { useCloudState } from "@/hooks/useCloudState";
+import { useStudyTimer } from "@/hooks/useStudyTimer";
 import { useModules } from "@/lib/moduleRegistry";
 import { PROGRAM_WEEKS } from "@/lib/program";
 import { emptyWeek, programCompletion, PROGRAM_STATE_KEY, weekCompletion, weekParts, type ProgramProgress, type WeekProgress } from "@/lib/programProgress";
@@ -16,6 +17,7 @@ export default function ProgramWeekPage() {
   const { modules } = useModules();
   const [progress, setProgress] = useCloudState<ProgramProgress>(PROGRAM_STATE_KEY, {});
   const week = PROGRAM_WEEKS.find((w) => String(w.week) === param);
+  useStudyTimer();
 
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();

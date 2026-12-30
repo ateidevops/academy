@@ -6,12 +6,14 @@ import { Sparkle } from "@/components/Doodles";
 import RenewalNotice from "@/components/entry/RenewalNotice";
 import StageTracker from "@/components/entry/StageTracker";
 import { MotifArt, type Motif } from "@/components/learn/CourseArt";
+import NextUp from "@/components/learn/NextUp";
 import { ItemGrid } from "@/components/learn/ItemCard";
 import { pageTitle, textLink } from "@/components/learn/styles";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEntry, useEntryAccess } from "@/hooks/useEntry";
 import { useLearnerName } from "@/hooks/useLearnerName";
 import { useLearning } from "@/hooks/useLearning";
+import { usePlan } from "@/hooks/useTrialCarryOver";
 import { askAcademy } from "@/lib/askAcademy";
 import type { LearningItem } from "@/lib/learningItems";
 import { PROGRAM_WEEKS } from "@/lib/program";
@@ -28,13 +30,15 @@ export default function Home() {
   const { isInvited, canOpen } = useEntryAccess();
   const { program, courses, exercises, programProgress } = useLearning();
 
+  const { plan } = usePlan();
+
   useEffect(() => {
     document.title = "Home | Atei Devops Academy";
   }, []);
 
   const inProgress = [program, ...courses].filter((i) => i.started && i.pct < 100).slice(0, ROW);
   const { next } = programCompletion(PROGRAM_WEEKS, programProgress);
-  const fits = next?.goDeeper ?? [];
+  const fits = [...(plan?.course ? [plan.course] : []), ...(next?.goDeeper ?? [])];
   const recommended = courses.filter((c) => !c.started).sort((a, b) => Number(fits.includes(b.id)) - Number(fits.includes(a.id)));
   const openExercises = exercises.filter((e) => e.pct < 100);
 
@@ -56,11 +60,13 @@ export default function Home() {
     <div className="p-0 sm:p-4">
       <div className="bg-card sm:rounded-2xl sm:shadow-sm">
         <div className="mx-auto max-w-[1288px] px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
-          <section className="grid gap-10 border-b border-border pb-12 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
+          <h1 className={pageTitle}>{firstName ? `Hi, ${firstName}!` : "Hi there!"}</h1>
+          <NextUp />
+
+          <section className="mt-12 grid gap-10 border-b border-border pb-12 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
             <div className="min-w-0">
-              <h1 className={pageTitle}>{firstName ? `Hi, ${firstName}!` : "Hi there!"}</h1>
-              <p className="mt-6 max-w-xl leading-7">Welcome to Atei Devops Academy. Ask a question to get an answer from our lessons and find the course that teaches it.</p>
-              <p className="mt-4">What would you like to learn?</p>
+              <h2 className="text-xl font-bold">What would you like to learn?</h2>
+              <p className="mt-2 max-w-xl leading-7">Ask a question to get an answer from our lessons and find the course that teaches it.</p>
               <Finder />
             </div>
             <HeroArt />
