@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Award, BookOpen, Check, ChevronDown, Eye, EyeOff, FileText, Layers, ListChecks, type LucideIcon } from "lucide-react";
 import CourseQuiz from "@/components/learn/CourseQuiz";
@@ -6,6 +6,7 @@ import CourseResult from "@/components/learn/CourseResult";
 import ItemMenu from "@/components/learn/ItemMenu";
 import { panel, primaryButton, secondaryButton, textLink } from "@/components/learn/styles";
 import { useCloudState } from "@/hooks/useCloudState";
+import { useStudyTimer, useVisibleTimer } from "@/hooks/useStudyTimer";
 import type { QuizAttempt } from "@/lib/careerData";
 import { COURSE_STATE_KEY, countDone, courseCompletion, emptyProgress, type CourseProgress } from "@/lib/courseProgress";
 import { cardMinutes, CASE_MINUTES, courseMinutes, formatMinutes, lessonStepMinutes } from "@/lib/learningItems";
@@ -15,8 +16,6 @@ import { passScore } from "@/lib/passMark";
 import type { CourseSection } from "@/lib/specializationCourses";
 import { useLocalState } from "@/lib/store";
 import { cn } from "@/lib/utils";
-
-const STUDY_TICK_SECONDS = 10;
 
 interface Step {
   id: string;
@@ -116,13 +115,9 @@ function Course({ course, next }: { course: CourseSection; next?: CourseSection 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step.id]);
 
-  // Study time shown in Course insights. It pauses while the tab is hidden.
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (!document.hidden) setTimeSpent((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + STUDY_TICK_SECONDS }));
-    }, STUDY_TICK_SECONDS * 1000);
-    return () => window.clearInterval(timer);
-  }, [id, setTimeSpent]);
+  // Study time shown in Course insights, and in the weekly goal. It pauses while the tab is hidden.
+  useVisibleTimer(useCallback((seconds) => setTimeSpent((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + seconds })), [id, setTimeSpent]));
+  useStudyTimer();
 
   const finishQuiz = (score: number, wrongIdx: number[]) => {
     const total = course.quiz.length;

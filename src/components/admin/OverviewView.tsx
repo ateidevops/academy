@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ActivityList } from "@/components/admin/ActivityView";
+import TrialFunnel from "@/components/admin/TrialFunnel";
 import { formatDay, LoadError, Loading, td, th } from "@/components/admin/parts";
 import { panel, textLink } from "@/components/learn/styles";
 import { useActivity, useApplications, useCertificates, usePeople, useProjects } from "@/hooks/useAdminData";
@@ -75,6 +76,8 @@ export default function OverviewView() {
           </ul>
         </section>
       )}
+
+      <TrialFunnel />
 
       <div className="grid items-start gap-8 lg:grid-cols-2">
         <section>

@@ -4,6 +4,7 @@ import LearnerShell from "@/components/learn/LearnerShell";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
+import { useTrialCarryOver } from "@/hooks/useTrialCarryOver";
 import { useWelcomeEmail } from "@/hooks/useWelcomeEmail";
 
 /** Signed-in learners get the learner area around the page. Visitors get the public header and footer. */
@@ -11,6 +12,7 @@ export default function AcademyFrame() {
   const { user, loading } = useAuth();
   const { pathname, hash } = useLocation();
   useWelcomeEmail();
+  useTrialCarryOver();
 
   useEffect(() => {
     if (!hash) window.scrollTo({ top: 0, behavior: "instant" });
