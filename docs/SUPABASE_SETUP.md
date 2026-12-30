@@ -52,7 +52,7 @@ This creates:
 Row-level security is on for every table. Learners can only read and write their own data.
 
 ## 3. Point the app at the new project
-In **Project Settings → API**, copy the **Project URL**, the **anon / publishable key** and the **project ref** (the ID in the URL). Then update the following. Learners sign in with email and password only.
+In **Project Settings → API**, copy the **Project URL**, the **anon / publishable key** and the **project ref** (the ID in the URL). Then update the following. Learners sign in with email and password, or with Google once you switch it on (step 4).
 
 - **`.env`** in the repo:
   ```
@@ -75,6 +75,17 @@ In **Authentication → URL Configuration**:
   - `https://academy.ateidevops.co.ke/auth/confirm`
   - `https://academy.ateidevops.co.ke/reset-password`
   - `http://localhost:8080/**` for local development
+
+### Continue with Google
+The sign-in page shows the Google button only while Google is on in Supabase, so there is nothing to change in the code or in Vercel.
+
+1. In [Google Auth Platform](https://console.cloud.google.com/auth/overview), create a project, choose the **External** audience, and add the home, privacy and terms addresses under **Branding**.
+2. Under **Clients**, create a **Web application** with the origin `https://academy.ateidevops.co.ke` and the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. Under **Audience**, press **Publish app**.
+4. In Supabase, open **Authentication → Sign In / Providers → Google**, turn it on and paste the client ID and secret. Keep the secret out of the repo, `.env` and chats.
+5. Check that `https://academy.ateidevops.co.ke/app` is in the redirect URLs above.
+
+To remove the button, turn Google off in Supabase. The button is also hidden inside the browsers of apps such as Facebook and Instagram, because Google refuses to sign people in there.
 
 ### Email verification
 New accounts open only after the learner types the code from their confirmation email. Password reset emails carry a code and a link to `/reset-password`; using one also uses up the other. The code appears in the email only after you paste in the templates below. Until then, Supabase sends a link, which still works through `/auth/confirm` and `/reset-password`.

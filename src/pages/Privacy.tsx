@@ -21,7 +21,7 @@ const SECTIONS: LegalSection[] = [
     title: "What we collect",
     body: (
       <>
-        <p><strong>When you join:</strong> your name, email address and password, and the date of the terms you agreed to. The password is stored scrambled, so nobody here can read it.</p>
+        <p><strong>When you join:</strong> your name, email address and password, and the date of the terms you agreed to. The password is stored scrambled, so nobody here can read it. If you continue with Google instead, Google gives us your name, email address and a link to your profile picture, and you don't need a password.</p>
         <p><strong>While you learn:</strong></p>
         <ul>
           <li>your progress, answers, quiz scores, study time, plans and notes</li>
@@ -33,7 +33,7 @@ const SECTIONS: LegalSection[] = [
         <p><strong>If you try a lesson before you join:</strong> your answers stay in your browser until you create an account. We count how many people reach each step with a random number that doesn't say who you are.</p>
         <p><strong>When anyone visits:</strong> we count visits to the home page without recording who visited. The companies that run our website and database keep short technical records, such as IP addresses, to keep them safe and working.</p>
         <p><strong>If you write to us:</strong> your message and contact details.</p>
-        <p>You choose what to give us. Without a name, email address and password we can't open an account for you. Everything else is optional, but some features need it.</p>
+        <p>You choose what to give us. Without a name, an email address and a way to sign in, we can't open an account for you. Everything else is optional, but some features need it.</p>
       </>
     ),
   },
@@ -63,6 +63,7 @@ const SECTIONS: LegalSection[] = [
         <p><strong>Companies that work for us.</strong> They may use your data only to provide their service:</p>
         <ul>
           <li><strong>Supabase</strong> keeps our database and handles sign-in.</li>
+          <li><strong>Google</strong> confirms who you are, only if you choose to continue with Google. It then knows that you signed in here.</li>
           <li><strong>Vercel</strong> runs the website.</li>
           <li><strong>Resend</strong> sends our emails.</li>
           <li><strong>Lovable</strong> and the AI model it uses, from Google, answer what you write to the AI coach and the AI tools in the career kit. Your messages go to them, so leave out anything private.</li>

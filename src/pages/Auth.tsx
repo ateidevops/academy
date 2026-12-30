@@ -3,9 +3,11 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { Award, Eye, EyeOff, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { GoogleButton } from "@/components/GoogleButton";
 import { EmailCodePanel } from "@/components/EmailCodePanel";
 import { Megaphone, Sparkle, Squiggle } from "@/components/Doodles";
 import { confirmRedirectUrl, sendCode } from "@/lib/emailVerification";
+import { takeGoogleReturn } from "@/lib/googleSignIn";
 import { likelyEmail } from "@/lib/emailTypos";
 import { LEGAL_VERSION } from "@/lib/legal";
 import { rememberReturnPage, returnPage } from "@/lib/joinLink";
@@ -73,6 +75,11 @@ export default function AuthPage() {
     }
     else setVerifyEmail(user.email ?? "");
   }, [user, loading, sentTo, navigate, opensAt]);
+
+  useEffect(() => {
+    // Still not signed in after going to Google: they pressed Cancel or Back, or Google refused.
+    if (!loading && !user && takeGoogleReturn()) setError("Google sign-in didn't finish. Try again, or use your email and password.");
+  }, [loading, user]);
 
   const switchMode = (next: Mode) => {
     setMode(next);
@@ -217,6 +224,8 @@ export default function AuthPage() {
           <>
           <h1 className="font-display text-4xl font-extrabold tracking-[-0.03em]">{copy.title}</h1>
           <p className="mt-3 text-base leading-7 text-muted-foreground">{copy.lead}</p>
+
+            {mode !== "forgot" && <GoogleButton opensAt={opensAt} onProblem={setError} />}
 
             <form onSubmit={submit} className="mt-8 space-y-5">
               {mode === "signup" && (

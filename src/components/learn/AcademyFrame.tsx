@@ -5,6 +5,7 @@ import PageLoader from "@/components/PageLoader";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
+import { useGoogleReturn } from "@/hooks/useGoogleReturn";
 import { useTrialCarryOver } from "@/hooks/useTrialCarryOver";
 import { useWelcomeEmail } from "@/hooks/useWelcomeEmail";
 
@@ -14,6 +15,7 @@ export default function AcademyFrame() {
   const { pathname, hash } = useLocation();
   useWelcomeEmail();
   useTrialCarryOver();
+  useGoogleReturn();
 
   useEffect(() => {
     if (!hash) window.scrollTo({ top: 0, behavior: "instant" });
