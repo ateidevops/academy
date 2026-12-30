@@ -1,7 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import { Send, Sparkles, Loader2, Trash2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { useLocalState } from "@/lib/store";
 import { toast } from "@/hooks/use-toast";
 
@@ -36,13 +35,11 @@ export default function AICoachView() {
     setLoading(true);
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
       const url = `https://lugeegdpwmubqgbwhzxs.supabase.co/functions/v1/ai-coach`;
       const res = await fetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
         },
         body: JSON.stringify({ messages: next }),
       });

@@ -39,8 +39,10 @@ export default function SiteFooter() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-background/15 py-6 text-center text-xs text-background/60">
-        © {new Date().getFullYear()} Atei Devops Academy
+      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-background/15 px-4 py-6 text-xs text-background/70">
+        <span>© {new Date().getFullYear()} Atei Devops Academy</span>
+        <Link to="/terms" className="underline-offset-4 hover:underline">Terms of service</Link>
+        <Link to="/privacy" className="underline-offset-4 hover:underline">Privacy policy</Link>
       </div>
     </footer>
   );

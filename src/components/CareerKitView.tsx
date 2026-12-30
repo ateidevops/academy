@@ -9,7 +9,6 @@ import { useCloudState } from "@/hooks/useCloudState";
 import type { RoadmapItem, PortfolioEntry } from "@/lib/store";
 import type { Certification, Endorsement, ProfileDetails } from "@/lib/careerData";
 import { DEFAULT_PROFILE } from "@/lib/careerData";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import {
   FileText, Linkedin, MessagesSquare, ThumbsUp, Sparkles, Loader2, Send, Copy, Download, ExternalLink, User,
@@ -253,12 +252,10 @@ function LinkedInGenerator({
     setLoading(true);
     setPost("");
     try {
-      const { data: { session } } = await supabase.auth.getSession();
       const res = await fetch(`https://lugeegdpwmubqgbwhzxs.supabase.co/functions/v1/ai-coach`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
         },
         body: JSON.stringify({
           system: LINKEDIN_SYSTEM,
@@ -376,12 +373,10 @@ function InterviewPrep({ roadmap }: { roadmap: RoadmapItem[] }) {
   const send = async (msgs: Msg[]) => {
     setLoading(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
       const res = await fetch(`https://lugeegdpwmubqgbwhzxs.supabase.co/functions/v1/ai-coach`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
         },
         body: JSON.stringify({ system: INTERVIEW_SYSTEM, messages: msgs }),
       });

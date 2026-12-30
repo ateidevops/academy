@@ -25,6 +25,8 @@ const CoursePage = lazyPage(() => import("./pages/CoursePage.tsx"));
 const About = lazyPage(() => import("./pages/About.tsx"));
 const Instructors = lazyPage(() => import("./pages/Instructors.tsx"));
 const Contact = lazyPage(() => import("./pages/Contact.tsx"));
+const Privacy = lazyPage(() => import("./pages/Privacy.tsx"));
+const Terms = lazyPage(() => import("./pages/Terms.tsx"));
 const ResetPassword = lazyPage(() => import("./pages/ResetPassword.tsx"));
 const Program = lazyPage(() => import("./pages/Program.tsx"));
 const ProgramWeekPage = lazyPage(() => import("./pages/ProgramWeekPage.tsx"));
@@ -77,6 +79,8 @@ const App = () => (
             <Route path="/about" element={<About />} />
             <Route path="/instructors" element={<Instructors />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/privacy" element={<Privacy />} />
 
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
