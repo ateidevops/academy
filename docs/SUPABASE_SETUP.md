@@ -46,7 +46,6 @@ This creates:
 | `project_reviews` | The 12-week projects learners sent in, with the decision and feedback on each. The learner and the team can read them. Only `admin_review_project()` decides, and never for the caller's own project. The program certificate needs all 12 approved. |
 | `learner_emails` | Who wants the weekly reminder, and which emails were sent. Learners can read and change only their own setting. |
 | `public_profiles` | Which learners share a public page, its address and the projects on it. `public_profile()` is the only way visitors read one, and it never returns an email address. |
-| `academy_backups` | When the weekly backup was emailed. Only super admins can read it. |
 | `admin_activity` | Every change a super admin makes. Only super admins can read it. |
 | `admin_*()` | The changes a super admin can make. Each one checks the caller's role first. |
 
@@ -127,8 +126,8 @@ These use the same `RESEND_API_KEY`, and `SUPABASE_SECRET_KEY`, which the Vercel
 
 Resend's free plan sends 100 emails a day, and sign-up codes count too. Each run therefore sends at most 80 reminders, and Saturday and Sunday pick up anyone left. When more than 240 learners a week need one, move to a paid Resend plan and raise `DAILY_LIMIT` in `api/weekly-reminder.ts`.
 
-### Weekly backup
-Supabase's free plan has no automatic backups. `api/backup.ts` therefore emails every super admin a copy of all accounts, progress and certificates once a week, on Monday between 8:00 and 9:00 in Nairobi. If a run fails, the next morning's tries again. **Admin → Overview** shows when the last one was sent and has a button to download a copy.
+### Backup
+Supabase's free plan has no automatic backups. A super admin downloads a copy of all accounts, progress and certificates under **Admin → Overview → Backup**, which also shows when that was last done. Nothing is copied on its own.
 
 The file is SQL and puts everything back: the steps are at its top. It has no passwords, so after a restore learners choose a new one with **Forgot password?**. Visitor counts (`page_views`, `trial_steps`) aren't in it. When you add a table with people's data, add it to `academy_backup_data()` and to `src/lib/backup.ts`.
 

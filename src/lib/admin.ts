@@ -104,11 +104,11 @@ export async function fetchBackup(): Promise<BackupData> {
   return data as unknown as BackupData;
 }
 
-/** When a backup was last emailed. Null when that never happened. */
+/** When a super admin last downloaded a backup. Null when that never happened. */
 export async function fetchLastBackup(): Promise<string | null> {
-  const { data, error } = await supabase.from("academy_backups").select("sent_at").not("sent_at", "is", null).order("week", { ascending: false }).limit(1);
+  const { data, error } = await supabase.from("admin_activity").select("created_at").eq("action", "backup").order("id", { ascending: false }).limit(1);
   check(error);
-  return data[0]?.sent_at ?? null;
+  return data[0]?.created_at ?? null;
 }
 
 export const setRole = async (userId: string, role: Role) => check((await supabase.rpc("admin_set_role", { _user_id: userId, _role: role })).error);

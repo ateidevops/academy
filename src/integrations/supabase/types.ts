@@ -42,25 +42,6 @@ export type Database = {
         }
         Relationships: []
       }
-      academy_backups: {
-        Row: {
-          sent_at: string | null
-          started_at: string
-          week: string
-        }
-        ComputedFields: never
-        Insert: {
-          sent_at?: string | null
-          started_at?: string
-          week: string
-        }
-        Update: {
-          sent_at?: string | null
-          started_at?: string
-          week?: string
-        }
-        Relationships: []
-      }
       admin_activity: {
         Row: {
           action: string

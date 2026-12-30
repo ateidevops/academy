@@ -1,5 +1,5 @@
-// Turns the answer of academy_backup_data() into an SQL file that puts everything back. Used by api/backup.ts, which
-// runs on Vercel, and by the download button in Admin.
+// Turns the answer of academy_backup_data() into an SQL file that puts everything back. Used by the
+// download button in Admin.
 type Row = Record<string, unknown>;
 export type BackupData = Record<string, Row[]>;
 
