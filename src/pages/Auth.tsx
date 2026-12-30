@@ -7,6 +7,7 @@ import { EmailCodePanel } from "@/components/EmailCodePanel";
 import { Megaphone, Sparkle, Squiggle } from "@/components/Doodles";
 import { confirmRedirectUrl, sendCode } from "@/lib/emailVerification";
 import { likelyEmail } from "@/lib/emailTypos";
+import { LEGAL_VERSION } from "@/lib/legal";
 import { rememberReturnPage, returnPage } from "@/lib/joinLink";
 import { hasAnswers, readTrial } from "@/lib/trial";
 import logo from "@/assets/atei-mark.png";
@@ -107,7 +108,7 @@ export default function AuthPage() {
         const { data, error } = await supabase.auth.signUp({
           email: cleanEmail,
           password,
-          options: { emailRedirectTo: confirmRedirectUrl(), data: { full_name: fullName.trim(), ...(trial && { first_lesson: trial }) } },
+          options: { emailRedirectTo: confirmRedirectUrl(), data: { full_name: fullName.trim(), agreed_terms: LEGAL_VERSION, ...(trial && { first_lesson: trial }) } },
         });
         if (error) throw error;
         // Supabase returns a user with no identities when the email is already registered.
@@ -291,7 +292,9 @@ export default function AuthPage() {
 
               {mode === "signup" && (
                 <p className="text-sm leading-6 text-muted-foreground">
-                  We'll email you a code to confirm your address before your account opens.
+                  We'll email you a code to confirm your address before your account opens. By creating an account, you agree to our{" "}
+                  <a href="/terms" target="_blank" rel="noreferrer" className="font-semibold text-primary underline underline-offset-4">terms of service</a> and confirm that you've read our{" "}
+                  <a href="/privacy" target="_blank" rel="noreferrer" className="font-semibold text-primary underline underline-offset-4">privacy policy</a>.
                 </p>
               )}
 

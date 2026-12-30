@@ -122,6 +122,10 @@ export default function LearnerShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         <main id="content" tabIndex={-1} className="outline-none">{children}</main>
+        <footer className="mx-auto flex max-w-[1320px] flex-wrap gap-x-6 gap-y-2 px-4 pb-8 pt-4 text-xs text-muted-foreground sm:px-6">
+          <Link to="/terms" className="underline-offset-4 hover:underline">Terms of service</Link>
+          <Link to="/privacy" className="underline-offset-4 hover:underline">Privacy policy</Link>
+        </footer>
       </div>
     </div>
   );
