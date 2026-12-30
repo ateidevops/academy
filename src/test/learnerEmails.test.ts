@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GET as confirm } from "../../api/confirm-reminder";
 import { POST as stop } from "../../api/stop-reminders";
 import { GET as weekly } from "../../api/weekly-reminder";
 import { POST as welcome } from "../../api/welcome-email";
-import { buildWeeklyReminder, buildWelcomeEmail, type WeeklyReminder } from "@/lib/learnerEmails";
+import { buildConfirmReminder, buildWeeklyReminder, buildWelcomeEmail, type WeeklyReminder } from "@/lib/learnerEmails";
 
 const token = "0b0f7a52-0f6f-4a7e-9d7e-0d5f5f7f1a11";
 const learner: WeeklyReminder = { id: "u1", to: "amina@example.com", name: "Amina Otieno", stop_token: token, weeks_done: 0, course: null };
@@ -87,6 +88,31 @@ describe("learner emails", () => {
     answers({ claim_weekly: () => Response.json([learner]), "resend.com": () => new Response("oops", { status: 500 }) });
     await weekly();
     expect(calls("release_weekly")).toHaveLength(0);
+  });
+
+  it("reminds people who never confirmed, and puts them back only when Resend refuses", async () => {
+    const mail = buildConfirmReminder("<i>Sam Njunge");
+    expect(mail.html).toContain("Hi &lt;i&gt;Sam,");
+    expect(mail.text).toContain("Finish joining: https://academy.ateidevops.co.ke/auth");
+
+    const person = { id: "u1", to: "sam@example.com", name: "Sam" };
+    answers({ claim_confirm: () => Response.json([person]), "resend.com": () => Response.json({ data: [] }) });
+    expect((await confirm()).status).toBe(200);
+    expect(JSON.parse(calls("resend.com")[0][1].body)[0]).toMatchObject({ to: ["sam@example.com"], subject: "Your academy account is almost ready" });
+
+    fetchMock.mockReset();
+    answers({ claim_confirm: () => Response.json([person]), "resend.com": () => new Response("quota", { status: 429 }), release_confirm: () => new Response(null, { status: 204 }) });
+    expect((await confirm()).status).toBe(502);
+    expect(JSON.parse(calls("release_confirm")[0][1].body)).toEqual({ _user_ids: ["u1"] });
+
+    fetchMock.mockReset();
+    answers({ claim_confirm: () => Response.json([person]), "resend.com": () => new Response("oops", { status: 500 }) });
+    await confirm();
+    expect(calls("release_confirm")).toHaveLength(0);
+
+    fetchMock.mockReset();
+    answers({ claim_confirm: () => Response.json([]) });
+    expect(await (await confirm()).json()).toEqual({ done: true });
   });
 
   it("stops reminders only for a link the database knows", async () => {

@@ -1465,6 +1465,102 @@ $$;
 REVOKE EXECUTE ON FUNCTION public.public_profile(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.public_profile(TEXT) TO anon, authenticated;
 
+-- ===== 20261230090000_first_lesson_steps.sql =====
+-- Counts how far visitors get through the four questions and the free first lesson, for Admin > Overview.
+-- A visit is a random number from the visitor's browser. Nothing here says who they are.
+CREATE TABLE public.trial_steps (
+  visit UUID NOT NULL,
+  step TEXT NOT NULL CHECK (step IN ('opened', 'goal', 'level', 'topic', 'time', 'lesson', 'finished', 'joined')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (visit, step)
+);
+CREATE INDEX trial_steps_created_at ON public.trial_steps (created_at);
+ALTER TABLE public.trial_steps ENABLE ROW LEVEL SECURITY;
+-- No policies: the table is only reached through the two functions below.
+REVOKE ALL ON public.trial_steps FROM PUBLIC, anon, authenticated;
+GRANT ALL ON public.trial_steps TO service_role;
+
+CREATE OR REPLACE FUNCTION public.record_trial_step(_visit UUID, _step TEXT)
+RETURNS VOID LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF _visit IS NULL OR _step IS NULL OR _step NOT IN ('opened', 'goal', 'level', 'topic', 'time', 'lesson', 'finished', 'joined') THEN
+    RETURN;
+  END IF;
+  -- Every later step belongs to a visit that was opened. Members who answer the questions are never counted as opened.
+  IF _step <> 'opened' AND NOT EXISTS (SELECT 1 FROM trial_steps WHERE visit = _visit AND step = 'opened') THEN
+    RETURN;
+  END IF;
+  -- Anyone can call this, so a flood stops here instead of filling the database.
+  IF (SELECT count(*) FROM (SELECT 1 FROM trial_steps WHERE created_at > now() - interval '1 hour' LIMIT 5000) AS recent) >= 5000 THEN
+    RETURN;
+  END IF;
+  INSERT INTO trial_steps (visit, step) VALUES (_visit, _step) ON CONFLICT DO NOTHING;
+END; $$;
+REVOKE EXECUTE ON FUNCTION public.record_trial_step(UUID, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.record_trial_step(UUID, TEXT) TO anon, authenticated;
+
+-- How many of the visitors who began in the last 30 days reached each step.
+CREATE OR REPLACE FUNCTION public.get_trial_funnel()
+RETURNS TABLE (step TEXT, people BIGINT) LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF auth.uid() IS NULL OR NOT public.has_role(auth.uid(), 'admin') THEN
+    RAISE EXCEPTION 'Only admins can see these numbers.' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+    SELECT t.step, count(*) FROM trial_steps AS t
+    WHERE t.visit IN (SELECT o.visit FROM trial_steps AS o WHERE o.step = 'opened' AND o.created_at > now() - interval '30 days')
+    GROUP BY t.step;
+END; $$;
+REVOKE EXECUTE ON FUNCTION public.get_trial_funnel() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_trial_funnel() TO authenticated;
+
+-- ===== 20261230110000_confirm_reminder.sql =====
+-- One reminder to people who signed up but never confirmed their email address. api/confirm-reminder.ts sends it.
+ALTER TABLE public.learner_emails ADD COLUMN confirm_reminded_at TIMESTAMPTZ;
+
+-- Marks up to _limit people as reminded and returns them. Marking first means that nobody can get it twice.
+-- It returns nobody outside 8:00 to 20:00 in Nairobi, so calling api/confirm-reminder at night does nothing.
+CREATE OR REPLACE FUNCTION public.claim_confirm_reminders(_limit INTEGER)
+RETURNS JSONB LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  result JSONB;
+BEGIN
+  IF extract(hour FROM now() AT TIME ZONE 'Africa/Nairobi') NOT BETWEEN 8 AND 19 THEN
+    RETURN '[]'::jsonb;
+  END IF;
+  WITH due AS (
+    SELECT u.id FROM auth.users AS u
+    LEFT JOIN public.learner_emails AS e ON e.user_id = u.id
+    WHERE u.email IS NOT NULL
+      AND u.email_confirmed_at IS NULL
+      -- After a month, a reminder would only surprise them.
+      AND u.created_at BETWEEN now() - interval '30 days' AND now() - interval '24 hours'
+      -- Someone who asked for a new code in the last hour is busy confirming.
+      AND NOT coalesce(u.confirmation_sent_at > now() - interval '1 hour', false)
+      AND NOT coalesce(u.banned_until > now(), false)
+      AND e.confirm_reminded_at IS NULL
+    ORDER BY u.created_at
+    LIMIT _limit
+  ), claimed AS (
+    INSERT INTO public.learner_emails AS e (user_id, confirm_reminded_at) SELECT id, now() FROM due
+    ON CONFLICT (user_id) DO UPDATE SET confirm_reminded_at = EXCLUDED.confirm_reminded_at WHERE e.confirm_reminded_at IS NULL
+    RETURNING e.user_id
+  )
+  SELECT coalesce(jsonb_agg(jsonb_build_object('id', c.user_id, 'to', u.email, 'name', public.academy_learner_name(c.user_id))), '[]'::jsonb) INTO result
+  FROM claimed AS c JOIN auth.users AS u ON u.id = c.user_id;
+  RETURN result;
+END; $$;
+REVOKE EXECUTE ON FUNCTION public.claim_confirm_reminders(INTEGER) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.claim_confirm_reminders(INTEGER) TO service_role;
+
+-- For when the email service refused the emails, so the next day's run tries again.
+CREATE OR REPLACE FUNCTION public.release_confirm_reminders(_user_ids UUID[])
+RETURNS VOID LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  UPDATE public.learner_emails SET confirm_reminded_at = NULL WHERE user_id = ANY (_user_ids)
+$$;
+REVOKE EXECUTE ON FUNCTION public.release_confirm_reminders(UUID[]) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.release_confirm_reminders(UUID[]) TO service_role;
+
 -- ===== Make yourself the super admin (sign up first, edit the email, then run) =====
 -- INSERT INTO public.user_roles (user_id, role)
 -- SELECT id, 'super_admin' FROM auth.users WHERE email = 'you@example.com' AND email_confirmed_at IS NOT NULL;
