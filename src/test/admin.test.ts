@@ -64,7 +64,7 @@ describe("learner list", () => {
 
   it("calls a learner quiet after two weeks without studying", () => {
     const now = Date.parse("2026-12-27T00:00:00Z");
-    const person: Person = { id: "a", name: "", email: "", joined: "2026-12-01T00:00:00Z", confirmed: true, suspended: false, role: "student", lastActive: null, progress: null, quizzes: null, programWeeks: 0 };
+    const person: Person = { id: "a", name: "", email: "", joined: "2026-12-01T00:00:00Z", confirmed: true, reminded: null, suspended: false, role: "student", lastActive: null, progress: null, quizzes: null, programWeeks: 0 };
     expect(isQuiet(person, now)).toBe(true);
     expect(isQuiet({ ...person, lastActive: "2026-12-26T00:00:00Z" }, now)).toBe(false);
     expect(isQuiet({ ...person, role: "admin" }, now)).toBe(false);

@@ -91,9 +91,9 @@ describe("learner emails", () => {
   });
 
   it("reminds people who never confirmed, and puts them back only when Resend refuses", async () => {
-    const mail = buildConfirmReminder("<i>Sam Njunge");
+    const mail = buildConfirmReminder("<i>Sam Njunge", "sam+a@example.com");
     expect(mail.html).toContain("Hi &lt;i&gt;Sam,");
-    expect(mail.text).toContain("Finish joining: https://academy.ateidevops.co.ke/auth");
+    expect(mail.text).toContain("Finish joining: https://academy.ateidevops.co.ke/auth#confirm=sam%2Ba%40example.com");
 
     const person = { id: "u1", to: "sam@example.com", name: "Sam" };
     answers({ claim_confirm: () => Response.json([person]), "resend.com": () => Response.json({ data: [] }) });

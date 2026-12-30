@@ -167,21 +167,24 @@ export function buildWeeklyReminder(learner: WeeklyReminder): EmailContent & { h
   };
 }
 
+/** Opens the code page for this address. The part after # stays in the browser, so the address isn't in any server log. */
+export const confirmLink = (email: string) => `${SITE}/auth#confirm=${encodeURIComponent(email)}`;
+
 /** For someone who signed up but never typed their code. Codes last a day at most, so by now they need a new one. */
-export function buildConfirmReminder(name: string): EmailContent {
+export function buildConfirmReminder(name: string, email: string): EmailContent {
   const hello = greeting(name, "Hi");
   const lines = [
     "You joined Atei Devops Academy, but your email isn't confirmed yet, so your lessons are still closed.",
-    "Sign in with the email and password you chose, and we'll ask for a code. The first one has expired, so press \"Send a new code\" on that page. If you don't see the email, check your spam folder.",
+    "Press the button and we'll email you a new code. Type it in and your account opens. You don't need your password. If the code doesn't arrive, check your spam folder.",
     "If you didn't sign up, ignore this email. We won't remind you again.",
   ];
   return {
     subject: "Your academy account is almost ready",
-    text: [hello, ...lines, `Finish joining: ${SITE}/auth`, QUESTIONS].join("\n\n"),
+    text: [hello, ...lines, `Finish joining: ${confirmLink(email)}`, QUESTIONS].join("\n\n"),
     html: layout({
       preview: "Confirm your email to open your lessons.",
       body: [hello, ...lines].map((line) => p(escape(line))).join("\n            "),
-      button: { href: `${SITE}/auth`, label: "Finish joining" },
+      button: { href: escape(confirmLink(email)), label: "Finish joining" },
       footer: "You get this email once, because this address was used to sign up.",
     }),
   };

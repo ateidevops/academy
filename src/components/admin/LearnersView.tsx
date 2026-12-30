@@ -6,6 +6,7 @@ import { panel } from "@/components/learn/styles";
 import { useAdminChange, useInvitations, usePeople } from "@/hooks/useAdminData";
 import { useRole } from "@/hooks/useRole";
 import { personLabel, ROLE_LABELS, setInvited, setSuspended, toCsv } from "@/lib/admin";
+import { reminderStatus } from "@/lib/confirmReminder";
 import { useModules } from "@/lib/moduleRegistry";
 import { isActive, isQuiet, withStats, type PersonStats } from "@/lib/peopleStats";
 import { PROGRAM_WEEKS } from "@/lib/program";
@@ -106,13 +107,15 @@ export default function LearnersView() {
               <tbody>
                 {shown.slice(0, limit).map((p) => {
                   const isOpen = open === p.id;
+                  const reminder = reminderStatus(p);
                   return (
                     <Fragment key={p.id}>
                       <tr className="border-t border-border first:border-0">
                         <td className={td}>
                           <p className="font-semibold">
                             {personLabel(p)} {p.role !== "student" && <Badge tone="blue">{ROLE_LABELS[p.role]}</Badge>} {p.suspended && <Badge tone="red">Suspended</Badge>}{" "}
-                            {invited.has(p.id) && <Badge>Joining Atei Devops</Badge>} {!p.confirmed && <Badge tone="yellow">Email not confirmed</Badge>}
+                            {invited.has(p.id) && <Badge>Joining Atei Devops</Badge>} {!p.confirmed && <Badge tone="yellow">Email not confirmed</Badge>}{" "}
+                            {reminder && <span className="whitespace-nowrap text-xs font-medium text-muted-foreground">{reminder}</span>}
                           </p>
                           {p.name && <p className="text-xs text-muted-foreground">{p.email}</p>}
                         </td>

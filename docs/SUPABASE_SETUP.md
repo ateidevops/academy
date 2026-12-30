@@ -121,7 +121,7 @@ These use the same `RESEND_API_KEY`, and `SUPABASE_SECRET_KEY`, which the Vercel
 
 - **Welcome** (`api/welcome-email.ts`): sent once, when a new learner opens the site after confirming their address. If it can't be sent within 7 days, it is skipped.
 - **Weekly reminder** (`api/weekly-reminder.ts`): sent on Friday between 9:00 and 10:00 in Nairobi to learners who haven't studied since Monday, at most once a week each. New learners get their first one the week after they join. The days and time are in `vercel.json` (in UTC) and in `claim_weekly_reminders()`, so change both.
-- **Confirm reminder** (`api/confirm-reminder.ts`): sent once, between 10:00 and 11:00 in Nairobi, to people who signed up 1 to 30 days ago and never confirmed their address. At most 10 a day, so sign-up codes still fit in the free plan.
+- **Confirm reminder** (`api/confirm-reminder.ts`): sent once, between 10:00 and 11:00 in Nairobi, to people who signed up 1 to 30 days ago and never confirmed their address. At most 10 a day, so sign-up codes still fit in the free plan. **Admin → Learners** shows who was reminded and who is due. If you change the time in `vercel.json`, change it in `src/lib/confirmReminder.ts` too.
 - Learners can turn the weekly reminder off from the email, or under **My profile → Emails**.
 
 Resend's free plan sends 100 emails a day, and sign-up codes count too. Each run therefore sends at most 80 reminders, and Saturday and Sunday pick up anyone left. When more than 240 learners a week need one, move to a paid Resend plan and raise `DAILY_LIMIT` in `api/weekly-reminder.ts`.

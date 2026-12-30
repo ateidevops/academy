@@ -18,7 +18,7 @@ export async function GET(): Promise<Response> {
   const people = data as ConfirmReminder[];
   if (people.length === 0) return Response.json({ done: true });
 
-  const result = await sendEmails(people.map((p) => ({ to: p.to, ...buildConfirmReminder(p.name) })), `confirm-${crypto.randomUUID()}`);
+  const result = await sendEmails(people.map((p) => ({ to: p.to, ...buildConfirmReminder(p.name, p.to) })), `confirm-${crypto.randomUUID()}`);
   console.log(`Confirm reminders: ${people.length} ${result}`);
   if (result !== "refused") return Response.json({ done: true });
   const released = await supabase.rpc("release_confirm_reminders", { _user_ids: people.map((p) => p.id) });
