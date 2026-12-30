@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ActivityList } from "@/components/admin/ActivityView";
+import BackupCard from "@/components/admin/BackupCard";
 import TrialFunnel from "@/components/admin/TrialFunnel";
 import { formatDay, LoadError, Loading, td, th } from "@/components/admin/parts";
 import { panel, textLink } from "@/components/learn/styles";
@@ -110,6 +111,8 @@ export default function OverviewView() {
           )}
         </section>
       </div>
+
+      {isSuperAdmin && <BackupCard />}
 
       {isSuperAdmin && activity.data && activity.data.length > 0 && (
         <section>

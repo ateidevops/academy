@@ -126,6 +126,11 @@ These use the same `RESEND_API_KEY`, and `SUPABASE_SECRET_KEY`, which the Vercel
 
 Resend's free plan sends 100 emails a day, and sign-up codes count too. Each run therefore sends at most 80 reminders, and Saturday and Sunday pick up anyone left. When more than 240 learners a week need one, move to a paid Resend plan and raise `DAILY_LIMIT` in `api/weekly-reminder.ts`.
 
+### Backup
+Supabase's free plan has no automatic backups. A super admin downloads a copy of all accounts, progress and certificates under **Admin → Overview → Backup**, which also shows when that was last done. Nothing is copied on its own.
+
+The file is SQL and puts everything back: the steps are at its top. It has no passwords, so after a restore learners choose a new one with **Forgot password?**. Visitor counts (`page_views`, `trial_steps`) aren't in it. When you add a table with people's data, add it to `academy_backup_data()` and to `src/lib/backup.ts`.
+
 ## 5. AI coach (optional)
 The `ai-coach` edge function calls Lovable's AI gateway using `LOVABLE_API_KEY`, which only exists on Lovable Cloud. On your own project, the AI coach needs a different AI provider and that provider's API key. The rest of the app works without it.
 

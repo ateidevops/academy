@@ -431,6 +431,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_backup: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_list_people: {
         Args: Record<PropertyKey, never>
         Returns: Json
