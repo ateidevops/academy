@@ -145,10 +145,10 @@ describe("the week", () => {
   });
 
   it("starts again from zero", () => {
-    const week = addStudyTime({ week: "2026-12-28", seconds: 600 }, 60, new Date(2026, 11, 31));
+    const week = addStudyTime({ week: "2026-12-28", seconds: 600 }, 60, undefined, new Date(2026, 11, 31));
     expect(minutesThisWeek(week, new Date(2026, 11, 31))).toBe(11);
     expect(minutesThisWeek(week, new Date(2027, 0, 5))).toBe(0);
-    expect(addStudyTime(week, 10, new Date(2027, 0, 5))).toEqual({ week: "2027-01-04", seconds: 10 });
+    expect(addStudyTime(week, 10, undefined, new Date(2027, 0, 5))).toEqual({ week: "2027-01-04", seconds: 10 });
   });
 });
 

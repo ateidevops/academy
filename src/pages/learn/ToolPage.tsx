@@ -1,21 +1,25 @@
 import { useEffect } from "react";
 import { Navigate, useParams } from "react-router-dom";
-import AchievementsView from "@/components/AchievementsView";
-import AICoachView from "@/components/AICoachView";
-import AnalyticsView from "@/components/AnalyticsView";
-import CalendarView from "@/components/CalendarView";
-import CareerKitView from "@/components/CareerKitView";
-import CourseInsightsPanel from "@/components/CourseInsightsPanel";
-import DailyPlanView from "@/components/DailyPlanView";
-import DashboardView from "@/components/DashboardView";
-import KPIView from "@/components/KPIView";
-import PortfolioView from "@/components/PortfolioView";
-import RoadmapView from "@/components/RoadmapView";
-import StudyLabView from "@/components/StudyLabView";
-import WeeklyPlanView from "@/components/WeeklyPlanView";
+import PageLoader from "@/components/PageLoader";
+import { lazyPage } from "@/lib/lazyPage";
 import { ROADMAP_DATA, useLocalState } from "@/lib/store";
 import type { CalendarEvent, DailyCheckItem, PortfolioEntry, RoadmapItem, WeeklyKPI } from "@/lib/store";
 import { TOOL_GROUPS } from "@/lib/tools";
+
+// Each tool is downloaded when it is opened. The charts and the PDF maker are large.
+const AchievementsView = lazyPage(() => import("@/components/AchievementsView"));
+const AICoachView = lazyPage(() => import("@/components/AICoachView"));
+const AnalyticsView = lazyPage(() => import("@/components/AnalyticsView"));
+const CalendarView = lazyPage(() => import("@/components/CalendarView"));
+const CareerKitView = lazyPage(() => import("@/components/CareerKitView"));
+const CourseInsightsPanel = lazyPage(() => import("@/components/CourseInsightsPanel"));
+const DailyPlanView = lazyPage(() => import("@/components/DailyPlanView"));
+const DashboardView = lazyPage(() => import("@/components/DashboardView"));
+const KPIView = lazyPage(() => import("@/components/KPIView"));
+const PortfolioView = lazyPage(() => import("@/components/PortfolioView"));
+const RoadmapView = lazyPage(() => import("@/components/RoadmapView"));
+const StudyLabView = lazyPage(() => import("@/components/StudyLabView"));
+const WeeklyPlanView = lazyPage(() => import("@/components/WeeklyPlanView"));
 
 const TOOLS = TOOL_GROUPS.flatMap((g) => g.tools);
 
@@ -50,5 +54,5 @@ export default function ToolPage() {
     achievements: () => <AchievementsView dailyChecks={dailyChecks} roadmap={roadmap} portfolio={portfolio} kpis={kpis} />,
   };
 
-  return <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">{views[current.slug]()}</div>;
+  return <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6"><PageLoader>{views[current.slug]()}</PageLoader></div>;
 }

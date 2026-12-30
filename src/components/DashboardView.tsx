@@ -1,6 +1,6 @@
 import { CalendarEvent, DailyCheckItem, RoadmapItem, WeeklyKPI, PortfolioEntry, calcStreak, calcCompletionRate, calcWeeklySummary } from "@/lib/store";
 import { Flame, Target, TrendingUp, Award, Zap, Download, CheckCircle2, CalendarDays } from "lucide-react";
-import { exportCareerReport } from "@/lib/exportPdf";
+import { toast } from "sonner";
 import DataManager from "@/components/DataManager";
 import ModuleProgressPanel from "@/components/ModuleProgressPanel";
 
@@ -82,7 +82,11 @@ export default function DashboardView({ dailyChecks, roadmap, kpis, portfolio }:
         <div className="flex items-center gap-2 flex-wrap">
           <DataManager />
           <button
-            onClick={() => exportCareerReport(roadmap, kpis, portfolio)}
+            onClick={() =>
+              import("@/lib/exportPdf")
+                .then((pdf) => pdf.exportCareerReport(roadmap, kpis, portfolio))
+                .catch(() => toast.error("The report couldn't be made. Check your connection and try again."))
+            }
             className="flex items-center gap-2 px-4 py-2 rounded-lg gradient-gold text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
           >
             <Download className="w-4 h-4" />

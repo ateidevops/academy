@@ -66,6 +66,8 @@ export default function Landing() {
 
   useEffect(() => {
     trackPageView("/");
+    // Most visitors go to the questions next, so have them ready.
+    import("@/pages/Start").catch(() => undefined);
   }, []);
 
   return (

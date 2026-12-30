@@ -4,32 +4,37 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
-import AcademyFrame from "@/components/learn/AcademyFrame";
+import PageLoader from "@/components/PageLoader";
 import MembersOnly from "@/components/learn/MembersOnly";
-import Admin from "./pages/learn/Admin.tsx";
-import AllCourses from "./pages/learn/AllCourses.tsx";
-import Home from "./pages/learn/Home.tsx";
-import MyLearning from "./pages/learn/MyLearning.tsx";
-import { PlaylistPage, Playlists } from "./pages/learn/Playlists.tsx";
-import Profile from "./pages/learn/Profile.tsx";
-import ToolPage from "./pages/learn/ToolPage.tsx";
-import WatchLater from "./pages/learn/WatchLater.tsx";
+import { lazyPage } from "@/lib/lazyPage";
 import Landing from "./pages/Landing.tsx";
-import AuthPage from "./pages/Auth.tsx";
-import NotFound from "./pages/NotFound.tsx";
-import PublicProfile from "./pages/PublicProfile.tsx";
-import CoursePage from "./pages/CoursePage.tsx";
-import About from "./pages/About.tsx";
-import Instructors from "./pages/Instructors.tsx";
-import Contact from "./pages/Contact.tsx";
-import ResetPassword from "./pages/ResetPassword.tsx";
-import Program from "./pages/Program.tsx";
-import ProgramWeekPage from "./pages/ProgramWeekPage.tsx";
-import Certifications from "./pages/Certifications.tsx";
-import CertificatePage from "./pages/CertificatePage.tsx";
-import Start from "./pages/Start.tsx";
-import StopReminders from "./pages/StopReminders.tsx";
-import ConfirmEmail from "./pages/ConfirmEmail.tsx";
+
+// Visitors land here first, so only this page is part of the first download.
+const AcademyFrame = lazyPage(() => import("@/components/learn/AcademyFrame"));
+const Admin = lazyPage(() => import("./pages/learn/Admin.tsx"));
+const AllCourses = lazyPage(() => import("./pages/learn/AllCourses.tsx"));
+const Home = lazyPage(() => import("./pages/learn/Home.tsx"));
+const MyLearning = lazyPage(() => import("./pages/learn/MyLearning.tsx"));
+const Profile = lazyPage(() => import("./pages/learn/Profile.tsx"));
+const ToolPage = lazyPage(() => import("./pages/learn/ToolPage.tsx"));
+const WatchLater = lazyPage(() => import("./pages/learn/WatchLater.tsx"));
+const AuthPage = lazyPage(() => import("./pages/Auth.tsx"));
+const NotFound = lazyPage(() => import("./pages/NotFound.tsx"));
+const PublicProfile = lazyPage(() => import("./pages/PublicProfile.tsx"));
+const CoursePage = lazyPage(() => import("./pages/CoursePage.tsx"));
+const About = lazyPage(() => import("./pages/About.tsx"));
+const Instructors = lazyPage(() => import("./pages/Instructors.tsx"));
+const Contact = lazyPage(() => import("./pages/Contact.tsx"));
+const ResetPassword = lazyPage(() => import("./pages/ResetPassword.tsx"));
+const Program = lazyPage(() => import("./pages/Program.tsx"));
+const ProgramWeekPage = lazyPage(() => import("./pages/ProgramWeekPage.tsx"));
+const Certifications = lazyPage(() => import("./pages/Certifications.tsx"));
+const CertificatePage = lazyPage(() => import("./pages/CertificatePage.tsx"));
+const Start = lazyPage(() => import("./pages/Start.tsx"));
+const StopReminders = lazyPage(() => import("./pages/StopReminders.tsx"));
+const ConfirmEmail = lazyPage(() => import("./pages/ConfirmEmail.tsx"));
+const Playlists = lazyPage(() => import("./pages/learn/Playlists.tsx").then((m) => ({ default: m.Playlists })));
+const PlaylistPage = lazyPage(() => import("./pages/learn/Playlists.tsx").then((m) => ({ default: m.PlaylistPage })));
 
 const queryClient = new QueryClient();
 
@@ -40,6 +45,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
+          <PageLoader>
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/start" element={<Start />} />
@@ -75,6 +81,7 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </PageLoader>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

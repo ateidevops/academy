@@ -91,7 +91,7 @@ export function addTrialProgress(progress: Record<string, CourseProgress>, t: Tr
 export function addTrialTime(week: StudyWeek, t: Trial, now = new Date()): StudyWeek {
   const current = weekOf(now);
   if (!t.finishedAt || !t.seconds || weekOf(new Date(t.finishedAt)) !== current) return week;
-  return { week: current, seconds: (week.week === current ? week.seconds : 0) + t.seconds };
+  return { ...week, week: current, seconds: (week.week === current ? week.seconds : 0) + t.seconds };
 }
 
 export const TRIAL_STEPS = ["opened", "goal", "level", "topic", "time", "lesson", "finished", "joined"] as const;
