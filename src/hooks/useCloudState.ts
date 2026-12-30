@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { onAccountChange } from "@/lib/accountData";
 
 type Updater = (prev: unknown) => unknown;
 
@@ -18,6 +19,12 @@ interface Entry {
 
 const SAVE_DELAY_MS = 800;
 const entries = new Map<string, Entry>();
+
+// Another account opened: what was held for the last one is dropped, and each key is read again.
+onAccountChange(() => {
+  entries.forEach((entry) => clearTimeout(entry.timer));
+  entries.clear();
+});
 
 function entryFor(key: string, initial: unknown): Entry {
   let entry = entries.get(key);

@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useSyncExternalStore } from "react";
+import { accountGeneration, onAccountChange } from "@/lib/accountData";
 
 // Calculate consecutive days with all daily tasks completed (ending yesterday or today)
 export function calcStreak(checks: DailyCheckItem[]): number {
@@ -100,14 +101,23 @@ export function calcWeeklySummary(checks: DailyCheckItem[]): WeeklySummary {
 
 // Simple localStorage-backed state
 export function useLocalState<T>(key: string, initial: T): [T, (val: T | ((prev: T) => T)) => void] {
-  const [state, setState] = useState<T>(() => {
+  const read = (): T => {
     try {
       const stored = localStorage.getItem(key);
       return stored ? JSON.parse(stored) : initial;
     } catch {
       return initial;
     }
-  });
+  };
+  const [state, setState] = useState<T>(read);
+
+  // When another account opens while this page is showing, start again from that account's data.
+  const account = useSyncExternalStore(onAccountChange, accountGeneration);
+  const [readFor, setReadFor] = useState(account);
+  if (readFor !== account) {
+    setReadFor(account);
+    setState(read());
+  }
 
   useEffect(() => {
     localStorage.setItem(key, JSON.stringify(state));
