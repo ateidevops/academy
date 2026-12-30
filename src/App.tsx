@@ -34,6 +34,7 @@ const Certifications = lazyPage(() => import("./pages/Certifications.tsx"));
 const CertificatePage = lazyPage(() => import("./pages/CertificatePage.tsx"));
 const Start = lazyPage(() => import("./pages/Start.tsx"));
 const StopReminders = lazyPage(() => import("./pages/StopReminders.tsx"));
+const GoogleReturn = lazyPage(() => import("./pages/GoogleReturn.tsx"));
 const ConfirmEmail = lazyPage(() => import("./pages/ConfirmEmail.tsx"));
 const Playlists = lazyPage(() => import("./pages/learn/Playlists.tsx").then((m) => ({ default: m.Playlists })));
 const PlaylistPage = lazyPage(() => import("./pages/learn/Playlists.tsx").then((m) => ({ default: m.PlaylistPage })));
@@ -53,6 +54,7 @@ const App = () => (
             <Route path="/start" element={<Start />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/auth/confirm" element={<ConfirmEmail />} />
+            <Route path="/auth/google" element={<GoogleReturn />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route element={<AcademyFrame />}>
               {/* AcademyFrame sends visitors who aren't signed in from /app to the sign-in page. */}

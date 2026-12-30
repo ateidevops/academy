@@ -7,7 +7,7 @@ import { GoogleButton } from "@/components/GoogleButton";
 import { EmailCodePanel } from "@/components/EmailCodePanel";
 import { Megaphone, Sparkle, Squiggle } from "@/components/Doodles";
 import { confirmRedirectUrl, sendCode } from "@/lib/emailVerification";
-import { takeGoogleReturn } from "@/lib/googleSignIn";
+import { takePending } from "@/lib/googleSignIn";
 import { likelyEmail } from "@/lib/emailTypos";
 import { LEGAL_VERSION } from "@/lib/legal";
 import { rememberReturnPage, returnPage } from "@/lib/joinLink";
@@ -76,10 +76,11 @@ export default function AuthPage() {
     else setVerifyEmail(user.email ?? "");
   }, [user, loading, sentTo, navigate, opensAt]);
 
+  const googleFailed = !!location.state?.googleFailed;
   useEffect(() => {
     // Still not signed in after going to Google: they pressed Cancel or Back, or Google refused.
-    if (!loading && !user && takeGoogleReturn()) setError("Google sign-in didn't finish. Try again, or use your email and password.");
-  }, [loading, user]);
+    if (!loading && !user && (takePending() || googleFailed)) setError("Google sign-in didn't finish. Try again, or use your email and password.");
+  }, [loading, user, googleFailed]);
 
   const switchMode = (next: Mode) => {
     setMode(next);

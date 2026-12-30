@@ -80,10 +80,10 @@ In **Authentication → URL Configuration**:
 The sign-in page shows the Google button only while Google is on in Supabase, so there is nothing to change in the code or in Vercel.
 
 1. In [Google Auth Platform](https://console.cloud.google.com/auth/overview), create a project, choose the **External** audience, and add the home, privacy and terms addresses under **Branding**.
-2. Under **Clients**, create a **Web application** with the origin `https://academy.ateidevops.co.ke` and the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`.
+2. Under **Clients**, create a **Web application** with the origin `https://academy.ateidevops.co.ke` and the redirect URI `https://academy.ateidevops.co.ke/auth/google`. Learners return to the academy, so Google shows the academy's address and not Supabase's. If you make a new client, put its ID in `src/lib/googleSignIn.ts` too.
 3. Under **Audience**, press **Publish app**.
 4. In Supabase, open **Authentication → Sign In / Providers → Google**, turn it on and paste the client ID and secret. Keep the secret out of the repo, `.env` and chats.
-5. Check that `https://academy.ateidevops.co.ke/app` is in the redirect URLs above.
+   Leave **Skip nonce checks** off.
 
 To remove the button, turn Google off in Supabase. The button is also hidden inside the browsers of apps such as Facebook and Instagram, because Google refuses to sign people in there.
 
