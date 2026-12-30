@@ -18,6 +18,8 @@ export interface Person {
   joined: string;
   /** Whether the email address was confirmed. */
   confirmed: boolean;
+  /** When they got the one reminder to confirm it. */
+  reminded: string | null;
   suspended: boolean;
   role: Role;
   lastActive: string | null;

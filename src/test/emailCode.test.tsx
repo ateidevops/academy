@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => ({
   signUp: vi.fn(),
+  resend: vi.fn(),
   verifyOtp: vi.fn(),
   resetPasswordForEmail: vi.fn(),
   updateUser: vi.fn(),
@@ -20,9 +21,9 @@ import { AuthProvider } from "@/hooks/useAuth";
 import AuthPage from "@/pages/Auth";
 import ResetPassword from "@/pages/ResetPassword";
 
-const show = () =>
+const show = (at = "/auth") =>
   render(
-    <MemoryRouter initialEntries={["/auth"]}>
+    <MemoryRouter initialEntries={[at]}>
       <AuthProvider>
       <Routes>
         <Route path="/auth" element={<AuthPage />} />
@@ -61,6 +62,35 @@ describe("email codes", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Open my account" }));
     await screen.findByText("Dashboard");
+  });
+
+  it("opens the code step from the reminder email, without a password", async () => {
+    auth.resend.mockResolvedValue({ error: null });
+    auth.verifyOtp.mockImplementation(signsIn);
+    show("/auth#confirm=ann%40example.com");
+    expect(auth.resend).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Email me a code" }));
+    await screen.findByLabelText("Your code");
+    expect(auth.resend).toHaveBeenCalledWith(expect.objectContaining({ type: "signup", email: "ann@example.com" }));
+    type("Your code", "123456");
+    fireEvent.click(screen.getByRole("button", { name: "Open my account" }));
+    await screen.findByText("Dashboard");
+  });
+
+  it("asks about a mistyped address before creating the account", async () => {
+    auth.signUp.mockResolvedValue({ data: { user: { identities: [{}] }, session: null }, error: null });
+    show();
+    fireEvent.click(screen.getByRole("tab", { name: "Create account" }));
+    type("Email", "ann@gmial.com");
+    type("Password", "secret1");
+    type("Confirm password", "secret1");
+    const create = () => fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    create();
+    expect(screen.getByRole("alert").textContent).toContain("ann@gmail.com");
+    expect(auth.signUp).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "No, mine is right" }));
+    create();
+    await waitFor(() => expect(auth.signUp).toHaveBeenCalledWith(expect.objectContaining({ email: "ann@gmial.com" })));
   });
 
   it("sends a reset code to the new password page, not the dashboard", async () => {

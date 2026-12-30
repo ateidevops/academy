@@ -358,6 +358,7 @@ export type Database = {
       }
       learner_emails: {
         Row: {
+          confirm_reminded_at: string | null
           reminded_week: string | null
           stop_token: string
           user_id: string

@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { EmailCodePanel } from "@/components/EmailCodePanel";
 import { Megaphone, Sparkle, Squiggle } from "@/components/Doodles";
 import { confirmRedirectUrl, sendCode } from "@/lib/emailVerification";
+import { likelyEmail } from "@/lib/emailTypos";
 import { rememberReturnPage, returnPage } from "@/lib/joinLink";
 import { hasAnswers, readTrial } from "@/lib/trial";
 import logo from "@/assets/atei-mark.png";
@@ -48,11 +49,16 @@ export default function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // What we think they meant to type, and the address they said is right after all.
+  const [suggestion, setSuggestion] = useState("");
+  const [keptEmail, setKeptEmail] = useState("");
   const [sentTo, setSentTo] = useState("");
   // Email waiting for confirmation: set after sign-up, or when sign-in is refused because the email isn't confirmed yet.
   // The confirmation page also sends learners here after emailing them a new code.
   const location = useLocation();
-  const [verifyEmail, setVerifyEmail] = useState<string>(location.state?.verifyEmail ?? "");
+  // The button in our reminder email opens /auth#confirm=<their address>.
+  const [reminded] = useState(() => (new URLSearchParams(location.hash.slice(1)).get("confirm") ?? "").trim().toLowerCase());
+  const [verifyEmail, setVerifyEmail] = useState<string>(location.state?.verifyEmail ?? reminded);
   const [justSent, setJustSent] = useState(!!location.state?.verifyEmail);
   const { user, loading } = useAuth();
   const navigate = useNavigate();
@@ -70,6 +76,7 @@ export default function AuthPage() {
   const switchMode = (next: Mode) => {
     setMode(next);
     setError("");
+    setSuggestion("");
     setSentTo("");
     setVerifyEmail("");
     setJustSent(false);
@@ -77,9 +84,14 @@ export default function AuthPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setBusy(true);
-    setError("");
     const cleanEmail = email.trim().toLowerCase();
+    setError("");
+    if (mode === "signup" && cleanEmail !== keptEmail) {
+      const meant = likelyEmail(cleanEmail);
+      setSuggestion(meant ?? "");
+      if (meant) return;
+    }
+    setBusy(true);
     try {
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
@@ -184,6 +196,7 @@ export default function AuthPage() {
               purpose="signup"
               email={verifyEmail}
               justSent={justSent}
+              startWithSend={!justSent && verifyEmail === reminded}
               backLabel={mode === "signup" ? "Use a different email" : "Back to sign in"}
               onBack={async () => {
                 if (user) await supabase.auth.signOut();
@@ -221,7 +234,10 @@ export default function AuthPage() {
                   placeholder="you@example.com"
                   className={inputClass}
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setSuggestion("");
+                  }}
                 />
               </Field>
 
@@ -277,6 +293,36 @@ export default function AuthPage() {
                 <p className="text-sm leading-6 text-muted-foreground">
                   We'll email you a code to confirm your address before your account opens.
                 </p>
+              )}
+
+              {suggestion && (
+                <div role="alert" className="rounded-2xl border-2 border-ink bg-card px-4 py-4">
+                  <p className="text-sm font-medium leading-6">
+                    Did you mean <strong className="break-words">{suggestion}</strong>? We'll send your code there, so the address has to be right.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEmail(suggestion);
+                        setSuggestion("");
+                      }}
+                      className="rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-background"
+                    >
+                      Yes, change it
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setKeptEmail(email.trim().toLowerCase());
+                        setSuggestion("");
+                      }}
+                      className="rounded-full border-2 border-ink bg-card px-4 py-2 text-sm font-semibold"
+                    >
+                      No, mine is right
+                    </button>
+                  </div>
+                </div>
               )}
 
               {error && (
