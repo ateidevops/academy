@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Lock } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { coursePath } from "@/lib/courseOutlines";
 import { joinLink } from "@/lib/joinLink";
 import { lessonVideo } from "@/lib/lessonVideos";
 import { useModules } from "@/lib/moduleRegistry";
@@ -22,7 +23,7 @@ export default function CoursePeek() {
           <h2 className="font-display text-4xl font-extrabold leading-[1.02] sm:text-5xl">A sneak peek inside.</h2>
           <p className="mt-4 text-base leading-7 text-muted-foreground">
             Here are {peek.length} of our {modules.length} courses. To study, join the academy with a free account. Then every lesson, video and quiz opens for you.
-            {!user && <> Not ready yet? <Link to="/start" className="font-semibold text-primary underline underline-offset-4">Try one lesson first</Link>.</>}
+            {!user && <> Not ready yet? <Link to="/start" className="font-semibold text-primary underline underline-offset-4">Try one lesson first</Link>, or <Link to="/courses" className="font-semibold text-primary underline underline-offset-4">look through all {modules.length} courses</Link>.</>}
           </p>
         </div>
 
@@ -31,7 +32,7 @@ export default function CoursePeek() {
             const video = lessonVideo(course.id);
             return (
               <li key={course.id}>
-                <Link to={user ? `/course/${course.id}` : joinLink(`/course/${course.id}`)} className="group flex h-full flex-col overflow-hidden rounded-3xl bg-card pop pop-press">
+                <Link to={user ? `/course/${course.id}` : coursePath(course.id)} className="group flex h-full flex-col overflow-hidden rounded-3xl bg-card pop pop-press">
                   <div className="relative border-b-2 border-ink bg-secondary">
                     {video ? (
                       <img src={video.poster} alt="" width={960} height={540} loading="lazy" className="aspect-video w-full object-cover" />
@@ -48,7 +49,7 @@ export default function CoursePeek() {
                     <h3 className="font-display text-xl font-bold leading-snug">{course.title}</h3>
                     <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{course.description}</p>
                     <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-primary">
-                      {user ? "Open course" : "Join to study"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                      {user ? "Open course" : "See the outline"} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                     </span>
                   </div>
                 </Link>

@@ -23,6 +23,8 @@ const AuthPage = lazyPage(() => import("./pages/Auth.tsx"));
 const NotFound = lazyPage(() => import("./pages/NotFound.tsx"));
 const PublicProfile = lazyPage(() => import("./pages/PublicProfile.tsx"));
 const CoursePage = lazyPage(() => import("./pages/CoursePage.tsx"));
+const Courses = lazyPage(() => import("./pages/Courses.tsx"));
+const CourseOutline = lazyPage(() => import("./pages/CourseOutline.tsx"));
 const About = lazyPage(() => import("./pages/About.tsx"));
 const Instructors = lazyPage(() => import("./pages/Instructors.tsx"));
 const Contact = lazyPage(() => import("./pages/Contact.tsx"));
@@ -82,6 +84,8 @@ const App = () => (
             </Route>
             <Route path="/stop-reminders" element={<StopReminders />} />
             <Route path="/account-deleted" element={<AccountDeleted />} />
+            <Route path="/courses" element={<Courses />} />
+            <Route path="/courses/:courseId" element={<CourseOutline />} />
             <Route path="/about" element={<About />} />
             <Route path="/instructors" element={<Instructors />} />
             <Route path="/contact" element={<Contact />} />

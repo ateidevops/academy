@@ -7,7 +7,7 @@ import { joinLink } from "@/lib/joinLink";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  { to: "/#courses", label: "Courses" },
+  { to: "/courses", label: "Courses" },
   { to: "/program", label: "12-week program" },
   { to: "/#certificates", label: "Certificates" },
   { to: "/about", label: "About" },

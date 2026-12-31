@@ -7,7 +7,8 @@ import { build, type Plugin, type ResolvedConfig } from "vite";
 /** What src/prerender/entry.tsx exports. */
 interface Entry {
   render: (path: string) => string;
-  PUBLIC_PAGES: { path: string; title: string; description: string }[];
+  facts: (path: string) => object | undefined;
+  PUBLIC_PAGES: { path: string; title: string; description: string; image?: string }[];
   SITE: string;
 }
 
@@ -43,7 +44,7 @@ export function prerender(): Plugin {
         build: { ssr: path.join(src, "prerender/entry.tsx"), outDir: temp, emptyOutDir: true, minify: false, rollupOptions: { output: { entryFileNames: "entry.mjs" } } },
       });
 
-      const { render, PUBLIC_PAGES, SITE } = (await import(`${pathToFileURL(path.join(temp, "entry.mjs")).href}?t=${Date.now()}`)) as Entry;
+      const { render, facts, PUBLIC_PAGES, SITE } = (await import(`${pathToFileURL(path.join(temp, "entry.mjs")).href}?t=${Date.now()}`)) as Entry;
       const shell = await readFile(path.join(out, "index.html"), "utf8");
       const slot = '<div id="root"></div>';
       if (!shell.includes(slot)) throw new Error("index.html has no empty root element to fill in.");
@@ -53,23 +54,15 @@ export function prerender(): Plugin {
         const body = render(page.path);
         if (!body.includes("<h1")) throw new Error(`${page.path} has no heading, so it did not render.`);
         const url = SITE + page.path;
-        const data = {
-          "@context": "https://schema.org",
-          "@type": "EducationalOrganization",
-          name: "Atei Devops Academy",
-          url: `${SITE}/`,
-          logo: `${SITE}/favicon.png`,
-          email: "academy@ateidevops.co.ke",
-          address: { "@type": "PostalAddress", addressLocality: "Nairobi", addressCountry: "KE" },
-          parentOrganization: { "@type": "Organization", name: "Atei Devops", url: "https://ateidevops.co.ke/" },
-        };
+        const data = facts(page.path);
         let html = shell.replace(/<title>[^<]*<\/title>/, () => `<title>${escape(page.title)}</title>\n    <link rel="canonical" href="${url}" />\n    <meta property="og:url" content="${url}" />`);
         html = replaceMeta(html, 'name="description"', page.description);
         for (const kind of ['property="og:', 'name="twitter:']) {
           html = replaceMeta(html, `${kind}title"`, page.title);
           html = replaceMeta(html, `${kind}description"`, page.description);
+          if (page.image) html = replaceMeta(html, `${kind}image"`, SITE + page.image);
         }
-        if (page.path === "/") html = html.replace("</head>", () => `<script type="application/ld+json">${JSON.stringify(data)}</script>\n</head>`);
+        if (data) html = html.replace("</head>", () => `<script type="application/ld+json">${JSON.stringify(data)}</script>\n</head>`);
         html = html.replace(slot, () => `<div id="root">${body}</div>`);
         const folder = path.join(out, page.path);
         await mkdir(folder, { recursive: true });

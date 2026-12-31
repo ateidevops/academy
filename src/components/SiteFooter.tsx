@@ -35,7 +35,7 @@ export default function SiteFooter() {
           <ul className="mt-4 space-y-2.5 text-sm">
             <li><Link to={joinLink()} className={linkClass}>Join the academy</Link></li>
             <li><Link to="/app" className={linkClass}>Your dashboard</Link></li>
-            <li><Link to="/#courses" className={linkClass}>Course sneak peek</Link></li>
+            <li><Link to="/courses" className={linkClass}>All courses</Link></li>
           </ul>
         </div>
       </div>
