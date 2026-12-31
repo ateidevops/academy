@@ -45,6 +45,7 @@ This creates:
 | `entry_stages` | Where each approved learner is in joining Atei Devops. The learner and the team can read it. Only `admin_set_entry_stage()` changes it, and never for the caller themselves. |
 | `project_reviews` | The 12-week projects learners sent in, with the decision and feedback on each. The learner and the team can read them. Only `admin_review_project()` decides, and never for the caller's own project. The program certificate needs all 12 approved. |
 | `learner_emails` | Who wants the weekly reminder, and which emails were sent. Learners can read and change only their own setting. |
+| `account_deletion_codes` | Scrambled codes for deleting an account. Only the server can read them. |
 | `public_profiles` | Which learners share a public page, its address and the projects on it. `public_profile()` is the only way visitors read one, and it never returns an email address. |
 | `admin_activity` | Every change a super admin makes. Only super admins can read it. |
 | `admin_*()` | The changes a super admin can make. Each one checks the caller's role first. |
@@ -136,6 +137,11 @@ These use the same `RESEND_API_KEY`, and `SUPABASE_SECRET_KEY`, which the Vercel
 - Learners can turn the weekly reminder off from the email, or under **My profile → Emails**.
 
 Resend's free plan sends 100 emails a day, and sign-up codes count too. Each run therefore sends at most 80 reminders, and Saturday and Sunday pick up anyone left. When more than 240 learners a week need one, move to a paid Resend plan and raise `DAILY_LIMIT` in `api/weekly-reminder.ts`.
+
+### Deleting an account
+Learners delete their own account under **My profile → Delete my account**, with a code sent by email (`api/delete-account.ts`). It uses the same keys as the emails above. Super admins can't delete themselves; take them off the team first. When someone asks by email instead, delete them under **Authentication → Users**. Both ways remove everything saved for them, and take their address out of the activity log. Backup files you downloaded earlier still hold their data, so delete old files, and after a restore delete those people again.
+
+A new table with people's data needs `REFERENCES auth.users(id) ON DELETE CASCADE`, so that it goes with the account.
 
 ### Backup
 Supabase's free plan has no automatic backups. A super admin downloads a copy of all accounts, progress and certificates under **Admin → Overview → Backup**, which also shows when that was last done. Nothing is copied on its own.

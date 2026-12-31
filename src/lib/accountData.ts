@@ -67,6 +67,19 @@ export function openAccountData(account: Account) {
   localStorage.setItem(OWNER_KEY, account.id);
 }
 
+/** Removes what this browser keeps for an account, after the account is deleted. Other people's data stays. */
+export function forgetAccountData(id: string) {
+  try {
+    if (localStorage.getItem(OWNER_KEY) === id) {
+      keysWhere(isLearnerKey).forEach((key) => localStorage.removeItem(key));
+      localStorage.removeItem(OWNER_KEY);
+    }
+    keysWhere((key) => key.startsWith(`${KEPT}${id}:`) || key === `atei-welcome-${id}`).forEach((key) => localStorage.removeItem(key));
+  } catch {
+    /* storage is blocked, so nothing was kept */
+  }
+}
+
 let current: string | null = null;
 let generation = 0;
 const listeners = new Set<() => void>();

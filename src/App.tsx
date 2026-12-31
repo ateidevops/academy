@@ -36,6 +36,7 @@ const CertificatePage = lazyPage(() => import("./pages/CertificatePage.tsx"));
 const Start = lazyPage(() => import("./pages/Start.tsx"));
 const StopReminders = lazyPage(() => import("./pages/StopReminders.tsx"));
 const GoogleReturn = lazyPage(() => import("./pages/GoogleReturn.tsx"));
+const AccountDeleted = lazyPage(() => import("./pages/AccountDeleted.tsx"));
 const ConfirmEmail = lazyPage(() => import("./pages/ConfirmEmail.tsx"));
 const Playlists = lazyPage(() => import("./pages/learn/Playlists.tsx").then((m) => ({ default: m.Playlists })));
 const PlaylistPage = lazyPage(() => import("./pages/learn/Playlists.tsx").then((m) => ({ default: m.PlaylistPage })));
@@ -80,6 +81,7 @@ const App = () => (
               <Route path="/u/:slug" element={<PublicProfile />} />
             </Route>
             <Route path="/stop-reminders" element={<StopReminders />} />
+            <Route path="/account-deleted" element={<AccountDeleted />} />
             <Route path="/about" element={<About />} />
             <Route path="/instructors" element={<Instructors />} />
             <Route path="/contact" element={<Contact />} />

@@ -4,6 +4,7 @@ import { Award, CalendarDays, Linkedin, Loader2, Pencil } from "lucide-react";
 import ReadyBadge from "@/components/entry/ReadyBadge";
 import { certificateLink } from "@/components/learn/ItemCard";
 import { panel, primaryButton, secondaryButton, textLink } from "@/components/learn/styles";
+import DeleteAccount from "@/components/learn/DeleteAccount";
 import EmailSettings from "@/components/learn/EmailSettings";
 import PageFrame from "@/components/learn/PageFrame";
 import ShareProfile from "@/components/learn/ShareProfile";
@@ -126,6 +127,8 @@ export default function Profile() {
       <ShareProfile />
 
       <EmailSettings />
+
+      <DeleteAccount />
 
       <Dialog open={editing} onOpenChange={setEditing}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
