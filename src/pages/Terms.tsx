@@ -105,7 +105,7 @@ const SECTIONS: LegalSection[] = [
     title: "Ending your account",
     body: (
       <>
-        <p>You can stop at any time. To have your account deleted, write to {email} from the address on your account.</p>
+        <p>You can stop at any time. You can delete your account at the bottom of your profile, or write to {email} from the address on your account and we'll do it.</p>
         <p>We can suspend or close an account that breaks these terms. Unless it's urgent, we'll tell you why first and give you a chance to answer.</p>
       </>
     ),

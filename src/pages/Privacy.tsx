@@ -87,8 +87,8 @@ const SECTIONS: LegalSection[] = [
     title: "How long we keep it",
     body: (
       <>
-        <p>We keep your data while you have an account. When you ask us to delete the account, we delete it and what is saved to it, including your certificates, so their links stop working.</p>
-        <p>We also keep private backup copies, in case our database is lost. Your data can stay in an older copy until we delete that copy. We may keep something longer when the law requires it.</p>
+        <p>We keep your data while you have an account. You can delete the account yourself at the bottom of your profile, or ask us to do it. What is saved to it goes at the same moment, including your certificates, so their links stop working.</p>
+        <p>We also keep private backup copies, in case our database is lost. Your data can stay in an older copy until we delete that copy. Our record of changes that admins made stays too, without your name or email address. We may keep something longer when the law requires it.</p>
       </>
     ),
   },
@@ -112,7 +112,7 @@ const SECTIONS: LegalSection[] = [
           <li>tell you how we use your data</li>
           <li>give you a copy of it</li>
           <li>correct it when it's wrong</li>
-          <li>delete it</li>
+          <li>delete it, which you can also do yourself in your profile</li>
           <li>stop using it, or use it less</li>
         </ul>
         <p>You can also take back your consent at any time. Write to {email} from the address on your account. It's free. You'll get a copy of your data within 7 days, and an answer to any other request within 14 days.</p>

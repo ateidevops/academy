@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BACKUP_TABLES, backupFileName, buildBackupFile, type BackupData } from "@/lib/backup";
 
-const LEFT_OUT = ["page_views", "trial_steps", "entry_catalog"];
+const LEFT_OUT = ["page_views", "trial_steps", "entry_catalog", "account_deletion_codes"];
 const folder = "supabase/migrations";
 const sql = readdirSync(folder).map((f) => readFileSync(`${folder}/${f}`, "utf8")).join("\n");
 const data: BackupData = { accounts: [{ id: "a", email: "ann@example.com" }], profiles: [{ id: "a", full_name: "Ann O'Hara" }] };

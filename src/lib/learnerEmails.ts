@@ -39,7 +39,7 @@ const link = (path: string, label: string) => `<a href="${SITE}${path}" style="c
 const list = (items: string[]) => `<ul style="margin:0 0 16px;padding-left:28px">${items.map((i) => `<li style="margin:0 0 6px">${i}</li>`).join("")}</ul>`;
 
 /** A plain letter with one button, then the academy's name and the email settings. */
-function layout({ preview, body, button, footer }: { preview: string; body: string; button: { href: string; label: string }; footer: string }) {
+function layout({ preview, body, button, footer }: { preview: string; body: string; button?: { href: string; label: string }; footer: string }) {
   return `<!doctype html>
 <html lang="en"><body style="margin:0;background:#ffffff">
 <div style="display:none;max-height:0;overflow:hidden">${preview}</div>
@@ -53,8 +53,8 @@ function layout({ preview, body, button, footer }: { preview: string; body: stri
           </td>
         </tr>
         <tr>
-          <td align="center" style="padding:20px 0 44px">
-            <a href="${button.href}" style="display:inline-block;padding:13px 28px;background:#4B2BFF;border-radius:8px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">${button.label}</a>
+          <td align="center" style="padding:20px 0 ${button ? 44 : 8}px">
+            ${button ? `<a href="${button.href}" style="display:inline-block;padding:13px 28px;background:#4B2BFF;border-radius:8px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">${button.label}</a>` : ""}
           </td>
         </tr>
         <tr>
@@ -187,6 +187,39 @@ export function buildConfirmReminder(name: string, email: string): EmailContent 
       button: { href: escape(confirmLink(email)), label: "Finish joining" },
       footer: "You get this email once, because this address was used to sign up.",
     }),
+  };
+}
+
+/** For My profile > Delete my account. */
+export function buildDeletionCode(name: string, code: string): EmailContent {
+  const hello = greeting(name, "Hi");
+  const ask = "Enter this code on your profile page to delete your academy account. It works for 15 minutes.";
+  const lines = [
+    "Your progress, projects and certificates will be deleted too, and nobody can bring them back.",
+    "If you didn't ask for this, don't share the code with anyone. Your account stays as it is without it. Change your password if you think someone else is using your account.",
+  ];
+  return {
+    subject: "Your code to delete your academy account",
+    text: [hello, ask, code, ...lines, QUESTIONS].join("\n\n"),
+    html: layout({
+      preview: "Enter it on your profile page within 15 minutes.",
+      body: [p(escape(hello)), p(ask), `<p style="margin:0 0 16px;padding:16px;background:#FFE04A;border-radius:12px;text-align:center;font-size:30px;font-weight:700;letter-spacing:8px">${code}</p>`, ...lines.map((line) => p(escape(line)))].join("\n            "),
+      footer: "You get this email because someone signed in to your account asked to delete it.",
+    }),
+  };
+}
+
+export function buildAccountDeleted(): EmailContent {
+  const lines = [
+    "Hi,",
+    "Your Atei Devops Academy account is deleted, with your progress, projects and certificates. You won't get any more reminders from us.",
+    "Thank you for learning with us. You're welcome back any time with a new account.",
+    "If you didn't do this, write to us right away.",
+  ];
+  return {
+    subject: "Your academy account is deleted",
+    text: [...lines, QUESTIONS].join("\n\n"),
+    html: layout({ preview: "Your progress, projects and certificates are deleted too.", body: lines.map((line) => p(escape(line))).join("\n            "), footer: "This is the last email about this account." }),
   };
 }
 
