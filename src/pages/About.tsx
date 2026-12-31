@@ -16,7 +16,7 @@ const TIMELINE = [
   { year: "Phase 1", title: "Foundations", desc: "Marketing fundamentals, digital channels and the language of the trade." },
   { year: "Phase 2", title: "Specialisation", desc: "Pick a track — research, social, creative, influencer, brand and more." },
   { year: "Phase 3", title: "Proof", desc: "Certifications, live projects and a documented portfolio of results." },
-  { year: "Phase 4", title: "Leadership", desc: "Strategy, budgets, teams and the路 route into head-of-marketing and CMO roles." },
+  { year: "Phase 4", title: "Leadership", desc: "Strategy, budgets, teams and the route into head-of-marketing and CMO roles." },
 ];
 
 export default function About() {

@@ -51,9 +51,6 @@ export default function Start() {
   };
 
   useEffect(() => {
-    document.title = "Start learning | Atei Devops Academy";
-  }, []);
-  useEffect(() => {
     if (!loading && !member) trackTrialStep(trial.visit, "opened");
   }, [loading, member, trial.visit]);
 

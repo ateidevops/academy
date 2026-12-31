@@ -17,10 +17,9 @@ export default function LegalPage({ title, summary, sections, other }: { title: 
   const { hash } = useLocation();
 
   useEffect(() => {
-    document.title = `${title} | Atei Devops Academy`;
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
     else window.scrollTo({ top: 0, behavior: "instant" });
-  }, [title, hash]);
+  }, [hash]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">

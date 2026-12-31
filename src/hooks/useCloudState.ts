@@ -104,8 +104,8 @@ export function useCloudState<T>(key: string, initial: T): [T, (val: T | ((prev:
     },
     [entry],
   );
-  const state = useSyncExternalStore(subscribe, () => entry.value as T);
-  const synced = useSyncExternalStore(subscribe, () => entry.synced);
+  const state = useSyncExternalStore(subscribe, () => entry.value as T, () => entry.value as T);
+  const synced = useSyncExternalStore(subscribe, () => entry.synced, () => entry.synced);
 
   useEffect(() => {
     load(key, entry, userId);

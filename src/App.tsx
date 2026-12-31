@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import PageLoader from "@/components/PageLoader";
+import PublicTitle from "@/components/PublicTitle";
 import MembersOnly from "@/components/learn/MembersOnly";
 import { lazyPage } from "@/lib/lazyPage";
 import Landing from "./pages/Landing.tsx";
@@ -47,6 +48,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <PublicTitle />
         <AuthProvider>
           <PageLoader>
           <Routes>

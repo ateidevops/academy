@@ -12,9 +12,10 @@ interface AuthCtx {
 
 const Ctx = createContext<AuthCtx>({ user: null, session: null, loading: true, signOut: async () => {} });
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+/** signedOut is for pages written at build time, where nobody has an account. */
+export function AuthProvider({ children, signedOut = false }: { children: ReactNode; signedOut?: boolean }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!signedOut);
 
   useEffect(() => {
     const show = (s: Session | null) => {
