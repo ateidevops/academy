@@ -17,6 +17,7 @@ export const BACKUP_TABLES: Record<string, string | null> = {
   entry_stages: "user_id",
   project_reviews: "user_id",
   public_profiles: "user_id",
+  leaderboard_members: "user_id",
   learner_emails: "user_id",
   admin_activity: null,
 };

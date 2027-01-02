@@ -60,6 +60,7 @@ const SECTIONS: LegalSection[] = [
         <p><strong>Our team:</strong> the academy's admins can see your name, email address, progress, quiz results, projects and certificates.</p>
         <p><strong>Anyone with a certificate's link or number</strong> can see the name on it, the course and the date. That's how an employer checks that it's real.</p>
         <p><strong>Your public page</strong> is off until you turn it on in your profile. It shows your name, your certificates and the approved projects you pick. It never shows your email address.</p>
+        <p><strong>The leaderboard</strong> shows you to other signed-in learners only if you join it. They see your first name, the first letter of your last name, your points, and how many courses and projects you finished. You can leave it at any time, and then you're no longer shown.</p>
         <p><strong>Companies that work for us.</strong> They may use your data only to provide their service:</p>
         <ul>
           <li><strong>Supabase</strong> keeps our database and handles sign-in.</li>
