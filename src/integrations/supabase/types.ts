@@ -440,6 +440,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      admin_points: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_rename_certificate: {
         Args: { _code: string; _name: string }
         Returns: undefined

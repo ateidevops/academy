@@ -56,7 +56,7 @@ function MyPoints({ board, busy, onChange }: { board: Board; busy: boolean; onCh
       {me && <p className="mt-1 text-sm font-semibold">Place {me.place} of {board.total}</p>}
 
       {team ? (
-        <p className="mt-4 text-sm leading-6">You're on the academy's team, so you aren't ranked. Students choose for themselves whether to join.</p>
+        <p className="mt-4 text-sm leading-6">You're on the academy's team, so you aren't ranked. Students choose for themselves whether to join. <Link to="/app/admin/points" className={textLink}>See every student's points</Link></p>
       ) : joined ? (
         <p className="mt-4 text-sm leading-6">
           <strong>{name}</strong> is how other students see you.{" "}
@@ -64,7 +64,7 @@ function MyPoints({ board, busy, onChange }: { board: Board; busy: boolean; onCh
         </p>
       ) : name ? (
         <>
-          <p className="mt-4 text-sm leading-6">Only you can see this. If you join, other students see you as <strong>{name}</strong> with your points, courses and projects. You can leave at any time.</p>
+          <p className="mt-4 text-sm leading-6">Other students can't see this. If you join, they see you as <strong>{name}</strong> with your points, courses and projects. You can leave at any time.</p>
           <button type="button" disabled={busy} onClick={() => onChange(true)} className={`mt-4 w-full ${primaryButton}`}>
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} Join the leaderboard
           </button>

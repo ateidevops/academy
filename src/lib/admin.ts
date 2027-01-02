@@ -5,6 +5,7 @@ import type { QuizAttempt } from "@/lib/careerData";
 import type { CertificateRow } from "@/lib/certificates";
 import type { EntryApplication, EntryStage } from "@/lib/entry";
 import type { CourseProgress } from "@/lib/courseProgress";
+import type { Done } from "@/lib/leaderboard";
 import type { ProjectReview } from "@/lib/projectReviews";
 import type { CourseCase, CourseSection } from "@/lib/specializationCourses";
 import { stageLabel, type OfferType, type Stage } from "@/lib/stages";
@@ -67,6 +68,23 @@ export async function fetchPeople(): Promise<Person[]> {
   const { data, error } = await supabase.rpc("admin_list_people");
   check(error);
   return data as unknown as Person[];
+}
+
+export interface PersonPoints extends Done {
+  id: string;
+  name: string;
+  email: string;
+  points: number;
+  /** Equal points share a place. */
+  place: number;
+  /** Whether they joined the leaderboard that students see. */
+  joined: boolean;
+}
+
+export async function fetchPoints(): Promise<PersonPoints[]> {
+  const { data, error } = await supabase.rpc("admin_points");
+  check(error);
+  return data as unknown as PersonPoints[];
 }
 
 const PAGE = 1000;

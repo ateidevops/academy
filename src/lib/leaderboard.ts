@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 
-interface Done {
+export interface Done {
   lessons: number;
   quizzes: number;
   courses: number;
