@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as confirm } from "../../api/confirm-reminder";
+import { APPROVED, POST as newYear, sendNewYearEmails } from "../../api/new-year-email";
 import { POST as stop } from "../../api/stop-reminders";
 import { GET as weekly } from "../../api/weekly-reminder";
 import { POST as welcome } from "../../api/welcome-email";
-import { buildConfirmReminder, buildWeeklyReminder, buildWelcomeEmail, type WeeklyReminder } from "@/lib/learnerEmails";
+import { buildConfirmReminder, buildNewYearEmail, buildWeeklyReminder, buildWelcomeEmail, type WeeklyReminder } from "@/lib/learnerEmails";
 
 const token = "0b0f7a52-0f6f-4a7e-9d7e-0d5f5f7f1a11";
 const learner: WeeklyReminder = { id: "u1", to: "amina@example.com", name: "Amina Otieno", stop_token: token, weeks_done: 0, course: null };
@@ -113,6 +114,34 @@ describe("learner emails", () => {
     fetchMock.mockReset();
     answers({ claim_confirm: () => Response.json([]) });
     expect(await (await confirm()).json()).toEqual({ done: true });
+  });
+
+  it("holds the new year email until it's approved", async () => {
+    if (!APPROVED) expect((await newYear()).status).toBe(403);
+    expect((await sendNewYearEmails(false)).status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("sends the new year email to the people the database hands out, and puts them back only when Resend refuses", async () => {
+    const person = { id: "u1", to: "amina@example.com", stop_token: token };
+    expect(buildNewYearEmail(token).text).toContain("1. Open the course you started");
+    answers({ claim_new_year: () => Response.json([person]), "resend.com": () => Response.json({ data: [] }) });
+    expect(await (await sendNewYearEmails(true)).json()).toEqual({ sent: 1 });
+    expect(JSON.parse(calls("resend.com")[0][1].body)[0]).toMatchObject({ to: ["amina@example.com"], subject: "Happy New Year from Atei Devops Academy" });
+
+    fetchMock.mockReset();
+    answers({ claim_new_year: () => Response.json([]) });
+    expect(await (await sendNewYearEmails(true)).json()).toEqual({ sent: 0 });
+
+    fetchMock.mockReset();
+    answers({ claim_new_year: () => Response.json([person]), "resend.com": () => new Response("quota", { status: 429 }), release_new_year: () => new Response(null, { status: 204 }) });
+    expect((await sendNewYearEmails(true)).status).toBe(502);
+    expect(JSON.parse(calls("release_new_year")[0][1].body)).toEqual({ _user_ids: ["u1"] });
+
+    fetchMock.mockReset();
+    answers({ claim_new_year: () => Response.json([person]), "resend.com": () => new Response("oops", { status: 500 }) });
+    expect((await sendNewYearEmails(true)).status).toBe(502);
+    expect(calls("release_new_year")).toHaveLength(0);
   });
 
   it("stops reminders only for a link the database knows", async () => {
