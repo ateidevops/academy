@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { fetchActivity, fetchApplications, fetchCertificates, fetchInvitations, fetchPeople, fetchProjects, fetchStages } from "@/lib/admin";
+import { fetchActivity, fetchApplications, fetchCertificates, fetchInvitations, fetchPeople, fetchPoints, fetchProjects, fetchStages } from "@/lib/admin";
 import { coursesKey } from "@/lib/moduleRegistry";
 
 export const usePeople = () => useQuery({ queryKey: ["admin", "people"], queryFn: fetchPeople });
+export const usePoints = () => useQuery({ queryKey: ["admin", "points"], queryFn: fetchPoints });
 export const useCertificates = () => useQuery({ queryKey: ["admin", "certificates"], queryFn: fetchCertificates });
 export const useApplications = () => useQuery({ queryKey: ["admin", "applications"], queryFn: fetchApplications });
 export const useInvitations = () => useQuery({ queryKey: ["admin", "invitations"], queryFn: fetchInvitations });

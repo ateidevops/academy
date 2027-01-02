@@ -8,6 +8,7 @@ import EntryView from "@/components/admin/EntryView";
 import LearnersView from "@/components/admin/LearnersView";
 import OverviewView from "@/components/admin/OverviewView";
 import { Badge, Loading } from "@/components/admin/parts";
+import PointsView from "@/components/admin/PointsView";
 import ProjectsView from "@/components/admin/ProjectsView";
 import TeamView from "@/components/admin/TeamView";
 import { pageTitle } from "@/components/learn/styles";
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils";
 const SECTIONS = [
   { slug: "", label: "Overview", view: OverviewView },
   { slug: "learners", label: "Learners", view: LearnersView },
+  { slug: "points", label: "Points", view: PointsView },
   { slug: "projects", label: "Projects", view: ProjectsView },
   { slug: "certificates", label: "Certificates", view: CertificatesView },
   { slug: "entry", label: "Joining Atei Devops", view: EntryView },

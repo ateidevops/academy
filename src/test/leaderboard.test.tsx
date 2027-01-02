@@ -40,7 +40,7 @@ describe("leaderboard", () => {
     open(board);
     expect(await screen.findByText("Amina O.")).toBeInTheDocument();
     expect(screen.getByText("1,250")).toBeInTheDocument();
-    expect(screen.getByText(/Only you can see this/)).toBeInTheDocument();
+    expect(screen.getByText(/Other students can't see this/)).toBeInTheDocument();
     expect(rpc).not.toHaveBeenCalledWith("set_leaderboard", expect.anything());
     fireEvent.click(screen.getByRole("button", { name: "Join the leaderboard" }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("set_leaderboard", { _on: true }));
@@ -59,6 +59,7 @@ describe("leaderboard", () => {
     cleanup();
     open({ ...board, team: true });
     expect(await screen.findByText(/you aren't ranked/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See every student's points" })).toHaveAttribute("href", "/app/admin/points");
     expect(screen.queryByRole("button", { name: "Join the leaderboard" })).not.toBeInTheDocument();
   });
 });
