@@ -15,6 +15,7 @@ const AcademyFrame = lazyPage(() => import("@/components/learn/AcademyFrame"));
 const Admin = lazyPage(() => import("./pages/learn/Admin.tsx"));
 const AllCourses = lazyPage(() => import("./pages/learn/AllCourses.tsx"));
 const Home = lazyPage(() => import("./pages/learn/Home.tsx"));
+const Leaderboard = lazyPage(() => import("./pages/learn/Leaderboard.tsx"));
 const MyLearning = lazyPage(() => import("./pages/learn/MyLearning.tsx"));
 const Profile = lazyPage(() => import("./pages/learn/Profile.tsx"));
 const ToolPage = lazyPage(() => import("./pages/learn/ToolPage.tsx"));
@@ -66,6 +67,7 @@ const App = () => (
               <Route path="/app" element={<Home />} />
               <Route path="/app/learning" element={<MyLearning />} />
               <Route path="/app/courses" element={<AllCourses />} />
+              <Route path="/app/leaderboard" element={<Leaderboard />} />
               <Route path="/app/later" element={<WatchLater />} />
               <Route path="/app/playlists" element={<Playlists />} />
               <Route path="/app/playlists/:id" element={<PlaylistPage />} />

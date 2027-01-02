@@ -500,6 +500,14 @@ export type Database = {
         Args: { _catalog_id: string; _name: string }
         Returns: Database["public"]["Tables"]["certificates"]["Row"]
       }
+      leaderboard: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      set_leaderboard: {
+        Args: { _on: boolean }
+        Returns: undefined
+      }
       public_profile: {
         Args: { _slug: string }
         Returns: Json
