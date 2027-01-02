@@ -3,8 +3,8 @@
 import { buildNewYearEmail, type NewYearEmail } from "../src/lib/learnerEmails.js";
 import { sendEmails, serviceClient } from "./_send.js";
 
-/** Stays false until Danmike approves the wording. Until then nothing is claimed or sent. */
-export const APPROVED = false;
+/** Danmike approved the wording on January 2, 2027. While this is false, nothing is claimed or sent. */
+export const APPROVED = true;
 
 /** Resend's free plan sends 100 emails a day. The rest are left for sign-up codes. */
 const DAILY_LIMIT = 80;
