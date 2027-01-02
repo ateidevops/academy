@@ -26,6 +26,13 @@ export interface ConfirmReminder {
   name: string;
 }
 
+/** One learner in the answer of claim_new_year_emails(). */
+export interface NewYearEmail {
+  id: string;
+  to: string;
+  stop_token: string;
+}
+
 const PROGRAM_WEEKS = 12;
 const QUESTIONS = `Questions? ${CONTACT_EMAIL} or call / WhatsApp ${CONTACT_PHONE}`;
 const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -164,6 +171,47 @@ export function buildWeeklyReminder(learner: WeeklyReminder): EmailContent & { h
     }),
     // Gmail and others show their own "unsubscribe" button, which posts to this address.
     headers: { "List-Unsubscribe": `<${SITE}/api/stop-reminders?t=${learner.stop_token}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+  };
+}
+
+/** The same letter for everyone, sent once by api/new-year-email.ts. */
+export function buildNewYearEmail(stopToken: string): EmailContent & { headers: Record<string, string> } {
+  const stop = stopLink(stopToken);
+  const opening = [
+    "Hi,",
+    "Happy New Year! Thank you for learning with Atei Devops Academy.",
+    "A new year is a good time to build a skill you can use. You don't need a big plan. Start with one lesson this week, then do one more.",
+    "Here are three easy ways to begin:",
+  ];
+  const ways = [
+    "Open the course you started and finish the next lesson.",
+    "Pick a new course from the library if you're ready for something fresh.",
+    "On the 12-week program? Submit your next project. We review every project and send you feedback.",
+  ];
+  const closing = "I'm looking forward to seeing what you create in 2027.";
+  return {
+    subject: "Happy New Year from Atei Devops Academy",
+    text: [
+      ...opening,
+      ways.map((way, i) => `${i + 1}. ${way}`).join("\n"),
+      `Continue learning: ${SITE}`,
+      closing,
+      "Danmike\nAtei Devops Academy",
+      QUESTIONS,
+      `Email preferences: ${SITE}/app/profile#emails\nStop weekly reminders: ${stop}`,
+    ].join("\n\n"),
+    html: layout({
+      preview: "Start with one lesson this week, then do one more.",
+      body: [
+        ...opening.map((line) => p(escape(line))),
+        `<ol style="margin:0 0 16px;padding-left:28px">${ways.map((way) => `<li style="margin:0 0 6px">${escape(way)}</li>`).join("")}</ol>`,
+        p(link("", "Continue learning")),
+        p(escape(closing)),
+        p("Danmike<br>Atei Devops Academy"),
+      ].join("\n            "),
+      footer: `${link("/app/profile#emails", "Email preferences")}<br><br><a href="${stop}" style="font-size:12px;color:#5B5577">Stop weekly reminders</a>`,
+    }),
+    headers: { "List-Unsubscribe": `<${SITE}/api/stop-reminders?t=${stopToken}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
   };
 }
 
